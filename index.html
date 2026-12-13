@@ -313,6 +313,8 @@ Object.assign(T.ky,{app_update:"Жаңы версия жеткиликтүү",ap
 Object.assign(T.ru,{app_update:"Доступна новая версия",app_update_btn:"Обновить"});
 Object.assign(T.ky,{cfg_menu:"Тууралоолор",cfg_menu_s:"API ачкычтарын орнотуу",cfg_title:"Тууралоолор",cfg_rmbg:"remove.bg API ачкычы",cfg_rmbg_ph:"API ачкычыңызды киргизиңиз",cfg_save:"Сактоо",cfg_saved:"Сакталды!",cfg_err:"Ката чыкты",cfg_rmbg_note:"remove.bg сайтынан API ачкычын алыңыз (айына 50 сүрөт акысыз)"});
 Object.assign(T.ru,{cfg_menu:"Настройки",cfg_menu_s:"Настройка API-ключей",cfg_title:"Настройки",cfg_rmbg:"API-ключ remove.bg",cfg_rmbg_ph:"Введите ваш API-ключ",cfg_save:"Сохранить",cfg_saved:"Сохранено!",cfg_err:"Ошибка сохранения",cfg_rmbg_note:"Получите API-ключ на remove.bg (50 фото/месяц бесплатно)"});
+Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган"});
+Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия"});
 /*I18N9b*/Object.assign(T.ru,{mod_pick:"Выбрать готовую модель",mod_new:"Новая модель (ввести вручную)"});
 Object.assign(T.ky,{mod_pick:"Даяр моделди тандоо",mod_new:"Жаңы модель (өзүм жазам)"});
 Object.assign(T.ru,{sz_ph:"Напр. 42-48 или S, M, L"});
@@ -362,7 +364,7 @@ async function checkRec(word){const r=S.auth&&S.auth.rec;if(!r)return false;cons
 function setUnlocked(v){unlocked=v;if(!v)role="owner";try{if(v)sessionStorage.setItem("wh_ok","1");else sessionStorage.removeItem("wh_ok")}catch(e){}}
 function authScreen(mode){
   return `<div class="splash"><div class="lg seg"><button data-act="lang" aria-label="Тил / Язык">${lang==="ky"?"РУС":"КЫР"}</button></div>
-  <div class="top"><div style="font:800 38px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">Nash Sklad</div><div style="font-size:12px;color:#9ca3af;margin-top:-2px">v${APP_VERSION}</div><h1>${esc(t("a_t_login"))}</h1><p>${esc(t("a_s_login"))}</p></div>
+  <div class="top"><div style="font:800 38px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">Nash Sklad</div><h1>${esc(t("a_t_login"))}</h1><p>${esc(t("a_s_login"))}</p></div>
   <div class="form"><label>${esc(t("a_login"))}<input id="a-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label>${esc(t("a_pw"))}<input id="a-pw" type="password" autocomplete="current-password"></label>
   <div class="note" id="a-err" role="alert" style="color:var(--bad);min-height:1.2em"></div>
@@ -498,6 +500,16 @@ async function wsApprove(wid){
 async function wsDel(wid){
   let r;try{r=await api("POST","/api/admin/wholesaler/delete",{id:Number(wid)})}catch(e){return toast(t("srv_off"))}
   if(r.status===200){toast(t("ws_del_ok"));wholesalersAdminModal()}else toast(t("srv_off"));
+}
+function aboutAppModal(){
+  const hasUpdate=window._swUpdate;
+  openModal(t("about_title"),`<div style="text-align:center;padding:16px 0">
+    <div style="font:800 32px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px;margin-bottom:12px">Nash Sklad</div>
+    <div style="font-size:14px;color:#6b7280;margin-bottom:16px;padding:0 16px">${esc(t("about_desc"))}</div>
+    <div style="font-size:16px;font-weight:600;margin-bottom:8px">${esc(t("about_ver"))}: ${APP_VERSION}</div>
+    ${hasUpdate?`<button class="btn big" data-act="do_update" style="background:#7c3aed;margin-top:12px">${esc(t("about_upd"))}</button>`:`<div style="font-size:13px;color:#22c55e;margin-top:8px">✓ ${esc(t("about_latest"))}</div>`}
+    <button class="btn ghost" data-act="close" style="margin-top:12px">${esc(t("close"))}</button>
+  </div>`);
 }
 async function adminConfigModal(){
   let r;try{r=await api("GET","/api/admin/config")}catch(e){return toast(t("srv_off"))}
@@ -1087,6 +1099,7 @@ function vMore(){
   ${(srvAccId===1&&SRV)?it("admincfg","","#7c3aed","menu","cfg_menu","cfg_menu_s"):""}
   ${it("logoutm","","#475569","out","m_logout","m_logout_s")}
   ${o?it("reset","","var(--bad)","out","m_rst","m_rst_s")}
+  ${it("aboutapp","","#6b7280","menu","about_menu","about_menu_s")}
   <div style="text-align:center;padding:12px 0 4px;font-size:12px;color:#9ca3af">Nash Sklad v${APP_VERSION}</div></div>`;
 }
 const conn={};
@@ -1314,7 +1327,7 @@ function runPicker(){
 }
 function splash(){
   return `<div class="splash"><div class="lg seg"><button data-act="lang" aria-label="Тил / Язык">${lang==="ky"?"РУС":"КЫР"}</button></div>
-  <div class="top"><div style="font:800 38px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">Nash Sklad</div><div style="font-size:12px;color:#9ca3af;margin-top:-2px">v${APP_VERSION}</div><h1>Nash Sklad</h1><p>${esc(t("splash_sub"))}</p></div>
+  <div class="top"><div style="font:800 38px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">Nash Sklad</div><h1>Nash Sklad</h1><p>${esc(t("splash_sub"))}</p></div>
   <button class="btn big" data-act="startempty">${esc(t("start"))}</button>
   <button class="btn ghost big" data-act="startdemo">${esc(t("demo"))}</button>
   <p class="note" style="text-align:center">${esc(t("splash_note"))}</p></div>`;
@@ -1864,6 +1877,8 @@ document.addEventListener("click",e=>{
   if(a==="adminws"){wholesalersAdminModal();return}
   if(a==="ws_approve"){wsApprove(d.wid);return}
   if(a==="ws_del"){if(confirm(t("ws_del_q")))wsDel(d.wid);return}
+  if(a==="aboutapp"){aboutAppModal();return}
+  if(a==="do_update"){if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage("skipWaiting")}location.reload();return}
   if(a==="admincfg"){adminConfigModal();return}
   if(a==="cfg_save"){saveAdminConfig();return}
   if(a==="logoutm")return logoutModal();
