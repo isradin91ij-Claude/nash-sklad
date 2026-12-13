@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Nash Sklad — Каталог</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8f5ff;--surface:#fff;--ink:#1a1a2e;--muted:#6b7280;--line:#e5e7eb;
+  --accent:#7c3aed;--accent2:#a855f7;--accent-ink:#fff;--soft:#f3e8ff;
+  --good:#10b981;--bad:#ef4444;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:100vh;-webkit-text-size-adjust:100%}
+
+/* Welcome overlay */
+#welcome{position:fixed;inset:0;z-index:1000;background:linear-gradient(135deg,#7c3aed,#a855f7,#c084fc);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;transition:opacity .5s}
+#welcome.hide{opacity:0;pointer-events:none}
+#welcome h1{font:800 42px/1.1 var(--font);letter-spacing:-1px;margin-bottom:8px;text-shadow:0 2px 20px rgba(0,0,0,.2)}
+#welcome p{font-size:16px;opacity:.9;max-width:300px}
+
+/* Choice overlay */
+#choice{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
+#choice.show{display:flex}
+.choice-box{background:#fff;border-radius:20px;padding:32px 24px;text-align:center;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.choice-box h2{font:700 20px/1.3 var(--font);margin-bottom:6px}
+.choice-box p{font-size:14px;color:var(--muted);margin-bottom:24px}
+.choice-btn{display:block;width:100%;padding:16px;border:none;border-radius:14px;font:600 16px var(--font);cursor:pointer;margin-bottom:12px;transition:transform .1s}
+.choice-btn:active{transform:scale(.97)}
+.choice-btn.retail{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+.choice-btn.wholesale{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+
+/* Registration overlay */
+#regOverlay{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
+#regOverlay.show{display:flex}
+.reg-box{background:#fff;border-radius:20px;padding:28px 24px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.reg-box h2{font:700 18px/1.3 var(--font);margin-bottom:4px}
+.reg-box p{font-size:13px;color:var(--muted);margin-bottom:20px}
+.reg-box label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500;margin-bottom:14px}
+.reg-box input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:16px var(--font);color:var(--ink)}
+.reg-box input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.reg-submit{width:100%;padding:14px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:none;border-radius:12px;font:600 15px var(--font);cursor:pointer;margin-top:4px}
+.reg-submit:disabled{opacity:.5}
+.reg-cancel{width:100%;padding:10px;background:none;border:none;color:var(--muted);font:500 14px var(--font);cursor:pointer;margin-top:4px}
+.reg-msg{font-size:13px;text-align:center;padding:8px;border-radius:8px;margin-top:10px}
+.reg-msg.ok{background:#ecfdf5;color:#059669}
+.reg-msg.err{background:#fef2f2;color:#dc2626}
+
+/* Pending approval overlay */
+#pendingOverlay{position:fixed;inset:0;z-index:997;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
+#pendingOverlay.show{display:flex}
+.pending-box{background:#fff;border-radius:20px;padding:32px 24px;text-align:center;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.pending-box .icon{font-size:48px;margin-bottom:12px}
+.pending-box h2{font:700 18px/1.3 var(--font);margin-bottom:8px}
+.pending-box p{font-size:14px;color:var(--muted);line-height:1.5}
+.pending-box button{margin-top:20px;padding:12px 24px;background:var(--accent);color:#fff;border:none;border-radius:10px;font:600 14px var(--font);cursor:pointer}
+
+/* Header */
+.cat-header{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.cat-header .logo{font:800 22px/1 var(--font);letter-spacing:-0.5px}
+.cat-header .mode{font-size:12px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;font-weight:500}
+.cat-header .logout-btn{background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 12px;border-radius:8px;font:500 12px var(--font);cursor:pointer}
+
+/* Search */
+.search-bar{padding:12px 16px;position:sticky;top:54px;z-index:99;background:var(--bg)}
+.search-bar input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--line);border-radius:12px;font:15px var(--font);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='5'/%3E%3Cline x1='12' y1='12' x2='16' y2='16'/%3E%3C/svg%3E") 12px center no-repeat}
+.search-bar input:focus{outline:2px solid var(--accent);border-color:transparent}
+
+/* Product grid */
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 100px}
+@media(min-width:600px){.products{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.products{grid-template-columns:repeat(4,1fr)}}
+
+.card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);transition:transform .15s}
+.card:active{transform:scale(.98)}
+.card-img{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--soft);display:block}
+.card-img.placeholder{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:36px}
+.card-body{padding:10px 12px 14px}
+.card-name{font:600 13px/1.3 var(--font);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.card-prices{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.price-retail{font:700 16px/1 var(--font);color:var(--accent)}
+.price-wholesale{font:600 13px/1 var(--font);color:var(--good);display:flex;align-items:center;gap:4px}
+.price-wholesale .label{font-weight:400;color:var(--muted);font-size:11px}
+.card-seller{margin-top:6px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-min{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Empty state */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .icon{font-size:48px;margin-bottom:12px}
+.empty p{font-size:15px}
+
+/* Footer */
+.cat-footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px;text-align:center;font-size:12px;color:var(--muted);z-index:90}
+.cat-footer a{color:var(--accent);text-decoration:none}
+
+/* Product detail overlay */
+#detail{position:fixed;inset:0;z-index:500;background:#fff;display:none;flex-direction:column;overflow-y:auto}
+#detail.show{display:flex}
+.detail-header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.detail-back{background:none;border:none;font-size:24px;cursor:pointer;color:var(--ink);padding:4px}
+.detail-title{font:600 16px/1.2 var(--font);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail-img{width:100%;max-height:500px;object-fit:contain;background:var(--soft)}
+.detail-body{padding:16px 20px}
+.detail-name{font:700 20px/1.3 var(--font);margin-bottom:8px}
+.detail-desc{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.detail-price-block{background:var(--soft);border-radius:14px;padding:16px}
+.detail-retail{font:700 24px/1 var(--font);color:var(--accent)}
+.detail-wholesale-row{margin-top:12px;display:flex;align-items:center;justify-content:space-between}
+.detail-wholesale{font:700 20px/1 var(--font);color:var(--good)}
+.detail-wholesale-label{font-size:12px;color:var(--muted)}
+.detail-info{margin-top:16px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.detail-photos{display:flex;gap:8px;overflow-x:auto;padding:0 20px 12px;-webkit-overflow-scrolling:touch}
+.detail-photos img{width:80px;height:100px;object-fit:cover;border-radius:10px;flex-shrink:0;border:2px solid transparent;cursor:pointer}
+.detail-photos img.active{border-color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- Welcome screen -->
+<div id="welcome">
+  <h1>Nash Sklad</h1>
+  <p>Добро пожаловать в наш магазин</p>
+</div>
+
+<!-- Choice: retail or wholesale -->
+<div id="choice">
+  <div class="choice-box">
+    <h2>Как вы хотите покупать?</h2>
+    <p>Выберите тип покупок</p>
+    <button class="choice-btn retail" onclick="chooseRetail()">🛍️ В розницу</button>
+    <button class="choice-btn wholesale" onclick="chooseWholesale()">📦 Оптом (от 5 шт.)</button>
+  </div>
+</div>
+
+<!-- Wholesaler registration -->
+<div id="regOverlay">
+  <div class="reg-box">
+    <h2>Регистрация оптовика</h2>
+    <p>Заполните данные для доступа к оптовым ценам. После проверки администратором оптовые цены станут доступны.</p>
+    <form id="regForm" onsubmit="submitReg(event)">
+      <label>Имя
+        <input type="text" id="regName" required placeholder="Ваше имя">
+      </label>
+      <label>Город
+        <input type="text" id="regCity" required placeholder="Ваш город">
+      </label>
+      <label>WhatsApp
+        <input type="tel" id="regPhone" required placeholder="+996 7XX XXX XXX">
+      </label>
+      <button type="submit" class="reg-submit" id="regBtn">Отправить заявку</button>
+      <button type="button" class="reg-cancel" onclick="cancelReg()">Отмена</button>
+      <div id="regMsg" class="reg-msg" style="display:none"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Pending approval -->
+<div id="pendingOverlay">
+  <div class="pending-box">
+    <div class="icon">⏳</div>
+    <h2>Заявка на рассмотрении</h2>
+    <p>Ваша заявка отправлена. Администратор проверит данные и откроет доступ к оптовым ценам.</p>
+    <button onclick="closePending()">Смотреть каталог</button>
+  </div>
+</div>
+
+<!-- Product detail -->
+<div id="detail">
+  <div class="detail-header">
+    <button class="detail-back" onclick="closeDetail()">←</button>
+    <div class="detail-title" id="detailTitle"></div>
+  </div>
+  <div id="detailContent"></div>
+</div>
+
+<!-- Main catalog -->
+<header class="cat-header">
+  <div class="logo">Nash Sklad</div>
+  <div id="headerRight"></div>
+</header>
+
+<div class="search-bar">
+  <input type="search" id="searchInput" placeholder="Поиск товаров..." oninput="filterProducts()">
+</div>
+
+<div class="products" id="productGrid"></div>
+
+<div class="empty" id="emptyState" style="display:none">
+  <div class="icon">📦</div>
+  <p>Товары не найдены</p>
+</div>
+
+<footer class="cat-footer">
+  Nash Sklad · <a href="/">Войти в систему</a>
+</footer>
+
+<script>
+const API = location.origin;
+let allProducts = [];
+let mode = localStorage.getItem("cat_mode"); // "retail" | "wholesale"
+let wsToken = localStorage.getItem("cat_ws_token");
+let wsApproved = false;
+let wsName = localStorage.getItem("cat_ws_name") || "";
+
+/* ===== Welcome & Choice ===== */
+function showWelcome() {
+  const w = document.getElementById("welcome");
+  w.style.display = "flex";
+  setTimeout(() => {
+    w.classList.add("hide");
+    setTimeout(() => {
+      w.style.display = "none";
+      if (!mode) showChoice();
+      else startCatalog();
+    }, 500);
+  }, 3000);
+}
+
+function showChoice() {
+  document.getElementById("choice").classList.add("show");
+}
+
+function chooseRetail() {
+  mode = "retail";
+  localStorage.setItem("cat_mode", mode);
+  document.getElementById("choice").classList.remove("show");
+  startCatalog();
+}
+
+function chooseWholesale() {
+  document.getElementById("choice").classList.remove("show");
+  if (wsToken) {
+    checkWsStatus();
+  } else {
+    showReg();
+  }
+}
+
+/* ===== Wholesaler Registration ===== */
+function showReg() {
+  document.getElementById("regOverlay").classList.add("show");
+}
+function cancelReg() {
+  document.getElementById("regOverlay").classList.remove("show");
+  showChoice();
+}
+
+async function submitReg(e) {
+  e.preventDefault();
+  const btn = document.getElementById("regBtn");
+  btn.disabled = true;
+  const msg = document.getElementById("regMsg");
+  msg.style.display = "none";
+  try {
+    const body = {
+      name: document.getElementById("regName").value.trim(),
+      city: document.getElementById("regCity").value.trim(),
+      phone: document.getElementById("regPhone").value.trim()
+    };
+    if (!body.name || !body.city || !body.phone) throw new Error("Заполните все поля");
+    const r = await fetch(API + "/api/catalog/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error === "exists" ? "Этот номер уже зарегистрирован" : d.error || "Ошибка");
+    wsToken = d.token;
+    wsName = body.name;
+    localStorage.setItem("cat_ws_token", wsToken);
+    localStorage.setItem("cat_ws_name", wsName);
+    document.getElementById("regOverlay").classList.remove("show");
+    if (d.approved) {
+      wsApproved = true;
+      mode = "wholesale";
+      localStorage.setItem("cat_mode", mode);
+      startCatalog();
+    } else {
+      document.getElementById("pendingOverlay").classList.add("show");
+    }
+  } catch (err) {
+    msg.textContent = err.message;
+    msg.className = "reg-msg err";
+    msg.style.display = "block";
+  }
+  btn.disabled = false;
+}
+
+function closePending() {
+  document.getElementById("pendingOverlay").classList.remove("show");
+  mode = "retail";
+  localStorage.setItem("cat_mode", mode);
+  startCatalog();
+}
+
+async function checkWsStatus() {
+  try {
+    const r = await fetch(API + "/api/catalog/status", {
+      headers: { "X-WS-Token": wsToken }
+    });
+    const d = await r.json();
+    if (d.approved) {
+      wsApproved = true;
+      mode = "wholesale";
+      localStorage.setItem("cat_mode", mode);
+      startCatalog();
+    } else if (d.error === "not_found") {
+      localStorage.removeItem("cat_ws_token");
+      wsToken = null;
+      showReg();
+    } else {
+      document.getElementById("pendingOverlay").classList.add("show");
+    }
+  } catch (e) {
+    mode = "retail";
+    startCatalog();
+  }
+}
+
+/* ===== Catalog ===== */
+async function startCatalog() {
+  updateHeader();
+  await loadProducts();
+  renderProducts();
+}
+
+function updateHeader() {
+  const right = document.getElementById("headerRight");
+  if (mode === "wholesale" && wsApproved) {
+    right.innerHTML = '<span class="mode">Оптовик</span> <button class="logout-btn" onclick="wsLogout()">Выйти</button>';
+  } else {
+    right.innerHTML = '<span class="mode">' + (mode === "wholesale" ? "Ожидание" : "Розница") + '</span>';
+  }
+}
+
+function wsLogout() {
+  localStorage.removeItem("cat_ws_token");
+  localStorage.removeItem("cat_ws_name");
+  localStorage.removeItem("cat_mode");
+  wsToken = null;
+  wsApproved = false;
+  mode = null;
+  location.reload();
+}
+
+async function loadProducts() {
+  try {
+    const headers = {};
+    if (wsToken) headers["X-WS-Token"] = wsToken;
+    const r = await fetch(API + "/api/catalog/products", { headers });
+    const d = await r.json();
+    allProducts = d.products || [];
+    if (d.approved !== undefined) wsApproved = d.approved;
+  } catch (e) {
+    allProducts = [];
+  }
+}
+
+function filterProducts() {
+  renderProducts();
+}
+
+function renderProducts() {
+  const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+  const grid = document.getElementById("productGrid");
+  const empty = document.getElementById("emptyState");
+  let items = allProducts;
+  if (q) {
+    items = items.filter(p =>
+      (p.name || "").toLowerCase().includes(q) ||
+      (p.seller || "").toLowerCase().includes(q)
+    );
+  }
+  if (!items.length) {
+    grid.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+  grid.innerHTML = items.map((p, i) => {
+    const img = p.photo
+      ? `<img class="card-img" src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`
+      : `<div class="card-img placeholder">📷</div>`;
+    let prices = `<div class="price-retail">${fmtPrice(p.price)} сом</div>`;
+    if (mode === "wholesale" && wsApproved && p.wholesalePrice) {
+      prices += `<div class="price-wholesale"><span class="label">Опт (от 5 шт):</span> ${fmtPrice(p.wholesalePrice)} сом</div>`;
+    }
+    return `<div class="card" onclick="openDetail(${i})">
+      ${img}
+      <div class="card-body">
+        <div class="card-name">${esc(p.name)}</div>
+        <div class="card-prices">${prices}</div>
+        <div class="card-seller">${esc(p.seller || "")}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ===== Detail view ===== */
+function openDetail(idx) {
+  const p = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+  let items = allProducts;
+  if (p) items = items.filter(x => (x.name||"").toLowerCase().includes(p) || (x.seller||"").toLowerCase().includes(p));
+  const prod = items[idx];
+  if (!prod) return;
+  document.getElementById("detailTitle").textContent = prod.name;
+  let photos = prod.photos || [];
+  if (!photos.length && prod.photo) photos = [prod.photo];
+  let html = "";
+  if (photos.length) {
+    html += `<img class="detail-img" id="detailMainImg" src="${esc(photos[0])}" alt="${esc(prod.name)}">`;
+    if (photos.length > 1) {
+      html += '<div class="detail-photos">';
+      photos.forEach((ph, i) => {
+        html += `<img src="${esc(ph)}" class="${i===0?'active':''}" onclick="switchPhoto(this,'${esc(ph)}')" alt="">`;
+      });
+      html += '</div>';
+    }
+  }
+  html += '<div class="detail-body">';
+  html += `<div class="detail-name">${esc(prod.name)}</div>`;
+  if (prod.desc) html += `<div class="detail-desc">${esc(prod.desc)}</div>`;
+  html += '<div class="detail-price-block">';
+  html += `<div class="detail-retail">${fmtPrice(prod.price)} сом</div>`;
+  if (mode === "wholesale" && wsApproved && prod.wholesalePrice) {
+    html += '<div class="detail-wholesale-row"><div><div class="detail-wholesale-label">Оптовая цена (от 5 шт. одной модели)</div>';
+    html += `<div class="detail-wholesale">${fmtPrice(prod.wholesalePrice)} сом</div></div></div>`;
+  }
+  html += '</div>';
+  html += '<div class="detail-info">';
+  if (prod.seller) html += `<div>🏪 ${esc(prod.seller)}</div>`;
+  if (prod.colors) html += `<div>🎨 Цвета: ${esc(prod.colors)}</div>`;
+  if (prod.sizes) html += `<div>📏 Размеры: ${esc(prod.sizes)}</div>`;
+  html += '</div></div>';
+  document.getElementById("detailContent").innerHTML = html;
+  document.getElementById("detail").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function switchPhoto(el, src) {
+  document.getElementById("detailMainImg").src = src;
+  document.querySelectorAll(".detail-photos img").forEach(i => i.classList.remove("active"));
+  el.classList.add("active");
+}
+
+function closeDetail() {
+  document.getElementById("detail").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+/* ===== Helpers ===== */
+function esc(s) {
+  if (!s) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function fmtPrice(v) {
+  if (!v) return "0";
+  return Number(v).toLocaleString("ru-RU");
+}
+
+/* ===== Init ===== */
+(function init() {
+  if (mode && wsToken && mode === "wholesale") {
+    // Check if still approved
+    checkWsStatus().then(() => {}).catch(() => {
+      mode = "retail";
+      startCatalog();
+    });
+    // Don't show welcome for returning users
+    document.getElementById("welcome").style.display = "none";
+    return;
+  }
+  if (mode) {
+    // Returning retail user
+    document.getElementById("welcome").style.display = "none";
+    startCatalog();
+    return;
+  }
+  // First time
+  showWelcome();
+})();
+</script>
+</body>
+</html>
