@@ -182,7 +182,8 @@ function serveFile(res, file, fallbackHtml) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Not found"); return;
     }
     const ext = path.extname(file).toLowerCase();
-    const cc = (ext === ".html" || ext === ".js" || ext === ".webmanifest") ? "no-cache, must-revalidate" : "public, max-age=86400";
+    const isSW = file.endsWith("sw.js");
+    const cc = isSW ? "no-cache, no-store, must-revalidate" : (ext === ".html" || ext === ".js" || ext === ".webmanifest") ? "no-cache, must-revalidate" : "public, max-age=86400";
     res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream", "Content-Length": buf.length, "Cache-Control": cc });
     res.end(buf);
   });
@@ -569,6 +570,18 @@ const server = http.createServer(async (req, res) => {
       const base = (acc.paidUntil && acc.paidUntil > now) ? acc.paidUntil : now;
       acc.paidUntil = base + days * 86400000;
       acc.blocked = false; // разблокировать при продлении
+      saveAccounts();
+      return send(res, 200, { ok: true, paidUntil: acc.paidUntil });
+    }
+
+    if (p === "/api/admin/set-paid" && req.method === "POST") {
+      if (!isAdmin) return send(res, 403, { error: "admin_only" });
+      const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
+      const acc = accById(+(b.userId || b.id));
+      if (!acc || acc.id === 1) return send(res, 404, { error: "not_found" });
+      const ts = Number(b.paidUntil);
+      if (!ts || isNaN(ts)) return send(res, 400, { error: "bad_date" });
+      acc.paidUntil = ts;
       saveAccounts();
       return send(res, 200, { ok: true, paidUntil: acc.paidUntil });
     }

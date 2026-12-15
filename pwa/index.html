@@ -114,8 +114,8 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .err{color:var(--bad);font-size:13px}
 .empty{padding:20px;text-align:center;color:var(--muted)}
 .pw-wrap{position:relative}.pw-wrap input{padding-right:40px}.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;padding:4px;cursor:pointer;color:var(--muted);line-height:1}.pw-toggle svg{width:20px;height:20px;display:block}
-#splashVideo{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;align-items:center;justify-content:center}
-#splashVideo video{max-width:100%;max-height:100%;object-fit:contain}
+#splashVideo{position:fixed;inset:0;z-index:10000;background:#e91e63;display:flex;align-items:center;justify-content:center}
+#splashVideo img{max-width:70%;max-height:60%;object-fit:contain;border-radius:24px}
 .splash{margin:auto;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
 .splash .top{background:linear-gradient(160deg,#ffe6f0,#ffc2d9);color:var(--ink);border-radius:22px;padding:34px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .splash .top h1{font:700 30px/1.1 var(--display);margin:6px 0 0}
@@ -151,7 +151,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 </style>
 </head>
 <body>
-<div id="splashVideo" style="display:none"><video id="splashVid" playsinline muted autoplay><source src="splash.mp4" type="video/mp4"></video></div>
+<div id="splashVideo" style="display:none"><img id="splashImg" src="splash-logo.png" alt="Nash Sklad"></div>
 <header>
   <h1 id="ttl">Онлайн Склад</h1>
   <div class="hr"><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
@@ -165,7 +165,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.49";
+const APP_VERSION="1.50";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -303,8 +303,8 @@ Object.assign(T.ru,{
  usr_t:"Продавцы",usr_note:"Продавец видит продажи и товары. Закупочные цены, прибыль, расходы и настройки ему недоступны.",usr_add:"Добавить продавца",usr_none:"Продавцов нет",usr_del:"Удалить",usr_exists:"Такой логин уже есть",usr_added:"Продавец добавлен",usr_role_o:"Владелец",usr_role_s:"Продавец"});
 /*I18N9*/Object.assign(T.ky,{srv_newer:"Башка телефондон жаңыраак маалымат жүктөлдү",srv_off:"Сервер жеткиликсиз. Интернетти текшериңиз",srv_exists:"Бул логин бош эмес, башкасын тандаңыз",srv_for_n:"Логинди, купуя сөздү жана жаңы паролду жазыңыз.",srv_load:"Маалымат жүктөлүүдө…",a_reg_n_srv:"Ар бир ишкер серверде өзүнчө склад алат. Адегенде уюм маалыматын толтуруңуз.",rst_note2_srv:"Аккаунт жана анын бардык маалыматы серверден өчүрүлөт. Бул бардык телефондорго тиешелүү. Ырастоо үчүн паролду жазыңыз.",a_invite:"Чакыруу коду",a_invite_ph:"Ээсинен код алыңыз",a_invite_bad:"Чакыруу коду туура эмес",a_inv_title:"Чакыруу коддору",a_inv_new:"Жаңы код түзүү",a_inv_empty:"Коддор жок. Жаңысын түзүңүз.",a_inv_copy:"Көчүрүлдү",a_inv_del:"Өчүрүү",a_inv_menu:"Чакыруу коддору",a_inv_menu_s:"Жаңы колдонуучуларды катталуу коддору менен чакыруу",a_inv_req:"Код суроо",a_inv_wa:"Салам! Мен Наш Склад программасына катталгым келет. Мага чакыруу кодун жөнөтүп бериңизчи."});
 Object.assign(T.ru,{srv_newer:"Загружены более новые данные с другого телефона",srv_off:"Сервер недоступен. Проверьте интернет",srv_exists:"Такой логин уже занят, выберите другой",srv_for_n:"Введите логин, секретное слово и новый пароль.",srv_load:"Загрузка данных…",a_reg_n_srv:"Каждый предприниматель получает на сервере свой отдельный склад. Сначала заполните данные организации.",rst_note2_srv:"Аккаунт и все его данные будут удалены с сервера. Это касается всех телефонов. Для подтверждения введите пароль.",a_invite:"Код приглашения",a_invite_ph:"Получите код у владельца",a_invite_bad:"Неверный код приглашения",a_inv_title:"Коды приглашений",a_inv_new:"Создать новый код",a_inv_empty:"Кодов нет. Создайте новый.",a_inv_copy:"Скопировано",a_inv_del:"Удалить",a_inv_menu:"Коды приглашений",a_inv_menu_s:"Пригласите новых пользователей кодом регистрации",a_inv_req:"Запросить код",a_inv_wa:"Здравствуйте! Хочу зарегистрироваться в Наш Склад. Пришлите, пожалуйста, код приглашения."});
-Object.assign(T.ky,{adm_menu:"Ишкерлер",adm_menu_s:"Колдонуучуларды башкаруу жана төлөм",adm_title:"Ишкерлер",adm_none:"Катталган ишкерлер жок",adm_block:"Бөгөттөө",adm_unblock:"Бөгөттөн чыгаруу",adm_del:"Өчүрүү",adm_extend:"Мөөнөт узартуу",adm_ext_days:"Канча күнгө узартуу?",adm_blocked:"Бөгөттөлгөн",adm_active:"Активдүү",adm_expired:"Мөөнөтү өткөн",adm_paid_until:"Төлөм мөөнөтү:",adm_no_pay:"Төлөм белгиленген эмес",adm_inv_code:"Чакыруу коду:",adm_reg_date:"Катталган:",adm_del_ok:"Колдонуучу өчүрүлдү",adm_block_ok:"Бөгөттөлдү",adm_unblock_ok:"Бөгөттөн чыгарылды",adm_ext_ok:"Мөөнөт узартылды",adm_del_q:"Бул колдонуучуну жана анын бардык маалыматын өчүрөсүзбү?",adm_confirm:"Ырастоо",bl_banner:"Аккаунтуңуз бөгөттөлгөн. Администраторго кайрылыңыз.",exp_banner:"Төлөңүз, улантуу үчүн. Администраторго кайрылыңыз.",exp_warn:"Төлөм мөөнөтү {0} күндөн кийин бүтөт!",ws_menu:"Оптовиктер",ws_menu_s:"Оптовик заявкаларды башкаруу",ws_title:"Оптовиктер",ws_none:"Оптовик заявкалар жок",ws_approve:"Ырастоо",ws_del:"Өчүрүү",ws_approved:"Ырасталган",ws_pending:"Күтүүдө",ws_name:"Аты:",ws_city:"Шаар:",ws_phone:"WhatsApp:",ws_date:"Катталган:",ws_approve_ok:"Оптовик ырасталды",ws_del_ok:"Оптовик өчүрүлдү",ws_del_q:"Бул оптовикти өчүрөсүзбү?"});
-Object.assign(T.ru,{adm_menu:"Предприниматели",adm_menu_s:"Управление пользователями и оплата",adm_title:"Предприниматели",adm_none:"Зарегистрированных предпринимателей нет",adm_block:"Заблокировать",adm_unblock:"Разблокировать",adm_del:"Удалить",adm_extend:"Продлить",adm_ext_days:"На сколько дней продлить?",adm_blocked:"Заблокирован",adm_active:"Активный",adm_expired:"Просрочен",adm_paid_until:"Оплата до:",adm_no_pay:"Оплата не установлена",adm_inv_code:"Код приглашения:",adm_reg_date:"Зарегистрирован:",adm_del_ok:"Пользователь удалён",adm_block_ok:"Заблокирован",adm_unblock_ok:"Разблокирован",adm_ext_ok:"Срок продлён",adm_del_q:"Удалить этого пользователя и все его данные?",adm_confirm:"Подтвердить",bl_banner:"Ваш аккаунт заблокирован. Обратитесь к администратору.",exp_banner:"Оплатите, чтобы продолжить. Обратитесь к администратору.",exp_warn:"Срок оплаты истекает через {0} дн.!",ws_menu:"Оптовики",ws_menu_s:"Управление заявками оптовиков",ws_title:"Оптовики",ws_none:"Заявок оптовиков нет",ws_approve:"Одобрить",ws_del:"Удалить",ws_approved:"Одобрен",ws_pending:"Ожидает",ws_name:"Имя:",ws_city:"Город:",ws_phone:"WhatsApp:",ws_date:"Зарегистрирован:",ws_approve_ok:"Оптовик одобрен",ws_del_ok:"Оптовик удалён",ws_del_q:"Удалить этого оптовика?"});
+Object.assign(T.ky,{adm_menu:"Ишкерлер",adm_menu_s:"Колдонуучуларды башкаруу жана төлөм",adm_title:"Ишкерлер",adm_none:"Катталган ишкерлер жок",adm_block:"Бөгөттөө",adm_unblock:"Бөгөттөн чыгаруу",adm_del:"Өчүрүү",adm_extend:"Мөөнөт узартуу",adm_ext_days:"Канча күнгө узартуу?",adm_blocked:"Бөгөттөлгөн",adm_active:"Активдүү",adm_expired:"Мөөнөтү өткөн",adm_paid_until:"Төлөм мөөнөтү:",adm_no_pay:"Төлөм белгиленген эмес",adm_inv_code:"Чакыруу коду:",adm_reg_date:"Катталган:",adm_del_ok:"Колдонуучу өчүрүлдү",adm_block_ok:"Бөгөттөлдү",adm_unblock_ok:"Бөгөттөн чыгарылды",adm_ext_ok:"Мөөнөт узартылды",adm_del_q:"Бул колдонуучуну жана анын бардык маалыматын өчүрөсүзбү?",adm_confirm:"Ырастоо",bl_banner:"Аккаунтуңуз бөгөттөлгөн. Администраторго кайрылыңыз.",exp_banner:"Төлөңүз, улантуу үчүн. Администраторго кайрылыңыз.",exp_warn:"Төлөм мөөнөтү {0} күндөн кийин бүтөт!",adm_set_date:"Дата коюу",adm_set_date_ok:"Дата коюлду",adm_pick_date:"Качанга чейин?",adm_err:"Ката! Кайра аракет кылыңыз",ws_menu:"Оптовиктер",ws_menu_s:"Оптовик заявкаларды башкаруу",ws_title:"Оптовиктер",ws_none:"Оптовик заявкалар жок",ws_approve:"Ырастоо",ws_del:"Өчүрүү",ws_approved:"Ырасталган",ws_pending:"Күтүүдө",ws_name:"Аты:",ws_city:"Шаар:",ws_phone:"WhatsApp:",ws_date:"Катталган:",ws_approve_ok:"Оптовик ырасталды",ws_del_ok:"Оптовик өчүрүлдү",ws_del_q:"Бул оптовикти өчүрөсүзбү?"});
+Object.assign(T.ru,{adm_menu:"Предприниматели",adm_menu_s:"Управление пользователями и оплата",adm_title:"Предприниматели",adm_none:"Зарегистрированных предпринимателей нет",adm_block:"Заблокировать",adm_unblock:"Разблокировать",adm_del:"Удалить",adm_extend:"Продлить",adm_ext_days:"На сколько дней продлить?",adm_blocked:"Заблокирован",adm_active:"Активный",adm_expired:"Просрочен",adm_paid_until:"Оплата до:",adm_no_pay:"Оплата не установлена",adm_inv_code:"Код приглашения:",adm_reg_date:"Зарегистрирован:",adm_del_ok:"Пользователь удалён",adm_block_ok:"Заблокирован",adm_unblock_ok:"Разблокирован",adm_ext_ok:"Срок продлён",adm_del_q:"Удалить этого пользователя и все его данные?",adm_confirm:"Подтвердить",bl_banner:"Ваш аккаунт заблокирован. Обратитесь к администратору.",exp_banner:"Оплатите, чтобы продолжить. Обратитесь к администратору.",exp_warn:"Срок оплаты истекает через {0} дн.!",adm_set_date:"Указать дату",adm_set_date_ok:"Дата установлена",adm_pick_date:"До какого числа?",adm_err:"Ошибка! Попробуйте ещё раз",ws_menu:"Оптовики",ws_menu_s:"Управление заявками оптовиков",ws_title:"Оптовики",ws_none:"Заявок оптовиков нет",ws_approve:"Одобрить",ws_del:"Удалить",ws_approved:"Одобрен",ws_pending:"Ожидает",ws_name:"Имя:",ws_city:"Город:",ws_phone:"WhatsApp:",ws_date:"Зарегистрирован:",ws_approve_ok:"Оптовик одобрен",ws_del_ok:"Оптовик удалён",ws_del_q:"Удалить этого оптовика?"});
 Object.assign(T.ky,{cart_added:"Себетке кошулду",basket:"Себет",basket_empty:"Себет бош",cart_ok:"Даяр"});Object.assign(T.ru,{cart_added:"Добавлено в корзину",basket:"Корзина",basket_empty:"Корзина пуста",cart_ok:"Готово"});
 Object.assign(T.ky,{rg_city:"Шаар",rg_city_ph:"Мисалы, Бишкек",rg_market:"Базар",rg_row:"Өтмөк",rg_spot:"Сатуу орду",rg_spot_ph:"Контейнер 5, Дүкөн, Бутик…",rg_spots:"Контейнер |Дүкөн |Бутик |Павильон |Сатуу чекити "});Object.assign(T.ru,{rg_city:"Город",rg_city_ph:"Например, Бишкек",rg_market:"Рынок",rg_row:"Проход",rg_spot:"Место продажи",rg_spot_ph:"Контейнер 5, Магазин, Бутик…",rg_spots:"Контейнер |Магазин |Бутик |Павильон |Точка "});
 Object.assign(T.ky,{low_all:"Тизме боюнча киреше",low_add:"киреше кошуу"});Object.assign(T.ru,{low_all:"Приход по списку",low_add:"добавить приход"});
@@ -435,18 +435,26 @@ async function usersAdminModal(){
   const list=users.map(u=>{
     const nm=u.bizName||u.login;
     const loc=[u.city,u.market,u.row,u.spot].filter(Boolean).join(", ");
-    const st=u.blocked?`<span style="color:var(--bad)">${esc(t("adm_blocked"))}</span>`:(u.expired?`<span style="color:#b45309">${esc(t("adm_expired"))}</span>`:`<span style="color:var(--green)">${esc(t("adm_active"))}</span>`);
-    const paid=u.paidUntil?`${esc(t("adm_paid_until"))} ${new Date(u.paidUntil).toLocaleDateString()}`:esc(t("adm_no_pay"));
+    const st=u.blocked?`<span style="color:var(--bad);font-weight:600">⛔ ${esc(t("adm_blocked"))}</span>`:(u.expired?`<span style="color:#b45309;font-weight:600">⚠ ${esc(t("adm_expired"))}</span>`:`<span style="color:var(--green);font-weight:600">✓ ${esc(t("adm_active"))}</span>`);
+    const paidDate=u.paidUntil?new Date(u.paidUntil).toLocaleDateString():"";
+    const paidColor=u.paidUntil?(u.expired?"#b45309":"var(--green)"):"var(--muted)";
+    const paid=u.paidUntil?`<span style="color:${paidColor};font-weight:600">${esc(t("adm_paid_until"))} ${paidDate}</span>`:`<span style="color:var(--muted)">${esc(t("adm_no_pay"))}</span>`;
     const reg=u.created?`${esc(t("adm_reg_date"))} ${new Date(u.created).toLocaleDateString()}`:"";
     const inv=u.inviteUsed?`${esc(t("adm_inv_code"))} ${esc(u.inviteUsed)}`:"";
-    return `<div style="border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px">
+    const paidISO=u.paidUntil?new Date(u.paidUntil).toISOString().slice(0,10):"";
+    return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
       <div style="font-weight:600;font-size:1.05em">${esc(nm)}</div>
-      ${loc?`<div style="color:var(--sub);font-size:.85em">${esc(loc)}</div>`:""}
-      <div style="font-size:.85em;margin:4px 0">${st} · ${paid}</div>
-      ${reg?`<div style="font-size:.8em;color:var(--sub)">${reg}</div>`:""}
-      ${inv?`<div style="font-size:.8em;color:var(--sub)">${inv}</div>`:""}
+      ${loc?`<div style="color:var(--muted);font-size:.85em">${esc(loc)}</div>`:""}
+      <div style="margin:6px 0">${st}</div>
+      <div style="font-size:.9em;margin:4px 0">${paid}</div>
+      <div style="margin:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <input type="date" id="pd-${u.id}" value="${paidISO}" style="font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;flex:1;min-width:140px">
+        <button class="btn ghost sm" style="color:#7c3aed;white-space:nowrap" data-act="adm_setdate" data-uid="${u.id}">${esc(t("adm_set_date"))}</button>
+      </div>
+      ${reg?`<div style="font-size:.8em;color:var(--muted)">${reg}</div>`:""}
+      ${inv?`<div style="font-size:.8em;color:var(--muted)">${inv}</div>`:""}
       <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
-        ${u.blocked?`<button class="btn ghost sm" data-act="adm_unblock" data-uid="${u.id}">${esc(t("adm_unblock"))}</button>`:`<button class="btn ghost sm" style="color:var(--bad)" data-act="adm_block" data-uid="${u.id}">${esc(t("adm_block"))}</button>`}
+        ${u.blocked?`<button class="btn ghost sm" style="color:var(--green)" data-act="adm_unblock" data-uid="${u.id}">${esc(t("adm_unblock"))}</button>`:`<button class="btn ghost sm" style="color:var(--bad)" data-act="adm_block" data-uid="${u.id}">${esc(t("adm_block"))}</button>`}
         <button class="btn ghost sm" data-act="adm_extend" data-uid="${u.id}">${esc(t("adm_extend"))}</button>
         <button class="btn ghost sm" style="color:var(--bad)" data-act="adm_del" data-uid="${u.id}" data-name="${esc(nm)}">${esc(t("adm_del"))}</button>
       </div>
@@ -455,22 +463,35 @@ async function usersAdminModal(){
   openModal(t("adm_title"),`<div class="form">${list}<button class="btn ghost" data-act="close" style="margin-top:8px">${esc(t("close"))}</button></div>`);
 }
 async function admBlock(uid){
-  let r;try{r=await api("POST","/api/admin/block",{userId:Number(uid)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("adm_block_ok"));usersAdminModal()}else toast(t("srv_off"));
+  if(!uid){toast(t("adm_err"));return}
+  let r;try{r=await api("POST","/api/admin/block",{userId:Number(uid)})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_block_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("block err",r.status,r.data)}
 }
 async function admUnblock(uid){
-  let r;try{r=await api("POST","/api/admin/unblock",{userId:Number(uid)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("adm_unblock_ok"));usersAdminModal()}else toast(t("srv_off"));
+  if(!uid){toast(t("adm_err"));return}
+  let r;try{r=await api("POST","/api/admin/unblock",{userId:Number(uid)})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_unblock_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("unblock err",r.status,r.data)}
 }
 async function admDel(uid){
-  let r;try{r=await api("POST","/api/admin/delete",{userId:Number(uid)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("adm_del_ok"));usersAdminModal()}else toast(t("srv_off"));
+  if(!uid){toast(t("adm_err"));return}
+  let r;try{r=await api("POST","/api/admin/delete",{userId:Number(uid)})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_del_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("del err",r.status,r.data)}
 }
 async function admExtend(uid){
+  if(!uid){toast(t("adm_err"));return}
   const days=prompt(t("adm_ext_days"));
   if(!days||isNaN(Number(days))||Number(days)<1)return;
-  let r;try{r=await api("POST","/api/admin/extend",{userId:Number(uid),days:Number(days)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("adm_ext_ok"));usersAdminModal()}else toast(t("srv_off"));
+  let r;try{r=await api("POST","/api/admin/extend",{userId:Number(uid),days:Number(days)})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_ext_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("extend err",r.status,r.data)}
+}
+async function admSetDate(uid){
+  if(!uid){toast(t("adm_err"));return}
+  const inp=document.getElementById("pd-"+uid);
+  if(!inp||!inp.value){toast(t("adm_pick_date"));return}
+  const ts=new Date(inp.value+"T23:59:59").getTime();
+  if(isNaN(ts)){toast(t("adm_err"));return}
+  let r;try{r=await api("POST","/api/admin/set-paid",{userId:Number(uid),paidUntil:ts})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_set_date_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("setpaid err",r.status,r.data)}
 }
 async function wholesalersAdminModal(){
   let r;try{r=await api("GET","/api/admin/wholesalers")}catch(e){return toast(t("srv_off"))}
@@ -1874,6 +1895,7 @@ document.addEventListener("click",e=>{
   if(a==="adm_unblock"){admUnblock(d.uid);return}
   if(a==="adm_del"){if(confirm(t("adm_del_q")))admDel(d.uid);return}
   if(a==="adm_extend"){admExtend(d.uid);return}
+  if(a==="adm_setdate"){admSetDate(d.uid);return}
   if(a==="adminws"){wholesalersAdminModal();return}
   if(a==="ws_approve"){wsApprove(d.wid);return}
   if(a==="ws_del"){if(confirm(t("ws_del_q")))wsDel(d.wid);return}
@@ -2308,6 +2330,8 @@ function initSW(){
   if(!("serviceWorker" in navigator))return;
   navigator.serviceWorker.register("sw.js").then(reg=>{
     swReg=reg;
+    /* если уже есть waiting SW — сразу показать баннер */
+    if(reg.waiting){showUpdateBanner();return}
     reg.addEventListener("updatefound",()=>{
       const nw=reg.installing;
       if(!nw)return;
@@ -2317,7 +2341,15 @@ function initSW(){
         }
       });
     });
+    /* проверять обновления каждые 60 сек */
+    setInterval(()=>{reg.update().catch(()=>{})},60000);
   }).catch(()=>{});
+  /* при возврате в приложение (из фона, переключение вкладки) — проверить */
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible"&&swReg){swReg.update().catch(()=>{})}
+  });
+  /* при восстановлении сети */
+  window.addEventListener("online",()=>{if(swReg)swReg.update().catch(()=>{})});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
     location.reload();
   });
@@ -2336,30 +2368,13 @@ function applyUpdate(){
 }
 initSW();
 
-/* Splash video — every launch, 4 sec */
+/* Splash logo — every launch, 2 sec */
 function playSplash(){
   const wrap=document.getElementById("splashVideo");
-  const vid=document.getElementById("splashVid");
-  if(!wrap||!vid)return Promise.resolve();
+  if(!wrap)return Promise.resolve();
+  wrap.style.display="flex";
   return new Promise(ok=>{
-    let done=false;
-    function finish(){if(done)return;done=true;wrap.style.display="none";ok()}
-    /* iOS needs canplay before play() */
-    function tryPlay(){
-      wrap.style.display="flex";
-      vid.play().then(()=>{
-        vid.addEventListener("ended",finish);
-        setTimeout(finish,5000);
-      }).catch(finish);
-    }
-    if(vid.readyState>=2){tryPlay()}
-    else{
-      vid.addEventListener("canplay",tryPlay,{once:true});
-      vid.addEventListener("error",finish,{once:true});
-      vid.load();
-    }
-    /* safety timeout — if nothing happens in 3 sec, skip */
-    setTimeout(finish,3000);
+    setTimeout(()=>{wrap.style.display="none";ok()},2000);
   });
 }
 playSplash().then(()=>boot());

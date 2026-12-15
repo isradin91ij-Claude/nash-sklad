@@ -114,8 +114,8 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .err{color:var(--bad);font-size:13px}
 .empty{padding:20px;text-align:center;color:var(--muted)}
 .pw-wrap{position:relative}.pw-wrap input{padding-right:40px}.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;padding:4px;cursor:pointer;color:var(--muted);line-height:1}.pw-toggle svg{width:20px;height:20px;display:block}
-#splashVideo{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;align-items:center;justify-content:center}
-#splashVideo video{max-width:100%;max-height:100%;object-fit:contain}
+#splashVideo{position:fixed;inset:0;z-index:10000;background:linear-gradient(135deg,#fce4ec,#f8bbd0,#f48fb1);display:flex;align-items:center;justify-content:center}
+#splashVideo img{max-width:85%;max-height:75%;object-fit:contain}
 .splash{margin:auto;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
 .splash .top{background:linear-gradient(160deg,#ffe6f0,#ffc2d9);color:var(--ink);border-radius:22px;padding:34px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .splash .top h1{font:700 30px/1.1 var(--display);margin:6px 0 0}
@@ -124,6 +124,32 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .splash .lg button{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
 .scan{display:flex;gap:8px;align-items:center}
 .scan input,.scan select{flex:1}
+.lscan-wrap{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column}
+.lscan-top{position:relative;flex:1;overflow:hidden}
+.lscan-top video{width:100%;height:100%;object-fit:cover}
+.lscan-aim{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:220px;height:220px;border:3px solid rgba(255,255,255,.7);border-radius:16px;pointer-events:none}
+.lscan-aim::before{content:"";position:absolute;inset:-3px;border:3px solid #e91e63;border-radius:16px;animation:lscan-pulse 1.5s infinite}
+@keyframes lscan-pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.lscan-hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000}
+.lscan-found{position:absolute;top:0;left:0;right:0;background:rgba(0,180,0,.85);color:#fff;padding:10px 16px;text-align:center;font-weight:600;font-size:15px;animation:lscan-fadein .3s}
+@keyframes lscan-fadein{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.lscan-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer;z-index:1}
+.lscan-bottom{background:var(--surface);max-height:55vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:12px 16px 20px}
+.lscan-bottom h3{margin:0 0 8px;font-size:16px}
+.lscan-color{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.lscan-color .cname{font-weight:600;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.lscan-color .cname img{width:36px;height:36px;border-radius:6px;object-fit:cover}
+.lscan-sizes{display:flex;flex-wrap:wrap;gap:6px}
+.lscan-sz{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px}
+.lscan-sz .szlbl{min-width:30px}
+.lscan-sz .szstock{font-size:11px;color:var(--dim)}
+.lscan-qty{display:flex;align-items:center;gap:0}
+.lscan-qty button{width:28px;height:28px;border:1px solid var(--line);background:var(--bg);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lscan-qty button:first-child{border-radius:6px 0 0 6px}
+.lscan-qty button:last-child{border-radius:0 6px 6px 0}
+.lscan-qty span{min-width:28px;text-align:center;font-weight:600;font-size:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);height:28px;line-height:28px}
+.lscan-btn-row{display:flex;gap:8px;margin-top:10px}
+.lscan-btn-row .btn{flex:1}
 .fbtn{white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;flex-direction:row}
 .rrow{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px;align-items:center}
 .qrbox{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -151,7 +177,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 </style>
 </head>
 <body>
-<div id="splashVideo" style="display:none"><video id="splashVid" playsinline muted autoplay><source src="splash.mp4" type="video/mp4"></video></div>
+<div id="splashVideo" style="display:none"><img id="splashImg" src="splash-logo.png" alt="Nash Sklad"></div>
 <header>
   <h1 id="ttl">Онлайн Склад</h1>
   <div class="hr"><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
@@ -165,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.49";
+const APP_VERSION="1.52";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -204,6 +230,7 @@ ky:{
  pre_letters:"S–XXL",pre_jeans:"Джинсы 28–38",pre_kids:"Балдар 86–146",pre_num:"Өлчөм 40–50",run_add:"+ Өлчөм",e_dup:"Бир өлчөм кайталанды.",e_size:"Өлчөмдү жазыңыз.",e_code:"Бул код башка товарда бар.",
  m_labels:"QR этикеткалар",m_labels_s:"Товарлардын QR кодун көрүү",ti_labels:"QR этикеткалар",lbl_note:"Этикетка үчүн экрандын сүрөтүн алып, анан басып чыгарыңыз.",copy_code:"Кодду көчүрүү",
  scan_ph:"Код терүү же сканер, Enter",scan_photo:"QR сүрөт",scan_none:"QR/код окулган жок. Жакыныраак, жарык жерде тартыңыз.",scan_nf:"Код табылган жок: {0}",scan_add:"Кошулду: {0}",scan_short:"Складда жетишпейт: {0}",scan_wait:"Окулууда…",
+ sc_live:"📷 Сканер",sc_title:"QR Сканер",sc_aim:"QR кодду камерага каратыңыз",sc_no_cam:"Камерага уруксат жок",sc_colors:"Түстөрдү тандаңыз",sc_add_cart:"Себетке кошуу",sc_added:"Себетке кошулду!",sc_next:"Кийинки товар",sc_scanned:"Сканерленди",sc_model:"Модель: {0}",sc_pick_colors:"Түстөр жана сандар:",sc_no_stock:"Запас жок",
  price_opt:"Опт",price_ret:"Розница",run_pick:"Товар катары (бардык өлчөм)",run_btn:"Катар кошуу",
  m_printer:"Принтер",m_printer_s:"Принтердин түрүн жана кагаз кеңдигин тандоо",pt_title:"Принтер жөндөөлөрү",pt_paper:"Кагаз кеңдиги",pt_baud:"Serial ылдамдыгы (baud)",pt_test:"Сыноо чеки",pt_test_text:"Сыноо басып чыгаруу\nОнлайн Склад\nӨө Үү Ңң Ыы Ээ 0123456789",
  pm_system:"Системалык принтер",pm_system_d:"Лазердик, струйный, Wi-Fi, тармак, USB: операциялык система аркылуу. Бул баракчада бөгөттөлүшү мүмкүн.",
@@ -253,6 +280,7 @@ ru:{
  pre_letters:"S–XXL",pre_jeans:"Джинсы 28–38",pre_kids:"Детские 86–146",pre_num:"Размеры 40–50",run_add:"+ Размер",e_dup:"Размер повторяется.",e_size:"Укажите размер.",e_code:"Такой код уже есть у другого товара.",
  m_labels:"QR-этикетки",m_labels_s:"Посмотреть QR-коды товаров",ti_labels:"QR-этикетки",lbl_note:"Сделайте снимок экрана для этикетки и распечатайте его.",copy_code:"Копировать код",
  scan_ph:"Введите код или сканер, Enter",scan_photo:"Фото QR",scan_none:"QR/код не распознан. Снимите ближе и при хорошем свете.",scan_nf:"Код не найден: {0}",scan_add:"Добавлено: {0}",scan_short:"Не хватает на складе: {0}",scan_wait:"Распознавание…",
+ sc_live:"📷 Сканер",sc_title:"QR Сканер",sc_aim:"Наведите камеру на QR-код",sc_no_cam:"Нет доступа к камере",sc_colors:"Выберите расцветки",sc_add_cart:"В корзину",sc_added:"Добавлено в корзину!",sc_next:"Следующий товар",sc_scanned:"Сканировано",sc_model:"Модель: {0}",sc_pick_colors:"Расцветки и количество:",sc_no_stock:"Нет в наличии",
  price_opt:"Опт",price_ret:"Розница",run_pick:"Модель (все размеры)",run_btn:"Добавить ряд",
  m_printer:"Принтер",m_printer_s:"Выбор типа принтера и ширины бумаги",pt_title:"Настройки принтера",pt_paper:"Ширина бумаги",pt_baud:"Скорость Serial (baud)",pt_test:"Тестовый чек",pt_test_text:"Тестовая печать\nОнлайн Склад\nӨө Үү Ңң Ыы Ээ 0123456789",
  pm_system:"Системный принтер",pm_system_d:"Лазерные, струйные, Wi-Fi, сетевые, USB: через систему. На этой странице может быть заблокировано.",
@@ -303,8 +331,8 @@ Object.assign(T.ru,{
  usr_t:"Продавцы",usr_note:"Продавец видит продажи и товары. Закупочные цены, прибыль, расходы и настройки ему недоступны.",usr_add:"Добавить продавца",usr_none:"Продавцов нет",usr_del:"Удалить",usr_exists:"Такой логин уже есть",usr_added:"Продавец добавлен",usr_role_o:"Владелец",usr_role_s:"Продавец"});
 /*I18N9*/Object.assign(T.ky,{srv_newer:"Башка телефондон жаңыраак маалымат жүктөлдү",srv_off:"Сервер жеткиликсиз. Интернетти текшериңиз",srv_exists:"Бул логин бош эмес, башкасын тандаңыз",srv_for_n:"Логинди, купуя сөздү жана жаңы паролду жазыңыз.",srv_load:"Маалымат жүктөлүүдө…",a_reg_n_srv:"Ар бир ишкер серверде өзүнчө склад алат. Адегенде уюм маалыматын толтуруңуз.",rst_note2_srv:"Аккаунт жана анын бардык маалыматы серверден өчүрүлөт. Бул бардык телефондорго тиешелүү. Ырастоо үчүн паролду жазыңыз.",a_invite:"Чакыруу коду",a_invite_ph:"Ээсинен код алыңыз",a_invite_bad:"Чакыруу коду туура эмес",a_inv_title:"Чакыруу коддору",a_inv_new:"Жаңы код түзүү",a_inv_empty:"Коддор жок. Жаңысын түзүңүз.",a_inv_copy:"Көчүрүлдү",a_inv_del:"Өчүрүү",a_inv_menu:"Чакыруу коддору",a_inv_menu_s:"Жаңы колдонуучуларды катталуу коддору менен чакыруу",a_inv_req:"Код суроо",a_inv_wa:"Салам! Мен Наш Склад программасына катталгым келет. Мага чакыруу кодун жөнөтүп бериңизчи."});
 Object.assign(T.ru,{srv_newer:"Загружены более новые данные с другого телефона",srv_off:"Сервер недоступен. Проверьте интернет",srv_exists:"Такой логин уже занят, выберите другой",srv_for_n:"Введите логин, секретное слово и новый пароль.",srv_load:"Загрузка данных…",a_reg_n_srv:"Каждый предприниматель получает на сервере свой отдельный склад. Сначала заполните данные организации.",rst_note2_srv:"Аккаунт и все его данные будут удалены с сервера. Это касается всех телефонов. Для подтверждения введите пароль.",a_invite:"Код приглашения",a_invite_ph:"Получите код у владельца",a_invite_bad:"Неверный код приглашения",a_inv_title:"Коды приглашений",a_inv_new:"Создать новый код",a_inv_empty:"Кодов нет. Создайте новый.",a_inv_copy:"Скопировано",a_inv_del:"Удалить",a_inv_menu:"Коды приглашений",a_inv_menu_s:"Пригласите новых пользователей кодом регистрации",a_inv_req:"Запросить код",a_inv_wa:"Здравствуйте! Хочу зарегистрироваться в Наш Склад. Пришлите, пожалуйста, код приглашения."});
-Object.assign(T.ky,{adm_menu:"Ишкерлер",adm_menu_s:"Колдонуучуларды башкаруу жана төлөм",adm_title:"Ишкерлер",adm_none:"Катталган ишкерлер жок",adm_block:"Бөгөттөө",adm_unblock:"Бөгөттөн чыгаруу",adm_del:"Өчүрүү",adm_extend:"Мөөнөт узартуу",adm_ext_days:"Канча күнгө узартуу?",adm_blocked:"Бөгөттөлгөн",adm_active:"Активдүү",adm_expired:"Мөөнөтү өткөн",adm_paid_until:"Төлөм мөөнөтү:",adm_no_pay:"Төлөм белгиленген эмес",adm_inv_code:"Чакыруу коду:",adm_reg_date:"Катталган:",adm_del_ok:"Колдонуучу өчүрүлдү",adm_block_ok:"Бөгөттөлдү",adm_unblock_ok:"Бөгөттөн чыгарылды",adm_ext_ok:"Мөөнөт узартылды",adm_del_q:"Бул колдонуучуну жана анын бардык маалыматын өчүрөсүзбү?",adm_confirm:"Ырастоо",bl_banner:"Аккаунтуңуз бөгөттөлгөн. Администраторго кайрылыңыз.",exp_banner:"Төлөңүз, улантуу үчүн. Администраторго кайрылыңыз.",exp_warn:"Төлөм мөөнөтү {0} күндөн кийин бүтөт!",ws_menu:"Оптовиктер",ws_menu_s:"Оптовик заявкаларды башкаруу",ws_title:"Оптовиктер",ws_none:"Оптовик заявкалар жок",ws_approve:"Ырастоо",ws_del:"Өчүрүү",ws_approved:"Ырасталган",ws_pending:"Күтүүдө",ws_name:"Аты:",ws_city:"Шаар:",ws_phone:"WhatsApp:",ws_date:"Катталган:",ws_approve_ok:"Оптовик ырасталды",ws_del_ok:"Оптовик өчүрүлдү",ws_del_q:"Бул оптовикти өчүрөсүзбү?"});
-Object.assign(T.ru,{adm_menu:"Предприниматели",adm_menu_s:"Управление пользователями и оплата",adm_title:"Предприниматели",adm_none:"Зарегистрированных предпринимателей нет",adm_block:"Заблокировать",adm_unblock:"Разблокировать",adm_del:"Удалить",adm_extend:"Продлить",adm_ext_days:"На сколько дней продлить?",adm_blocked:"Заблокирован",adm_active:"Активный",adm_expired:"Просрочен",adm_paid_until:"Оплата до:",adm_no_pay:"Оплата не установлена",adm_inv_code:"Код приглашения:",adm_reg_date:"Зарегистрирован:",adm_del_ok:"Пользователь удалён",adm_block_ok:"Заблокирован",adm_unblock_ok:"Разблокирован",adm_ext_ok:"Срок продлён",adm_del_q:"Удалить этого пользователя и все его данные?",adm_confirm:"Подтвердить",bl_banner:"Ваш аккаунт заблокирован. Обратитесь к администратору.",exp_banner:"Оплатите, чтобы продолжить. Обратитесь к администратору.",exp_warn:"Срок оплаты истекает через {0} дн.!",ws_menu:"Оптовики",ws_menu_s:"Управление заявками оптовиков",ws_title:"Оптовики",ws_none:"Заявок оптовиков нет",ws_approve:"Одобрить",ws_del:"Удалить",ws_approved:"Одобрен",ws_pending:"Ожидает",ws_name:"Имя:",ws_city:"Город:",ws_phone:"WhatsApp:",ws_date:"Зарегистрирован:",ws_approve_ok:"Оптовик одобрен",ws_del_ok:"Оптовик удалён",ws_del_q:"Удалить этого оптовика?"});
+Object.assign(T.ky,{adm_menu:"Ишкерлер",adm_menu_s:"Колдонуучуларды башкаруу жана төлөм",adm_title:"Ишкерлер",adm_none:"Катталган ишкерлер жок",adm_block:"Бөгөттөө",adm_unblock:"Бөгөттөн чыгаруу",adm_del:"Өчүрүү",adm_extend:"Мөөнөт узартуу",adm_ext_days:"Канча күнгө узартуу?",adm_blocked:"Бөгөттөлгөн",adm_active:"Активдүү",adm_expired:"Мөөнөтү өткөн",adm_paid_until:"Төлөм мөөнөтү:",adm_no_pay:"Төлөм белгиленген эмес",adm_inv_code:"Чакыруу коду:",adm_reg_date:"Катталган:",adm_del_ok:"Колдонуучу өчүрүлдү",adm_block_ok:"Бөгөттөлдү",adm_unblock_ok:"Бөгөттөн чыгарылды",adm_ext_ok:"Мөөнөт узартылды",adm_del_q:"Бул колдонуучуну жана анын бардык маалыматын өчүрөсүзбү?",adm_confirm:"Ырастоо",bl_banner:"Аккаунтуңуз бөгөттөлгөн. Администраторго кайрылыңыз.",exp_banner:"Төлөңүз, улантуу үчүн. Администраторго кайрылыңыз.",exp_warn:"Төлөм мөөнөтү {0} күндөн кийин бүтөт!",adm_set_date:"Дата коюу",adm_set_date_ok:"Дата коюлду",adm_pick_date:"Качанга чейин?",adm_err:"Ката! Кайра аракет кылыңыз",ws_menu:"Оптовиктер",ws_menu_s:"Оптовик заявкаларды башкаруу",ws_title:"Оптовиктер",ws_none:"Оптовик заявкалар жок",ws_approve:"Ырастоо",ws_del:"Өчүрүү",ws_approved:"Ырасталган",ws_pending:"Күтүүдө",ws_name:"Аты:",ws_city:"Шаар:",ws_phone:"WhatsApp:",ws_date:"Катталган:",ws_approve_ok:"Оптовик ырасталды",ws_del_ok:"Оптовик өчүрүлдү",ws_del_q:"Бул оптовикти өчүрөсүзбү?"});
+Object.assign(T.ru,{adm_menu:"Предприниматели",adm_menu_s:"Управление пользователями и оплата",adm_title:"Предприниматели",adm_none:"Зарегистрированных предпринимателей нет",adm_block:"Заблокировать",adm_unblock:"Разблокировать",adm_del:"Удалить",adm_extend:"Продлить",adm_ext_days:"На сколько дней продлить?",adm_blocked:"Заблокирован",adm_active:"Активный",adm_expired:"Просрочен",adm_paid_until:"Оплата до:",adm_no_pay:"Оплата не установлена",adm_inv_code:"Код приглашения:",adm_reg_date:"Зарегистрирован:",adm_del_ok:"Пользователь удалён",adm_block_ok:"Заблокирован",adm_unblock_ok:"Разблокирован",adm_ext_ok:"Срок продлён",adm_del_q:"Удалить этого пользователя и все его данные?",adm_confirm:"Подтвердить",bl_banner:"Ваш аккаунт заблокирован. Обратитесь к администратору.",exp_banner:"Оплатите, чтобы продолжить. Обратитесь к администратору.",exp_warn:"Срок оплаты истекает через {0} дн.!",adm_set_date:"Указать дату",adm_set_date_ok:"Дата установлена",adm_pick_date:"До какого числа?",adm_err:"Ошибка! Попробуйте ещё раз",ws_menu:"Оптовики",ws_menu_s:"Управление заявками оптовиков",ws_title:"Оптовики",ws_none:"Заявок оптовиков нет",ws_approve:"Одобрить",ws_del:"Удалить",ws_approved:"Одобрен",ws_pending:"Ожидает",ws_name:"Имя:",ws_city:"Город:",ws_phone:"WhatsApp:",ws_date:"Зарегистрирован:",ws_approve_ok:"Оптовик одобрен",ws_del_ok:"Оптовик удалён",ws_del_q:"Удалить этого оптовика?"});
 Object.assign(T.ky,{cart_added:"Себетке кошулду",basket:"Себет",basket_empty:"Себет бош",cart_ok:"Даяр"});Object.assign(T.ru,{cart_added:"Добавлено в корзину",basket:"Корзина",basket_empty:"Корзина пуста",cart_ok:"Готово"});
 Object.assign(T.ky,{rg_city:"Шаар",rg_city_ph:"Мисалы, Бишкек",rg_market:"Базар",rg_row:"Өтмөк",rg_spot:"Сатуу орду",rg_spot_ph:"Контейнер 5, Дүкөн, Бутик…",rg_spots:"Контейнер |Дүкөн |Бутик |Павильон |Сатуу чекити "});Object.assign(T.ru,{rg_city:"Город",rg_city_ph:"Например, Бишкек",rg_market:"Рынок",rg_row:"Проход",rg_spot:"Место продажи",rg_spot_ph:"Контейнер 5, Магазин, Бутик…",rg_spots:"Контейнер |Магазин |Бутик |Павильон |Точка "});
 Object.assign(T.ky,{low_all:"Тизме боюнча киреше",low_add:"киреше кошуу"});Object.assign(T.ru,{low_all:"Приход по списку",low_add:"добавить приход"});
@@ -435,18 +463,26 @@ async function usersAdminModal(){
   const list=users.map(u=>{
     const nm=u.bizName||u.login;
     const loc=[u.city,u.market,u.row,u.spot].filter(Boolean).join(", ");
-    const st=u.blocked?`<span style="color:var(--bad)">${esc(t("adm_blocked"))}</span>`:(u.expired?`<span style="color:#b45309">${esc(t("adm_expired"))}</span>`:`<span style="color:var(--green)">${esc(t("adm_active"))}</span>`);
-    const paid=u.paidUntil?`${esc(t("adm_paid_until"))} ${new Date(u.paidUntil).toLocaleDateString()}`:esc(t("adm_no_pay"));
+    const st=u.blocked?`<span style="color:var(--bad);font-weight:600">⛔ ${esc(t("adm_blocked"))}</span>`:(u.expired?`<span style="color:#b45309;font-weight:600">⚠ ${esc(t("adm_expired"))}</span>`:`<span style="color:var(--green);font-weight:600">✓ ${esc(t("adm_active"))}</span>`);
+    const paidDate=u.paidUntil?new Date(u.paidUntil).toLocaleDateString():"";
+    const paidColor=u.paidUntil?(u.expired?"#b45309":"var(--green)"):"var(--muted)";
+    const paid=u.paidUntil?`<span style="color:${paidColor};font-weight:600">${esc(t("adm_paid_until"))} ${paidDate}</span>`:`<span style="color:var(--muted)">${esc(t("adm_no_pay"))}</span>`;
     const reg=u.created?`${esc(t("adm_reg_date"))} ${new Date(u.created).toLocaleDateString()}`:"";
     const inv=u.inviteUsed?`${esc(t("adm_inv_code"))} ${esc(u.inviteUsed)}`:"";
-    return `<div style="border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px">
+    const paidISO=u.paidUntil?new Date(u.paidUntil).toISOString().slice(0,10):"";
+    return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
       <div style="font-weight:600;font-size:1.05em">${esc(nm)}</div>
-      ${loc?`<div style="color:var(--sub);font-size:.85em">${esc(loc)}</div>`:""}
-      <div style="font-size:.85em;margin:4px 0">${st} · ${paid}</div>
-      ${reg?`<div style="font-size:.8em;color:var(--sub)">${reg}</div>`:""}
-      ${inv?`<div style="font-size:.8em;color:var(--sub)">${inv}</div>`:""}
+      ${loc?`<div style="color:var(--muted);font-size:.85em">${esc(loc)}</div>`:""}
+      <div style="margin:6px 0">${st}</div>
+      <div style="font-size:.9em;margin:4px 0">${paid}</div>
+      <div style="margin:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <input type="date" id="pd-${u.id}" value="${paidISO}" style="font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;flex:1;min-width:140px">
+        <button class="btn ghost sm" style="color:#7c3aed;white-space:nowrap" data-act="adm_setdate" data-uid="${u.id}">${esc(t("adm_set_date"))}</button>
+      </div>
+      ${reg?`<div style="font-size:.8em;color:var(--muted)">${reg}</div>`:""}
+      ${inv?`<div style="font-size:.8em;color:var(--muted)">${inv}</div>`:""}
       <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
-        ${u.blocked?`<button class="btn ghost sm" data-act="adm_unblock" data-uid="${u.id}">${esc(t("adm_unblock"))}</button>`:`<button class="btn ghost sm" style="color:var(--bad)" data-act="adm_block" data-uid="${u.id}">${esc(t("adm_block"))}</button>`}
+        ${u.blocked?`<button class="btn ghost sm" style="color:var(--green)" data-act="adm_unblock" data-uid="${u.id}">${esc(t("adm_unblock"))}</button>`:`<button class="btn ghost sm" style="color:var(--bad)" data-act="adm_block" data-uid="${u.id}">${esc(t("adm_block"))}</button>`}
         <button class="btn ghost sm" data-act="adm_extend" data-uid="${u.id}">${esc(t("adm_extend"))}</button>
         <button class="btn ghost sm" style="color:var(--bad)" data-act="adm_del" data-uid="${u.id}" data-name="${esc(nm)}">${esc(t("adm_del"))}</button>
       </div>
@@ -455,22 +491,35 @@ async function usersAdminModal(){
   openModal(t("adm_title"),`<div class="form">${list}<button class="btn ghost" data-act="close" style="margin-top:8px">${esc(t("close"))}</button></div>`);
 }
 async function admBlock(uid){
-  let r;try{r=await api("POST","/api/admin/block",{userId:Number(uid)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("adm_block_ok"));usersAdminModal()}else toast(t("srv_off"));
+  if(!uid){toast(t("adm_err"));return}
+  let r;try{r=await api("POST","/api/admin/block",{userId:Number(uid)})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_block_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("block err",r.status,r.data)}
 }
 async function admUnblock(uid){
-  let r;try{r=await api("POST","/api/admin/unblock",{userId:Number(uid)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("adm_unblock_ok"));usersAdminModal()}else toast(t("srv_off"));
+  if(!uid){toast(t("adm_err"));return}
+  let r;try{r=await api("POST","/api/admin/unblock",{userId:Number(uid)})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_unblock_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("unblock err",r.status,r.data)}
 }
 async function admDel(uid){
-  let r;try{r=await api("POST","/api/admin/delete",{userId:Number(uid)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("adm_del_ok"));usersAdminModal()}else toast(t("srv_off"));
+  if(!uid){toast(t("adm_err"));return}
+  let r;try{r=await api("POST","/api/admin/delete",{userId:Number(uid)})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_del_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("del err",r.status,r.data)}
 }
 async function admExtend(uid){
+  if(!uid){toast(t("adm_err"));return}
   const days=prompt(t("adm_ext_days"));
   if(!days||isNaN(Number(days))||Number(days)<1)return;
-  let r;try{r=await api("POST","/api/admin/extend",{userId:Number(uid),days:Number(days)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("adm_ext_ok"));usersAdminModal()}else toast(t("srv_off"));
+  let r;try{r=await api("POST","/api/admin/extend",{userId:Number(uid),days:Number(days)})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_ext_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("extend err",r.status,r.data)}
+}
+async function admSetDate(uid){
+  if(!uid){toast(t("adm_err"));return}
+  const inp=document.getElementById("pd-"+uid);
+  if(!inp||!inp.value){toast(t("adm_pick_date"));return}
+  const ts=new Date(inp.value+"T23:59:59").getTime();
+  if(isNaN(ts)){toast(t("adm_err"));return}
+  let r;try{r=await api("POST","/api/admin/set-paid",{userId:Number(uid),paidUntil:ts})}catch(e){return toast(t("adm_err"))}
+  if(r.status===200){toast(t("adm_set_date_ok"));usersAdminModal()}else{toast(t("adm_err"));console.error("setpaid err",r.status,r.data)}
 }
 async function wholesalersAdminModal(){
   let r;try{r=await api("GET","/api/admin/wholesalers")}catch(e){return toast(t("srv_off"))}
@@ -842,7 +891,7 @@ function vSell(){
   const list=filtered();
   const total=r2(Object.keys(cart).reduce((a,id)=>{const p=prod(id);return a+(p?cart[id]*pPrice(p,priceMode):0)},0));
   return `${seg}
-  ${scanBar("sell")}
+  <div style="display:flex;gap:8px;align-items:stretch">${scanBar("sell")}<button class="btn" data-act="livescan" style="background:#e91e63;white-space:nowrap;padding:8px 14px;font-size:14px">${esc(t("sc_live"))}</button></div>
   <div class="seg"><button data-act="pmode" data-m="opt" aria-pressed="${priceMode==="opt"}">${esc(t("price_opt"))}</button><button data-act="pmode" data-m="ret" aria-pressed="${priceMode==="ret"}">${esc(t("price_ret"))}</button></div>
   ${priceMode==="ret"?markupBar():""}
   <input id="q" type="search" placeholder="${esc(t("search"))}" value="${esc(q)}" aria-label="${esc(t("search"))}">
@@ -1098,7 +1147,7 @@ function vMore(){
   ${(srvAccId===1&&SRV)?it("adminws","","#059669","menu","ws_menu","ws_menu_s"):""}
   ${(srvAccId===1&&SRV)?it("admincfg","","#7c3aed","menu","cfg_menu","cfg_menu_s"):""}
   ${it("logoutm","","#475569","out","m_logout","m_logout_s")}
-  ${o?it("reset","","var(--bad)","out","m_rst","m_rst_s")}
+  ${o?it("reset","","var(--bad)","out","m_rst","m_rst_s"):""}
   ${it("aboutapp","","#6b7280","menu","about_menu","about_menu_s")}
   <div style="text-align:center;padding:12px 0 4px;font-size:12px;color:#9ca3af">Nash Sklad v${APP_VERSION}</div></div>`;
 }
@@ -1321,6 +1370,117 @@ function scanCode(raw,ctx,fromKey){
   else if(ctx==="buy"){newOp("buy");if(draft)addToDraft(p)}
   else if(ctx==="draft"&&draft){addToDraft(p);if(fromKey){const el=document.querySelector('[data-scan="draft"]');if(el)el.focus()}}
 }
+
+/* ── Live Camera QR Scanner ── */
+let lscanStream=null, lscanLoop=0, lscanPick={};
+function liveScanStop(){
+  lscanLoop=0;
+  if(lscanStream){lscanStream.getTracks().forEach(t=>t.stop());lscanStream=null}
+  const w=document.getElementById("lscan");if(w)w.remove();
+}
+async function liveScanStart(){
+  lscanPick={};
+  if(!("BarcodeDetector" in window)&&typeof jsQR==="undefined"){toast(t("sc_no_cam"));return}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}})}
+  catch(e){toast(t("sc_no_cam"));return}
+  lscanStream=stream;
+  const wrap=document.createElement("div");wrap.id="lscan";wrap.className="lscan-wrap";
+  wrap.innerHTML=`<div class="lscan-top"><video id="lscan-vid" autoplay playsinline muted></video><div class="lscan-aim"></div><div class="lscan-hint">${esc(t("sc_aim"))}</div><button class="lscan-close" data-act="lscanclose">×</button></div><div class="lscan-bottom" id="lscan-panel" style="display:none"></div>`;
+  document.body.appendChild(wrap);
+  const vid=document.getElementById("lscan-vid");vid.srcObject=stream;
+  await vid.play();
+  const gen=++lscanLoop;
+  const bd="BarcodeDetector" in window?new BarcodeDetector({formats:["qr_code","code_128","ean_13","ean_8","code_39"]}):null;
+  const canvas=document.createElement("canvas");const ctx2d=canvas.getContext("2d");
+  let lastCode="",cooldown=0;
+  async function tick(){
+    if(gen!==lscanLoop)return;
+    if(vid.readyState>=2&&Date.now()>cooldown){
+      canvas.width=vid.videoWidth;canvas.height=vid.videoHeight;
+      ctx2d.drawImage(vid,0,0);
+      let raw=null;
+      if(bd){try{const r=await bd.detect(canvas);if(r.length)raw=r[0].rawValue}catch(e){}}
+      if(!raw&&typeof jsQR!=="undefined"){const dd=ctx2d.getImageData(0,0,canvas.width,canvas.height);const r=jsQR(dd.data,canvas.width,canvas.height);if(r)raw=r.data}
+      if(raw&&raw!==lastCode){
+        lastCode=raw;cooldown=Date.now()+1500;
+        lscanFound(raw);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function lscanFound(raw){
+  const p=findByCode(raw);
+  if(!p){
+    const h=document.querySelector(".lscan-hint");
+    if(h){h.textContent=t("scan_nf",String(raw).slice(0,30));h.style.color="#ff5252";setTimeout(()=>{if(h){h.textContent=t("sc_aim");h.style.color=""}},2000)}
+    return;
+  }
+  /* find all products with same SKU (all colors) */
+  const baseSku=(p.sku||"").trim().toLowerCase();
+  let variants;
+  if(baseSku){
+    variants=S.products.filter(x=>(x.sku||"").trim().toLowerCase()===baseSku);
+  }else{
+    variants=[p];
+  }
+  /* group by color */
+  const byColor={};
+  variants.forEach(v=>{
+    const ck=(v.color||"—").trim();
+    if(!byColor[ck])byColor[ck]=[];
+    byColor[ck].push(v);
+  });
+  /* sort sizes inside each color */
+  Object.values(byColor).forEach(arr=>arr.sort((a,b)=>sizeRank(a.size)-sizeRank(b.size)||String(a.size).localeCompare(String(b.size),"ru",{numeric:true})));
+  lscanPick={};
+  /* show found banner */
+  const top=document.querySelector(".lscan-top");
+  let banner=top.querySelector(".lscan-found");
+  if(!banner){banner=document.createElement("div");banner.className="lscan-found";top.appendChild(banner)}
+  banner.textContent=`✓ ${t("sc_scanned")}: ${p.name} (${art(p)})`;
+  /* build variant panel */
+  const panel=document.getElementById("lscan-panel");
+  let html=`<h3>${esc(t("sc_model",p.name+(p.sku?" · "+p.sku:"")))}</h3><div class="note" style="margin-bottom:8px">${esc(t("sc_pick_colors"))}</div>`;
+  for(const [color,items] of Object.entries(byColor)){
+    const ck0=colorKey(items[0]);
+    const photoUrl=S.photos[ck0]||"";
+    html+=`<div class="lscan-color"><div class="cname">${photoUrl?`<img src="${esc(photoUrl)}" alt="">`:""}<span>${esc(color)}</span></div><div class="lscan-sizes">`;
+    items.forEach(v=>{
+      const st=Math.max(0,v.stock);
+      html+=`<div class="lscan-sz"><span class="szlbl">${esc(v.size||"—")}</span><span class="szstock">(${st})</span>`;
+      if(st>0){
+        html+=`<div class="lscan-qty"><button data-act="lsq" data-id="${v.id}" data-d="-1">−</button><span id="lsq-${v.id}">0</span><button data-act="lsq" data-id="${v.id}" data-d="1">+</button></div>`;
+      }else{
+        html+=`<span style="color:var(--bad);font-size:11px;margin-left:4px">${esc(t("sc_no_stock"))}</span>`;
+      }
+      html+=`</div>`;
+    });
+    html+=`</div></div>`;
+  }
+  html+=`<div class="lscan-btn-row"><button class="btn" data-act="lsadd" style="background:#e91e63">${esc(t("sc_add_cart"))}</button><button class="btn ghost" data-act="lsnext">${esc(t("sc_next"))}</button></div>`;
+  panel.innerHTML=html;panel.style.display="";
+}
+function lscanAddToCart(){
+  let added=0;
+  for(const [id,qty] of Object.entries(lscanPick)){
+    if(qty<=0)continue;
+    const p=prod(id);if(!p)continue;
+    const avail=Math.max(0,p.stock);
+    const toAdd=Math.min(qty,avail);
+    if(toAdd>0){cart[id]=(cart[id]||0)+toAdd;added+=toAdd}
+    if(qty>avail)toast(t("scan_short",fullName(p)));
+  }
+  if(added>0){toast(t("sc_added"));render()}
+  lscanPick={};
+  /* hide panel, reset for next scan */
+  const panel=document.getElementById("lscan-panel");if(panel){panel.style.display="none";panel.innerHTML=""}
+  const banner=document.querySelector(".lscan-found");if(banner)banner.remove();
+  const h=document.querySelector(".lscan-hint");if(h)h.textContent=t("sc_aim");
+}
+
 function runPicker(){
   const m=models(), keys=Object.keys(m);if(!keys.length)return "";
   return `<div class="scan"><select id="runsel" aria-label="${esc(t("run_pick"))}">${keys.map(k=>{const v=m[k];return `<option value="${esc(k)}">${esc(v[0].name+(v[0].color?" · "+v[0].color:""))} (${v.length})</option>`}).join("")}</select><button class="btn ghost sm" data-act="addrun">${esc(t("run_btn"))}</button></div>`;
@@ -1832,6 +1992,11 @@ document.addEventListener("click",e=>{
   if(a==="saveprodmore")return saveProd("",true);
   if(a==="rmphoto"){pendingPhoto="";const e=$("#phprev");if(e)e.innerHTML='<span class="ava">📷</span>';return}
   if(a==="rmbg"){removeBgAction();return}
+  if(a==="livescan"){liveScanStart();return}
+  if(a==="lscanclose"){liveScanStop();return}
+  if(a==="lsq"){const id=d.id,dir=d.dir==="+"?1:-1;lscanPick[id]=Math.max(0,(lscanPick[id]||0)+dir);const sp=$("#lsq-"+id);if(sp)sp.textContent=lscanPick[id];return}
+  if(a==="lsadd"){lscanAddToCart();return}
+  if(a==="lsnext"){lscanPick={};const bp=document.querySelector(".lscan-bottom");if(bp)bp.innerHTML='<div style="text-align:center;padding:24px;color:#fff;opacity:.7">'+esc(t("sc_aim"))+'</div>';const fb=document.querySelector(".lscan-found");if(fb)fb.style.display="none";return}
   if(!isOwner()&&(a==="editprod"||a==="newprod"||a==="newop"&&d.k==="buy"||a==="delop"))return;
   if(a==="doauth"){doAuth(d.mode);return}
   if(a==="ctsel"){const box=el.parentNode;box.dataset.v=d.v;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"));return}
@@ -1874,6 +2039,7 @@ document.addEventListener("click",e=>{
   if(a==="adm_unblock"){admUnblock(d.uid);return}
   if(a==="adm_del"){if(confirm(t("adm_del_q")))admDel(d.uid);return}
   if(a==="adm_extend"){admExtend(d.uid);return}
+  if(a==="adm_setdate"){admSetDate(d.uid);return}
   if(a==="adminws"){wholesalersAdminModal();return}
   if(a==="ws_approve"){wsApprove(d.wid);return}
   if(a==="ws_del"){if(confirm(t("ws_del_q")))wsDel(d.wid);return}
@@ -2308,6 +2474,8 @@ function initSW(){
   if(!("serviceWorker" in navigator))return;
   navigator.serviceWorker.register("sw.js").then(reg=>{
     swReg=reg;
+    /* если уже есть waiting SW — сразу показать баннер */
+    if(reg.waiting){showUpdateBanner();return}
     reg.addEventListener("updatefound",()=>{
       const nw=reg.installing;
       if(!nw)return;
@@ -2317,7 +2485,15 @@ function initSW(){
         }
       });
     });
+    /* проверять обновления каждые 60 сек */
+    setInterval(()=>{reg.update().catch(()=>{})},60000);
   }).catch(()=>{});
+  /* при возврате в приложение (из фона, переключение вкладки) — проверить */
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible"&&swReg){swReg.update().catch(()=>{})}
+  });
+  /* при восстановлении сети */
+  window.addEventListener("online",()=>{if(swReg)swReg.update().catch(()=>{})});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
     location.reload();
   });
@@ -2336,30 +2512,18 @@ function applyUpdate(){
 }
 initSW();
 
-/* Splash video — every launch, 4 sec */
+/* Splash logo — every launch, 2 sec */
 function playSplash(){
   const wrap=document.getElementById("splashVideo");
-  const vid=document.getElementById("splashVid");
-  if(!wrap||!vid)return Promise.resolve();
+  if(!wrap)return Promise.resolve();
+  const img=document.getElementById("splashImg");
+  if(img){
+    const isDesktop=window.innerWidth>window.innerHeight;
+    img.src=isDesktop?"splash-desktop.png":"splash-logo.png";
+  }
+  wrap.style.display="flex";
   return new Promise(ok=>{
-    let done=false;
-    function finish(){if(done)return;done=true;wrap.style.display="none";ok()}
-    /* iOS needs canplay before play() */
-    function tryPlay(){
-      wrap.style.display="flex";
-      vid.play().then(()=>{
-        vid.addEventListener("ended",finish);
-        setTimeout(finish,5000);
-      }).catch(finish);
-    }
-    if(vid.readyState>=2){tryPlay()}
-    else{
-      vid.addEventListener("canplay",tryPlay,{once:true});
-      vid.addEventListener("error",finish,{once:true});
-      vid.load();
-    }
-    /* safety timeout — if nothing happens in 3 sec, skip */
-    setTimeout(finish,3000);
+    setTimeout(()=>{wrap.style.display="none";ok()},2000);
   });
 }
 playSplash().then(()=>boot());
