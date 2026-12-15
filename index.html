@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.53";
+const APP_VERSION="1.54";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -363,7 +363,7 @@ Object.assign(T.ky,{tab_orders:"Заявкалар",ti_orders:"Заявкала�
  ord_none:"Заявка жок",ord_lines:"{0} поз., {1} даана",ord_title:"Заявка №{0}",st_new:"Жаңы",st_pick:"Жыйналууда",st_ready:"Даяр",st_done:"Берилди",
  ord_start:"Жыйноону баштоо",ord_ready:"Баары жыйналды",ord_back:"Жыйноого кайтаруу",ord_issue:"Берүү жана сатуу катары жазуу",ord_paid:"Кардар төлөгөн",ord_issued:"Заявка берилди, сатуу жазылды",
  ord_picked:"Жыйналды {0} / {1}",ord_have:"складда {0}",ord_short:"жетишпейт {0}",ord_shortn:"товар жетишпейт: {0} поз.",ord_notall:"Бардык позицияларды жыйналды деп белгилеңиз",ord_copy:"Тизмени көчүрүү",ord_del:"Заявканы өчүрүү",
- mod_colors:"{0} түс",mod_total:"бардыгы {0}",mod_sel:"тандалды {0}",no_color:"түсү жок",
+ mod_colors:"{0} түс",mod_total:"бардыгы {0}",mod_sel:"тандалды {0}",no_color:"түсү жок",mod_sizes:"{0} размер",
  p_photo_add:"Сүрөт",p_photo_del:"Сүрөттү алып салуу",p_photo_note:"Сүрөт моделдин ушул түсүнө тиешелүү жана бардык кызматкерлерге көрүнөт.",p_photo_err:"Сүрөт жүктөлгөн жок",p_more:"Сактоо жана түс кошуу",p_rmbg:"Фонду алып салуу",p_rmbg_wait:"Фон алынууда…",p_rmbg_ok:"Фон алынды!",p_rmbg_err:"Фон алынбай калды",p_rmbg_nokey:"Администратор API ачкычын орнотушу керек",
  usr_role_k:"Складчы",usr_note:"Сатуучу сатуу жана товар көрөт. Складчы заявка кабыл алып, жыйнайт. Кирим баасын, пайданы, расходду жана жөндөөлөрдү көрө албайт."});
 
@@ -372,7 +372,7 @@ Object.assign(T.ru,{tab_orders:"Заявки",ti_orders:"Заявки",m_ordr:"�
  ord_none:"Заявок нет",ord_lines:"{0} поз., {1} шт.",ord_title:"Заявка №{0}",st_new:"Новая",st_pick:"Сборка",st_ready:"Готова",st_done:"Выдана",
  ord_start:"Начать сборку",ord_ready:"Всё собрано",ord_back:"Вернуть в сборку",ord_issue:"Выдать и оформить продажу",ord_paid:"Оплачено клиентом",ord_issued:"Заявка выдана, продажа оформлена",
  ord_picked:"Собрано {0} из {1}",ord_have:"на складе {0}",ord_short:"не хватает {0}",ord_shortn:"не хватает товара: {0} поз.",ord_notall:"Отметьте все позиции собранными",ord_copy:"Скопировать список",ord_del:"Удалить заявку",
- mod_colors:"{0} цв.",mod_total:"всего {0}",mod_sel:"выбрано {0}",no_color:"без цвета",
+ mod_colors:"{0} цв.",mod_total:"всего {0}",mod_sel:"выбрано {0}",no_color:"без цвета",mod_sizes:"{0} разм.",
  p_photo_add:"Фото",p_photo_del:"Убрать фото",p_photo_note:"Фото относится к этому цвету модели и видно всем сотрудникам.",p_photo_err:"Не удалось загрузить фото",p_more:"Сохранить и добавить цвет",p_rmbg:"Убрать фон",p_rmbg_wait:"Убираем фон…",p_rmbg_ok:"Фон убран!",p_rmbg_err:"Не удалось убрать фон",p_rmbg_nokey:"Администратор должен настроить API-ключ",
  usr_role_k:"Кладовщик",usr_note:"Продавец видит продажи и товары. Кладовщик принимает заявки и собирает их. Закупочные цены, прибыль, расходы и настройки им недоступны."});
 let unlocked=false,lastGate="",fails=0,lockUntil=0,role="owner";
@@ -877,13 +877,23 @@ function catChips(){
 const sub=p=>[art(p)||t("no_sku"),p.size,p.color].filter(Boolean).join(" · ");
 function vProducts(){
   const list=filtered();
-  return `<div class="row"><h2>${esc(t("ti_products"))}</h2>${isOwner()?`<button class="btn sm" data-act="newprod">${esc(t("add_prod"))}</button>`:""}</div>
+  const gs=groupModels(list);
+  const ql=q.trim();
+  const header=`<div class="row"><h2>${esc(t("ti_products"))}</h2>${isOwner()?`<button class="btn sm" data-act="newprod">${esc(t("add_prod"))}</button>`:""}</div>
   ${scanBar("prod")}
   <input id="q" type="search" placeholder="${esc(t("search"))}" value="${esc(q)}" aria-label="${esc(t("search"))}">
-  ${catChips()}
-  <div class="list">${list.length?list.map(p=>{
-    const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;
-    return `<button class="item" data-act="editprod" data-id="${p.id}"><span class="pr">${thumb(p)}<span><div class="t">${esc(p.name)}</div><div class="s">${esc(sub(p))}</div><div class="s">${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}</span></button>`}).join(""):`<div class="empty">${esc(t("not_found"))}</div>`}</div>`;
+  ${catChips()}`;
+  if(!gs.length)return header+`<div class="list"><div class="empty">${esc(t("not_found"))}</div></div>`;
+  const rows=gs.map(g=>{
+    const open=!!openP[g.k]||!!ql, first=g.colors[0].items[0];
+    const totalItems=g.colors.reduce((a,c)=>a+c.items.length,0);
+    const lowCount=g.colors.reduce((a,c)=>a+c.items.filter(p=>p.stock<=p.min).length,0);
+    const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span style="margin-left:6px">${open?"▾":"▸"}</span></span></button>`;
+    if(!open)return head;
+    const body=g.colors.map(c=>`<div class="colblk">${c.items.length>1||c.color?`<div class="colhd">${thumb(c.items[0],"sm")}<b>${esc(c.color||t("no_color"))}</b></div>`:""}<div>${c.items.map(p=>{const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;return `<button class="item sz" data-act="editprod" data-id="${p.id}"><span><div class="t">${p.size?esc(p.size)+" · ":""}${esc(c.color||t("no_color"))}</div><div class="s">${esc(art(p)||t("no_sku"))} · ${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?` <span class="pill warn">${esc(t("low_pill"))}</span>`:""}</span></button>`}).join("")}</div></div>`).join("");
+    return head+`<div class="mbody">${body}</div>`;
+  }).join("");
+  return header+`<div class="list">${rows}</div>`;
 }
 function vSell(){
   const seg=`<div class="seg"><button data-act="stab" data-t="new" aria-pressed="${sellTab==="new"}">${esc(t("h_new"))}</button><button data-act="stab" data-t="hist" aria-pressed="${sellTab==="hist"}">${esc(t("h_hist"))}</button></div>`;
@@ -1767,7 +1777,7 @@ const modelKey=p=>(p.name||"").trim().toLowerCase()+"|"+(p.sku||"").trim().toLow
 const colorKey=p=>modelKey(p)+"|"+(p.color||"").trim().toLowerCase();
 const photoOf=p=>(S&&S.photos&&S.photos[colorKey(p)])||"";
 const thumb=(p,cls)=>{const ph=photoOf(p);return ph?`<img class="ph ${cls||""}" src="${ph}" alt="">`:`<span class="ava">${esc((p.name||"?").charAt(0).toUpperCase())}</span>`};
-let labQueue=[], pendingPhoto, prodPre=null, openM={}, ordMode="list", ordF="";
+let labQueue=[], pendingPhoto, prodPre=null, openM={}, openP={}, ordMode="list", ordF="";
 async function removeBgAction(){
   /* Получаем текущее фото из превью или pendingPhoto */
   const pv=$("#phprev"); if(!pv)return;
@@ -1979,6 +1989,7 @@ document.addEventListener("click",e=>{
   if(a==="labshare")return labShare();
   if(a==="szmode"){const box=el.parentNode;box.dataset.v=d.v;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"));const pr=$("#presets"),fs=$("#f-size");if(pr)pr.innerHTML=d.v==="std"?presetsHtml():"";if(fs){fs.readOnly=d.v==="std";fs.value=d.v==="std"?t("sz_std"):"";if(d.v==="own"){try{fs.focus()}catch(x){}}}runRows=d.v==="std"?[]:[{size:"",qty:""}];const rr=$("#runrows");if(rr)rr.innerHTML=rowsHtml();return}
   if(a==="togm"){openM[d.k]=!openM[d.k];render();return}
+  if(a==="togp"){openP[d.k]=!openP[d.k];render();return}
   if(a==="ordnew"){cart={};q="";catF="";ordMode="pick";render();return}
   if(a==="ordlist"){cart={};ordMode="list";q="";render();return}
   if(a==="ordf"){ordF=d.s;render();return}
