@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.56";
+const APP_VERSION="1.57";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -230,7 +230,7 @@ ky:{
  pre_letters:"S–XXL",pre_jeans:"Джинсы 28–38",pre_kids:"Балдар 86–146",pre_num:"Өлчөм 40–50",run_add:"+ Өлчөм",e_dup:"Бир өлчөм кайталанды.",e_size:"Өлчөмдү жазыңыз.",e_code:"Бул код башка товарда бар.",
  m_labels:"QR этикеткалар",m_labels_s:"Товарлардын QR кодун көрүү",ti_labels:"QR этикеткалар",lbl_note:"Этикетка үчүн экрандын сүрөтүн алып, анан басып чыгарыңыз.",copy_code:"Кодду көчүрүү",
  scan_ph:"Код терүү же сканер, Enter",scan_photo:"QR сүрөт",scan_none:"QR/код окулган жок. Жакыныраак, жарык жерде тартыңыз.",scan_nf:"Код табылган жок: {0}",scan_add:"Кошулду: {0}",scan_short:"Складда жетишпейт: {0}",scan_wait:"Окулууда…",
- sc_live:"📷 Сканер",sc_title:"QR Сканер",sc_aim:"QR кодду камерага каратыңыз",sc_no_cam:"Камерага уруксат жок",sc_colors:"Түстөрдү тандаңыз",sc_add_cart:"Себетке кошуу",sc_added:"Себетке кошулду!",sc_next:"Кийинки товар",sc_scanned:"Сканерленди",sc_model:"Модель: {0}",sc_pick_colors:"Түстөр жана сандар:",sc_no_stock:"Запас жок",
+ sc_live:"📷 Сканер",sc_title:"QR Сканер",sc_aim:"QR кодду камерага каратыңыз",sc_no_cam:"Камерага уруксат жок",sc_colors:"Түстөрдү тандаңыз",sc_add_cart:"Себетке кошуу",sc_added:"Себетке кошулду!",sc_next:"Кийинки товар",sc_checkout:"Тапшыруу",sc_scanned:"Сканерленди",sc_model:"Модель: {0}",sc_pick_colors:"Түстөр жана сандар:",sc_no_stock:"Запас жок",
  price_opt:"Опт",price_ret:"Розница",run_pick:"Товар катары (бардык өлчөм)",run_btn:"Катар кошуу",
  m_printer:"Принтер",m_printer_s:"Принтердин түрүн жана кагаз кеңдигин тандоо",pt_title:"Принтер жөндөөлөрү",pt_paper:"Кагаз кеңдиги",pt_baud:"Serial ылдамдыгы (baud)",pt_test:"Сыноо чеки",pt_test_text:"Сыноо басып чыгаруу\nОнлайн Склад\nӨө Үү Ңң Ыы Ээ 0123456789",
  pm_system:"Системалык принтер",pm_system_d:"Лазердик, струйный, Wi-Fi, тармак, USB: операциялык система аркылуу. Бул баракчада бөгөттөлүшү мүмкүн.",
@@ -280,7 +280,7 @@ ru:{
  pre_letters:"S–XXL",pre_jeans:"Джинсы 28–38",pre_kids:"Детские 86–146",pre_num:"Размеры 40–50",run_add:"+ Размер",e_dup:"Размер повторяется.",e_size:"Укажите размер.",e_code:"Такой код уже есть у другого товара.",
  m_labels:"QR-этикетки",m_labels_s:"Посмотреть QR-коды товаров",ti_labels:"QR-этикетки",lbl_note:"Сделайте снимок экрана для этикетки и распечатайте его.",copy_code:"Копировать код",
  scan_ph:"Введите код или сканер, Enter",scan_photo:"Фото QR",scan_none:"QR/код не распознан. Снимите ближе и при хорошем свете.",scan_nf:"Код не найден: {0}",scan_add:"Добавлено: {0}",scan_short:"Не хватает на складе: {0}",scan_wait:"Распознавание…",
- sc_live:"📷 Сканер",sc_title:"QR Сканер",sc_aim:"Наведите камеру на QR-код",sc_no_cam:"Нет доступа к камере",sc_colors:"Выберите расцветки",sc_add_cart:"В корзину",sc_added:"Добавлено в корзину!",sc_next:"Следующий товар",sc_scanned:"Сканировано",sc_model:"Модель: {0}",sc_pick_colors:"Расцветки и количество:",sc_no_stock:"Нет в наличии",
+ sc_live:"📷 Сканер",sc_title:"QR Сканер",sc_aim:"Наведите камеру на QR-код",sc_no_cam:"Нет доступа к камере",sc_colors:"Выберите расцветки",sc_add_cart:"В корзину",sc_added:"Добавлено в корзину!",sc_next:"Следующий товар",sc_checkout:"Оформить",sc_scanned:"Сканировано",sc_model:"Модель: {0}",sc_pick_colors:"Расцветки и количество:",sc_no_stock:"Нет в наличии",
  price_opt:"Опт",price_ret:"Розница",run_pick:"Модель (все размеры)",run_btn:"Добавить ряд",
  m_printer:"Принтер",m_printer_s:"Выбор типа принтера и ширины бумаги",pt_title:"Настройки принтера",pt_paper:"Ширина бумаги",pt_baud:"Скорость Serial (baud)",pt_test:"Тестовый чек",pt_test_text:"Тестовая печать\nОнлайн Склад\nӨө Үү Ңң Ыы Ээ 0123456789",
  pm_system:"Системный принтер",pm_system_d:"Лазерные, струйные, Wi-Fi, сетевые, USB: через систему. На этой странице может быть заблокировано.",
@@ -1470,7 +1470,7 @@ function lscanFound(raw){
     });
     html+=`</div></div>`;
   }
-  html+=`<div class="lscan-btn-row"><button class="btn" data-act="lsadd" style="background:#e91e63">${esc(t("sc_add_cart"))}</button><button class="btn ghost" data-act="lsnext">${esc(t("sc_next"))}</button></div>`;
+  html+=`<div class="lscan-btn-row"><button class="btn" data-act="lsadd" style="background:#e91e63">${esc(t("sc_add_cart"))}</button><button class="btn ghost" data-act="lsnext">${esc(t("sc_next"))}</button><button class="btn" data-act="lscheckout" style="background:#9c27b0">${esc(t("sc_checkout"))}</button></div>`;
   panel.innerHTML=html;panel.style.display="";
 }
 function lscanAddToCart(){
@@ -2007,6 +2007,7 @@ document.addEventListener("click",e=>{
   if(a==="lscanclose"){liveScanStop();return}
   if(a==="lsq"){const id=d.id,dir=+(d.d||0);lscanPick[id]=Math.max(0,(lscanPick[id]||0)+dir);const sp=$("#lsq-"+id);if(sp)sp.textContent=lscanPick[id];return}
   if(a==="lsadd"){lscanAddToCart();return}
+  if(a==="lscheckout"){lscanAddToCart();liveScanStop();tab="sell";sellTab="new";render();checkout();return}
   if(a==="lsnext"){lscanPick={};lscanLastCode="";const bp=document.querySelector(".lscan-bottom");if(bp)bp.innerHTML='<div style="text-align:center;padding:24px;color:#fff;opacity:.7">'+esc(t("sc_aim"))+'</div>';const fb=document.querySelector(".lscan-found");if(fb)fb.remove();return}
   if(!isOwner()&&(a==="editprod"||a==="newprod"||a==="newop"&&d.k==="buy"||a==="delop"))return;
   if(a==="doauth"){doAuth(d.mode);return}
