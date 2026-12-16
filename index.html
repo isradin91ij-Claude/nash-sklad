@@ -2534,7 +2534,7 @@ function playSplash(){
   }
   wrap.style.display="flex";
   return new Promise(ok=>{
-    setTimeout(()=>{wrap.style.display="none";ok()},2000);
+    setTimeout(()=>{wrap.style.display="none";ok()},1500);
   });
 }
 playSplash().then(()=>boot());
