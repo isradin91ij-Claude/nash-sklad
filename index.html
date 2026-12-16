@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.55";
+const APP_VERSION="1.56";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -1320,7 +1320,7 @@ function markupBar(){
   const m=S.markupAmt==null?200:S.markupAmt;
   return `<div class="card form"><div class="scan"><label style="flex:1">${esc(t("mk_label"))}<input id="mk" inputmode="decimal" value="${esc(mkRaw!=null?mkRaw:m)}"></label><div class="seg">${[100,200,300].map(v=>`<button data-act="mkset" data-v="${v}" aria-pressed="${Number(m)===v}">+${v}</button>`).join("")}</div></div><div class="note">${esc(t("mk_hint",fmt(m)))}</div>${S.products.some(p=>p.retail>0)?`<label class="chk"><input type="checkbox" data-act="togspecial" ${S.useSpecial?"checked":""}> ${esc(t("mk_special"))}</label><div class="note">${esc(t("mk_special_hint"))}</div>`:""}</div>`;
 }
-function scanBar(ctx){return `<div class="scan"><input data-scan="${ctx}" placeholder="${esc(t("scan_ph"))}" aria-label="${esc(t("scan_ph"))}" autocomplete="off"><label class="btn ghost sm fbtn">${esc(t("scan_photo"))}<input type="file" accept="image/*" capture="environment" data-scanfile="${ctx}" hidden></label></div>`}
+function scanBar(ctx){return `<div class="scan"><input data-scan="${ctx}" placeholder="${esc(t("scan_ph"))}" aria-label="${esc(t("scan_ph"))}" autocomplete="off"></div>`}
 function qrSvg(text){
   if(typeof qrcode==="undefined")return "";
   try{
@@ -1382,7 +1382,7 @@ function scanCode(raw,ctx,fromKey){
 }
 
 /* ── Live Camera QR Scanner ── */
-let lscanStream=null, lscanLoop=0, lscanPick={};
+let lscanStream=null, lscanLoop=0, lscanPick={}, lscanLastCode="";
 function liveScanStop(){
   lscanLoop=0;
   if(lscanStream){lscanStream.getTracks().forEach(t=>t.stop());lscanStream=null}
@@ -1403,7 +1403,7 @@ async function liveScanStart(){
   const gen=++lscanLoop;
   const bd="BarcodeDetector" in window?new BarcodeDetector({formats:["qr_code","code_128","ean_13","ean_8","code_39"]}):null;
   const canvas=document.createElement("canvas");const ctx2d=canvas.getContext("2d");
-  let lastCode="",cooldown=0;
+  let cooldown=0;
   async function tick(){
     if(gen!==lscanLoop)return;
     if(vid.readyState>=2&&Date.now()>cooldown){
@@ -1412,8 +1412,8 @@ async function liveScanStart(){
       let raw=null;
       if(bd){try{const r=await bd.detect(canvas);if(r.length)raw=r[0].rawValue}catch(e){}}
       if(!raw&&typeof jsQR!=="undefined"){const dd=ctx2d.getImageData(0,0,canvas.width,canvas.height);const r=jsQR(dd.data,canvas.width,canvas.height);if(r)raw=r.data}
-      if(raw&&raw!==lastCode){
-        lastCode=raw;cooldown=Date.now()+1500;
+      if(raw&&raw!==lscanLastCode){
+        lscanLastCode=raw;cooldown=Date.now()+1500;
         lscanFound(raw);
       }
     }
@@ -1484,7 +1484,7 @@ function lscanAddToCart(){
     if(qty>avail)toast(t("scan_short",fullName(p)));
   }
   if(added>0){toast(t("sc_added"));render()}
-  lscanPick={};
+  lscanPick={};lscanLastCode="";
   /* hide panel, reset for next scan */
   const panel=document.getElementById("lscan-panel");if(panel){panel.style.display="none";panel.innerHTML=""}
   const banner=document.querySelector(".lscan-found");if(banner)banner.remove();
@@ -2007,7 +2007,7 @@ document.addEventListener("click",e=>{
   if(a==="lscanclose"){liveScanStop();return}
   if(a==="lsq"){const id=d.id,dir=+(d.d||0);lscanPick[id]=Math.max(0,(lscanPick[id]||0)+dir);const sp=$("#lsq-"+id);if(sp)sp.textContent=lscanPick[id];return}
   if(a==="lsadd"){lscanAddToCart();return}
-  if(a==="lsnext"){lscanPick={};const bp=document.querySelector(".lscan-bottom");if(bp)bp.innerHTML='<div style="text-align:center;padding:24px;color:#fff;opacity:.7">'+esc(t("sc_aim"))+'</div>';const fb=document.querySelector(".lscan-found");if(fb)fb.style.display="none";return}
+  if(a==="lsnext"){lscanPick={};lscanLastCode="";const bp=document.querySelector(".lscan-bottom");if(bp)bp.innerHTML='<div style="text-align:center;padding:24px;color:#fff;opacity:.7">'+esc(t("sc_aim"))+'</div>';const fb=document.querySelector(".lscan-found");if(fb)fb.remove();return}
   if(!isOwner()&&(a==="editprod"||a==="newprod"||a==="newop"&&d.k==="buy"||a==="delop"))return;
   if(a==="doauth"){doAuth(d.mode);return}
   if(a==="ctsel"){const box=el.parentNode;box.dataset.v=d.v;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"));return}
