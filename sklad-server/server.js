@@ -420,7 +420,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { url: "/photos/" + a.id + "/" + name });
     }
 
-    /* --- Убрать фон (remove.bg API) --- */
+    /* --- Убрать фон (Leonardo.AI API — преемник remove.bg) --- */
     if (p === "/api/remove-bg" && req.method === "POST") {
       if (!a) return send(res, 401, { error: "auth" });
       const cfg = getConfig();
@@ -433,63 +433,103 @@ const server = http.createServer(async (req, res) => {
       if (!imgSrc) return send(res, 400, { error: "no_image" });
 
       try {
-        let imgBuf;
+        /* Определяем URL фото для Leonardo */
+        let photoUrl;
         if (imgSrc.startsWith("data:")) {
           const m = imgSrc.match(/^data:image\/\w+;base64,(.+)$/);
           if (!m) return send(res, 400, { error: "format" });
-          imgBuf = Buffer.from(m[1], "base64");
+          const imgBuf = Buffer.from(m[1], "base64");
+          const ext = imgSrc.includes("image/png") ? "png" : imgSrc.includes("image/webp") ? "webp" : "jpg";
+          const tempName = "tmp_bg_" + crypto.randomBytes(8).toString("hex") + "." + ext;
+          fs.writeFileSync(path.join(photoDir(a.id), tempName), imgBuf);
+          photoUrl = "https://nashsklad.com/photos/" + a.id + "/" + tempName;
         } else if (imgSrc.startsWith("/photos/")) {
-          /* /photos/<bizId>/<file> → BIZ/<bizId>/photos/<file> */
-          const parts = imgSrc.split("/").filter(Boolean); // ["photos","<bizId>","<file>"]
+          const parts = imgSrc.split("/").filter(Boolean);
           if (parts.length !== 3) return send(res, 400, { error: "bad_path" });
           const fpath = path.join(BIZ, parts[1], "photos", parts[2]);
           const realPath = path.resolve(fpath);
           if (!realPath.startsWith(path.resolve(BIZ))) return send(res, 400, { error: "bad_path" });
-          imgBuf = fs.readFileSync(realPath);
+          if (!fs.existsSync(realPath)) return send(res, 404, { error: "not_found" });
+          photoUrl = "https://nashsklad.com" + imgSrc;
         } else {
           return send(res, 400, { error: "format" });
         }
 
-        /* Вызов remove.bg API */
+        /* Вызов Leonardo.AI Sync API (remove-bg) */
         const https = require("https");
-        const boundary = "----FormBoundary" + crypto.randomBytes(8).toString("hex");
-        const parts = [];
-        parts.push(`--${boundary}\r\nContent-Disposition: form-data; name="image_file"; filename="photo.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`);
-        parts.push(imgBuf);
-        parts.push(`\r\n--${boundary}\r\nContent-Disposition: form-data; name="size"\r\n\r\nauto\r\n--${boundary}\r\nContent-Disposition: form-data; name="bg_color"\r\n\r\nwhite\r\n--${boundary}--\r\n`);
+        const bodyJson = JSON.stringify({
+          model: "remove-bg",
+          public: false,
+          parameters: {
+            guidances: {
+              image_reference: [{
+                image: { type: "URL", url: photoUrl }
+              }]
+            }
+          }
+        });
 
-        const bodyBuf = Buffer.concat(parts.map(p => typeof p === "string" ? Buffer.from(p) : p));
-
-        const result = await new Promise((resolve, reject) => {
-          const opts = {
-            hostname: "api.remove.bg",
-            path: "/v1.0/removebg",
+        const leoRes = await new Promise((resolve, reject) => {
+          const r2 = https.request({
+            hostname: "cloud.leonardo.ai",
+            path: "/api/rest/v2/generationssync",
             method: "POST",
             headers: {
-              "X-Api-Key": apiKey,
-              "Content-Type": "multipart/form-data; boundary=" + boundary,
-              "Content-Length": bodyBuf.length,
-              "Accept": "image/png"
-            }
-          };
-          const r2 = https.request(opts, (resp) => {
+              "Authorization": "Bearer " + apiKey,
+              "Content-Type": "application/json",
+              "Content-Length": Buffer.byteLength(bodyJson)
+            },
+            timeout: 30000
+          }, (resp) => {
             const chunks = [];
             resp.on("data", c => chunks.push(c));
             resp.on("end", () => {
-              const full = Buffer.concat(chunks);
-              if (resp.statusCode === 200) resolve(full);
-              else reject(new Error("remove.bg " + resp.statusCode + ": " + full.toString("utf8").slice(0, 200)));
+              const full = Buffer.concat(chunks).toString("utf8");
+              if (resp.statusCode === 200 || resp.statusCode === 201) {
+                try { resolve(JSON.parse(full)); }
+                catch (e) { reject(new Error("bad response json")); }
+              } else {
+                reject(new Error("leonardo " + resp.statusCode + ": " + full.slice(0, 300)));
+              }
             });
           });
+          r2.on("timeout", () => { r2.destroy(); reject(new Error("timeout")); });
           r2.on("error", reject);
-          r2.write(bodyBuf);
+          r2.write(bodyJson);
           r2.end();
         });
 
-        /* Рисуем белый фон + результат без фона */
-        const pngBuf = result;
+        /* Извлекаем URL результата из ответа Leonardo */
+        let resultImgUrl;
+        const gens = leoRes.generations || [leoRes];
+        for (const g of gens) {
+          const imgs = g.generated_images || g.generatedImages || [];
+          if (imgs.length && imgs[0].url) { resultImgUrl = imgs[0].url; break; }
+        }
+        if (!resultImgUrl && leoRes.url) resultImgUrl = leoRes.url;
+        if (!resultImgUrl) {
+          console.error("leonardo unexpected response:", JSON.stringify(leoRes).slice(0, 500));
+          throw new Error("no result image in response");
+        }
+
+        /* Скачиваем результат */
+        const resultBuf = await new Promise((resolve, reject) => {
+          const dl = (u) => {
+            const mod = u.startsWith("https") ? https : require("http");
+            mod.get(u, (resp) => {
+              if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
+                return dl(resp.headers.location); /* следуем за редиректом */
+              }
+              const chunks = [];
+              resp.on("data", c => chunks.push(c));
+              resp.on("end", () => resolve(Buffer.concat(chunks)));
+            }).on("error", reject);
+          };
+          dl(resultImgUrl);
+        });
+
         const name = crypto.randomBytes(16).toString("hex") + ".png";
-        fs.writeFileSync(path.join(photoDir(a.id), name), pngBuf);
+        fs.writeFileSync(path.join(photoDir(a.id), name), resultBuf);
         const url = "/photos/" + a.id + "/" + name;
         return send(res, 200, { url });
       } catch (e) {
