@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.64";
+const APP_VERSION="1.65";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -584,7 +584,7 @@ async function adminConfigModal(){
 async function saveAdminConfig(){
   const key=($("#cfg-rmbg")||{}).value||"";
   let r;try{r=await api("POST","/api/admin/config",{removeBgKey:key})}catch(e){return toast(t("cfg_err"))}
-  if(r.status===200){toast(t("cfg_saved"))}else toast(t("cfg_err"));
+  if(r.status===200){closeModal();toast(t("cfg_saved"))}else toast(t("cfg_err"));
 }
 function forgotModal(){
   if(SRV||!S){openModal(t("a_forgot"),`<div class="form"><div class="note">${esc(t("srv_for_n"))}</div><label>${esc(t("a_login"))}<input id="r-login" autocapitalize="none" autocomplete="username"></label><label>${esc(t("a_rec"))}<input id="r-word" autocomplete="off"></label><label>${esc(t("a_newp"))}<input id="r-new" type="password" autocomplete="new-password"></label><div class="note" id="r-err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn big" data-act="doforgot">${esc(t("a_save"))}</button><div class="note">${esc(t("a_for_staff"))}</div></div>`);return}
