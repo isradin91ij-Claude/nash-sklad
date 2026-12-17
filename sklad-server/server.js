@@ -457,7 +457,7 @@ const server = http.createServer(async (req, res) => {
 
         /* Вызов Gemini API для удаления фона */
         const https = require("https");
-        const geminiModel = "gemini-2.0-flash-exp";
+        const geminiModel = "gemini-2.5-flash-image";
         const geminiUrl = "/v1beta/models/" + geminiModel + ":generateContent";
         const bodyJson = JSON.stringify({
           contents: [{
