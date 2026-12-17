@@ -177,8 +177,8 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 </style>
 </head>
 <body>
-<div id="splashVideo" style="display:none"><img id="splashImg" src="splash-logo.png" alt="Nash Sklad"></div>
-<header>
+<div id="splashVideo"><img id="splashImg" src="splash-logo.png" alt="Nash Sklad"></div>
+<header style="display:none">
   <h1 id="ttl">Онлайн Склад</h1>
   <div class="hr"><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
 </header>
@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.57";
+const APP_VERSION="1.58";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -2533,9 +2533,8 @@ function playSplash(){
     const isDesktop=window.innerWidth>window.innerHeight;
     img.src=isDesktop?"splash-desktop.png":"splash-logo.png";
   }
-  wrap.style.display="flex";
   return new Promise(ok=>{
-    setTimeout(()=>{wrap.style.display="none";ok()},1500);
+    setTimeout(()=>{wrap.style.display="none";const hdr=document.querySelector("header");if(hdr)hdr.style.display="";ok()},1500);
   });
 }
 playSplash().then(()=>boot());
