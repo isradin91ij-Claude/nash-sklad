@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.59";
+const APP_VERSION="1.60";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -399,8 +399,13 @@ function authScreen(mode){
   <label>${esc(t("a_pw"))}<input id="a-pw" type="password" autocomplete="current-password"></label>
   <div class="note" id="a-err" role="alert" style="color:var(--bad);min-height:1.2em"></div>
   <button class="btn big" data-act="doauth" data-mode="login">${esc(t("a_enter"))}</button>
-  <div class="row" style="justify-content:center;gap:18px"><button class="btn ghost sm" data-act="regm">${esc(t("a_reg"))}</button><button class="btn ghost sm" data-act="forgotm">${esc(t("a_forgot"))}</button></div>
-  <div style="margin-top:12px;text-align:center"><button class="btn ghost sm" data-act="starttrial" style="color:#7c3aed;border-color:#7c3aed">${esc(t("trial_btn"))}</button></div></div></div>`;
+  <div style="margin-top:12px;text-align:center"><button class="btn ghost sm" data-act="forgotm">${esc(t("a_forgot"))}</button></div></div></div>`;
+}
+function welcomeScreen(){
+  return `<div class="splash"><div class="lg seg"><button data-act="lang" aria-label="Тил / Язык">${lang==="ky"?"РУС":"КЫР"}</button></div>
+  <div class="top"><div style="font:800 38px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">Nash Sklad</div><h1>Nash Sklad</h1><p>${esc(t("splash_sub"))}</p></div>
+  <div class="form"><button class="btn big" data-act="regm">${esc(t("a_reg"))}</button>
+  <button class="btn ghost big" data-act="starttrial" style="color:#7c3aed;border-color:#7c3aed">${esc(t("trial_btn"))}</button></div></div>`;
 }
 let regData=null;
 function regModal(){
@@ -439,6 +444,7 @@ async function doRegister(){
   S.auth=await makeAuth(login,pw);
   {const rc=await makeRec(g("#rg-rec"));if(rc)S.auth.rec=rc}
   if(email)S.auth.email=email;
+  try{localStorage.setItem("wh_ever","1")}catch(e){}
   setUnlocked(true);save();regData=null;lastGate="";closeModal();render();toast(t("a_saved"));
 }
 async function invitesModal(){
@@ -615,6 +621,7 @@ async function doAuth(mode){
     fails=0;setTok(r.data.token,r.data.role);role=r.data.role||"owner";unlocked=true;
     srvAccId=r.data.id||0;try{localStorage.setItem("wh_sid",String(srvAccId))}catch(e){}
     srvBlocked=!!r.data.blocked;srvExpired=!!r.data.expired;srvPaidUntil=r.data.paidUntil||0;
+    try{localStorage.setItem("wh_ever","1")}catch(e){}
     try{localStorage.removeItem(KEY)}catch(e){}S=null;render();
     await srvPull(true);
     if(role==="owner"&&S){
@@ -628,7 +635,7 @@ async function doAuth(mode){
   const cands=[Object.assign({role:"owner"},S.auth)].concat((S.sellers||[]).map(x=>Object.assign({},x,{role:x.r==="keeper"?"keeper":"seller"}))).filter(x=>String(x.login).trim().toLowerCase()===lg);
   for(const a of cands){
     const h=await hashPw(login,pw,a.salt,a.kind);
-    if(h.kind===a.kind&&h.hash===a.hash){fails=0;role=a.role;try{sessionStorage.setItem("wh_role",role)}catch(e){}setUnlocked(true);lastGate="";tab="home";render();return}
+    if(h.kind===a.kind&&h.hash===a.hash){fails=0;role=a.role;try{sessionStorage.setItem("wh_role",role)}catch(e){}try{localStorage.setItem("wh_ever","1")}catch(e){}setUnlocked(true);lastGate="";tab="home";render();return}
   }
   if(++fails>=5){lockUntil=Date.now()+10000;fails=0;return err(t("a_e_wait"))}
   err(t("a_e_bad"));
@@ -642,6 +649,7 @@ async function startTrial(){
   setTok(r.data.token,"owner");role="owner";unlocked=true;
   srvAccId=r.data.id||0;try{localStorage.setItem("wh_sid",String(srvAccId))}catch(e){}
   srvBlocked=false;srvExpired=false;srvPaidUntil=r.data.paidUntil||0;
+  try{localStorage.setItem("wh_ever","1")}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}
   S=emptyState();seed();
   S.biz={name:t("trial_btn"),phone:"",addr:""};
@@ -1519,7 +1527,7 @@ function splash(){
   return `<div class="splash"><div class="lg seg"><button data-act="lang" aria-label="Тил / Язык">${lang==="ky"?"РУС":"КЫР"}</button></div>
   <div class="top"><div style="font:800 38px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">Nash Sklad</div><h1>Nash Sklad</h1><p>${esc(t("splash_sub"))}</p></div>
   <button class="btn big" data-act="startempty">${esc(t("start"))}</button>
-  <button class="btn ghost big" data-act="startdemo">${esc(t("demo"))}</button>
+  <button class="btn ghost big" data-act="startdemo">${esc(t("trial_btn"))}</button>
   <p class="note" style="text-align:center">${esc(t("splash_note"))}</p></div>`;
 }
 function morphKeep(live,html,keep){
@@ -1552,7 +1560,7 @@ function render(){
   if(!isOwner()&&(tab==="report"||tab==="buy"||tab==="expenses"))tab="home";
   if(isKeeper()&&!["orders","products","more"].includes(tab))tab="orders";
   if(tab!=="orders")ordMode="list";
-  if(gate){if(lastGate===gate&&$("#a-login"))return;lastGate=gate;$("#nav").innerHTML="";v.innerHTML=authScreen(gate);return}
+  if(gate){if(lastGate===gate&&$("#a-login"))return;lastGate=gate;$("#nav").innerHTML="";let ever=false;try{ever=!!localStorage.getItem("wh_ever")}catch(e){}v.innerHTML=ever?authScreen(gate):welcomeScreen();return}
   lastGate="";
   let bannerHtml="";
   if(SRV&&srvAccId!==1){
