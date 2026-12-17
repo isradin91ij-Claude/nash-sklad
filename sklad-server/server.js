@@ -456,9 +456,11 @@ const server = http.createServer(async (req, res) => {
         const bodyJson = JSON.stringify({
           model: "remove-bg",
           ephemeral: true,
+          public: false,
           parameters: {
-            format: "png",
             size: "auto",
+            type: "auto",
+            format: "png",
             guidances: {
               image_reference: [{
                 image: { type: "BASE64", data: imgB64 }
