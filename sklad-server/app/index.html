@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.63";
+const APP_VERSION="1.64";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -571,9 +571,8 @@ function aboutAppModal(){
   </div>`);
 }
 async function adminConfigModal(){
-  let r;try{r=await api("GET","/api/admin/config")}catch(e){return toast(t("srv_off"))}
-  if(r.status!==200)return toast(t("srv_off"));
-  const d=await r.json();const cur=d.removeBgKey||"";
+  let cur="";
+  try{const r=await api("GET","/api/admin/config");if(r.status===200){const d=await r.json();cur=d.removeBgKey||""}}catch(e){}
   openModal(t("cfg_title"),`<div class="form">
     <label style="font-weight:600">${esc(t("cfg_rmbg"))}</label>
     <input id="cfg-rmbg" type="text" value="${esc(cur)}" placeholder="${esc(t("cfg_rmbg_ph"))}">
