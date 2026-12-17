@@ -575,7 +575,14 @@ async function aboutCheckUpdate(){
   area.innerHTML=`<div style="font-size:13px;color:#6b7280">⏳ ${esc(t("about_checking"))}</div>`;
   try{
     const reg=await navigator.serviceWorker?.getRegistration();
-    if(reg){await reg.update();await new Promise(r=>setTimeout(r,2000))}
+    if(reg){
+      let found=false;
+      const onUpd=()=>{found=true};
+      reg.addEventListener("updatefound",onUpd);
+      await reg.update();
+      if(!found)await new Promise(r=>setTimeout(r,800));
+      reg.removeEventListener("updatefound",onUpd);
+    }
     if(window._swUpdate){
       area.innerHTML=`<button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`;
     }else{
