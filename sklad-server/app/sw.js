@@ -1,4 +1,4 @@
-const V="wh-v64";
+const V="wh-v65";
 const CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","splash-logo.png","splash-desktop.png"];
 self.addEventListener("install",e=>{e.waitUntil(
   caches.open(V).then(async c=>{
