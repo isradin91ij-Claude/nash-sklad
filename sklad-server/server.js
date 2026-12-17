@@ -433,16 +433,12 @@ const server = http.createServer(async (req, res) => {
       if (!imgSrc) return send(res, 400, { error: "no_image" });
 
       try {
-        /* Определяем URL фото для Leonardo */
-        let photoUrl;
+        /* Получаем base64 фото для Leonardo */
+        let imgB64;
         if (imgSrc.startsWith("data:")) {
           const m = imgSrc.match(/^data:image\/\w+;base64,(.+)$/);
           if (!m) return send(res, 400, { error: "format" });
-          const imgBuf = Buffer.from(m[1], "base64");
-          const ext = imgSrc.includes("image/png") ? "png" : imgSrc.includes("image/webp") ? "webp" : "jpg";
-          const tempName = "tmp_bg_" + crypto.randomBytes(8).toString("hex") + "." + ext;
-          fs.writeFileSync(path.join(photoDir(a.id), tempName), imgBuf);
-          photoUrl = "https://nashsklad.com/photos/" + a.id + "/" + tempName;
+          imgB64 = m[1];
         } else if (imgSrc.startsWith("/photos/")) {
           const parts = imgSrc.split("/").filter(Boolean);
           if (parts.length !== 3) return send(res, 400, { error: "bad_path" });
@@ -450,20 +446,22 @@ const server = http.createServer(async (req, res) => {
           const realPath = path.resolve(fpath);
           if (!realPath.startsWith(path.resolve(BIZ))) return send(res, 400, { error: "bad_path" });
           if (!fs.existsSync(realPath)) return send(res, 404, { error: "not_found" });
-          photoUrl = "https://nashsklad.com" + imgSrc;
+          imgB64 = fs.readFileSync(realPath).toString("base64");
         } else {
           return send(res, 400, { error: "format" });
         }
 
-        /* Вызов Leonardo.AI Sync API (remove-bg) */
+        /* Вызов Leonardo.AI Sync API (remove-bg) через BASE64 */
         const https = require("https");
         const bodyJson = JSON.stringify({
           model: "remove-bg",
-          public: false,
+          ephemeral: true,
           parameters: {
+            format: "png",
+            size: "auto",
             guidances: {
               image_reference: [{
-                image: { type: "URL", url: photoUrl }
+                image: { type: "BASE64", data: imgB64 }
               }]
             }
           }
@@ -479,21 +477,25 @@ const server = http.createServer(async (req, res) => {
               "Content-Type": "application/json",
               "Content-Length": Buffer.byteLength(bodyJson)
             },
-            timeout: 30000
+            timeout: 60000
           }, (resp) => {
             const chunks = [];
             resp.on("data", c => chunks.push(c));
             resp.on("end", () => {
               const full = Buffer.concat(chunks).toString("utf8");
+              let parsed;
+              try { parsed = JSON.parse(full); } catch (e) { return reject(new Error("bad json: " + full.slice(0, 200))); }
+              if (parsed.errors && parsed.errors.length) {
+                return reject(new Error(JSON.stringify(parsed.errors).slice(0, 300)));
+              }
               if (resp.statusCode === 200 || resp.statusCode === 201) {
-                try { resolve(JSON.parse(full)); }
-                catch (e) { reject(new Error("bad response json")); }
+                resolve(parsed);
               } else {
                 reject(new Error("leonardo " + resp.statusCode + ": " + full.slice(0, 300)));
               }
             });
           });
-          r2.on("timeout", () => { r2.destroy(); reject(new Error("timeout")); });
+          r2.on("timeout", () => { r2.destroy(); reject(new Error("timeout 60s")); });
           r2.on("error", reject);
           r2.write(bodyJson);
           r2.end();
@@ -501,15 +503,20 @@ const server = http.createServer(async (req, res) => {
 
         /* Извлекаем URL результата из ответа Leonardo */
         let resultImgUrl;
-        const gens = leoRes.generations || [leoRes];
-        for (const g of gens) {
-          const imgs = g.generated_images || g.generatedImages || [];
-          if (imgs.length && imgs[0].url) { resultImgUrl = imgs[0].url; break; }
+        const gs = leoRes.generateSync || leoRes;
+        const results = gs.results || gs.generated_images || gs.generatedImages || [];
+        if (results.length && results[0].url) resultImgUrl = results[0].url;
+        if (!resultImgUrl) {
+          const gens = leoRes.generations || [leoRes];
+          for (const g of gens) {
+            const imgs = g.generated_images || g.generatedImages || g.results || [];
+            if (imgs.length && imgs[0].url) { resultImgUrl = imgs[0].url; break; }
+          }
         }
         if (!resultImgUrl && leoRes.url) resultImgUrl = leoRes.url;
         if (!resultImgUrl) {
-          console.error("leonardo unexpected response:", JSON.stringify(leoRes).slice(0, 500));
-          throw new Error("no result image in response");
+          console.error("leonardo response:", JSON.stringify(leoRes).slice(0, 500));
+          throw new Error("no result url");
         }
 
         /* Скачиваем результат */
@@ -518,7 +525,7 @@ const server = http.createServer(async (req, res) => {
             const mod = u.startsWith("https") ? https : require("http");
             mod.get(u, (resp) => {
               if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
-                return dl(resp.headers.location); /* следуем за редиректом */
+                return dl(resp.headers.location);
               }
               const chunks = [];
               resp.on("data", c => chunks.push(c));
