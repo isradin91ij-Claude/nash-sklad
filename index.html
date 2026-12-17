@@ -579,8 +579,8 @@ async function aboutCheckUpdate(){
       let found=false;
       const onUpd=()=>{found=true};
       reg.addEventListener("updatefound",onUpd);
-      await reg.update();
-      if(!found)await new Promise(r=>setTimeout(r,800));
+      await Promise.race([reg.update().catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
+      if(!found)await new Promise(r=>setTimeout(r,500));
       reg.removeEventListener("updatefound",onUpd);
     }
     if(window._swUpdate){
