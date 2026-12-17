@@ -224,6 +224,19 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { token: tok, id: acc.id, login: acc.login, role: "owner" });
     }
 
+    /* --- Пробный режим (3 дня) --- */
+    if (p === "/api/trial" && req.method === "POST") {
+      const now = Date.now();
+      const login = "trial_" + now.toString(36);
+      const pw = crypto.randomBytes(6).toString("hex");
+      const salt = makeSalt();
+      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: "", created: now, inviteUsed: "TRIAL", blocked: false, paidUntil: now + 3 * 86400000, trial: true };
+      accounts.byLogin[login] = acc; saveAccounts();
+      fs.mkdirSync(bizDir(acc.id), { recursive: true });
+      const tok = issueToken(acc.id, "owner", acc.login);
+      return send(res, 200, { token: tok, id: acc.id, login, role: "owner", paidUntil: acc.paidUntil });
+    }
+
     if (p === "/api/login" && req.method === "POST") {
       if (rateBlocked(ip)) return send(res, 429, { error: "wait" });
       const b = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8") || "{}");

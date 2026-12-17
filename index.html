@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.58";
+const APP_VERSION="1.59";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -343,6 +343,8 @@ Object.assign(T.ky,{cfg_menu:"Тууралоолор",cfg_menu_s:"API ачкыч
 Object.assign(T.ru,{cfg_menu:"Настройки",cfg_menu_s:"Настройка API-ключей",cfg_title:"Настройки",cfg_rmbg:"API-ключ remove.bg",cfg_rmbg_ph:"Введите ваш API-ключ",cfg_save:"Сохранить",cfg_saved:"Сохранено!",cfg_err:"Ошибка сохранения",cfg_rmbg_note:"Получите API-ключ на remove.bg (50 фото/месяц бесплатно)"});
 Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган"});
 Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия"});
+Object.assign(T.ky,{trial_btn:"Сыноо режими",trial_loading:"Сыноо режими түзүлүүдө…",trial_err:"Ката! Кайра аракет кылыңыз"});
+Object.assign(T.ru,{trial_btn:"Пробный режим",trial_loading:"Создаём пробный аккаунт…",trial_err:"Ошибка! Попробуйте ещё раз"});
 /*I18N9b*/Object.assign(T.ru,{mod_pick:"Выбрать готовую модель",mod_new:"Новая модель (ввести вручную)"});
 Object.assign(T.ky,{mod_pick:"Даяр моделди тандоо",mod_new:"Жаңы модель (өзүм жазам)"});
 Object.assign(T.ru,{sz_ph:"Напр. 42-48 или S, M, L"});
@@ -397,7 +399,8 @@ function authScreen(mode){
   <label>${esc(t("a_pw"))}<input id="a-pw" type="password" autocomplete="current-password"></label>
   <div class="note" id="a-err" role="alert" style="color:var(--bad);min-height:1.2em"></div>
   <button class="btn big" data-act="doauth" data-mode="login">${esc(t("a_enter"))}</button>
-  <div class="row" style="justify-content:center;gap:18px"><button class="btn ghost sm" data-act="regm">${esc(t("a_reg"))}</button><button class="btn ghost sm" data-act="forgotm">${esc(t("a_forgot"))}</button></div></div></div>`;
+  <div class="row" style="justify-content:center;gap:18px"><button class="btn ghost sm" data-act="regm">${esc(t("a_reg"))}</button><button class="btn ghost sm" data-act="forgotm">${esc(t("a_forgot"))}</button></div>
+  <div style="margin-top:12px;text-align:center"><button class="btn ghost sm" data-act="starttrial" style="color:#7c3aed;border-color:#7c3aed">${esc(t("trial_btn"))}</button></div></div></div>`;
 }
 let regData=null;
 function regModal(){
@@ -629,6 +632,23 @@ async function doAuth(mode){
   }
   if(++fails>=5){lockUntil=Date.now()+10000;fails=0;return err(t("a_e_wait"))}
   err(t("a_e_bad"));
+}
+async function startTrial(){
+  const err=m=>{const e=$("#a-err");if(e)e.textContent=m};
+  if(!SRV)return;
+  err(t("trial_loading"));
+  let r;try{r=await api("POST","/api/trial",{})}catch(e){return err(t("trial_err"))}
+  if(r.status!==200||!r.data||!r.data.token)return err(t("trial_err"));
+  setTok(r.data.token,"owner");role="owner";unlocked=true;
+  srvAccId=r.data.id||0;try{localStorage.setItem("wh_sid",String(srvAccId))}catch(e){}
+  srvBlocked=false;srvExpired=false;srvPaidUntil=r.data.paidUntil||0;
+  try{localStorage.removeItem(KEY)}catch(e){}
+  S=emptyState();seed();
+  S.biz={name:t("trial_btn"),phone:"",addr:""};
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  dirty=true;srvPush();
+  lastGate="";tab="home";render();
 }
 function chpwModal(){
   openModal(t("m_chpw"),`<div class="form"><label>${esc(t("a_old"))}<input id="c-old" type="password" autocomplete="current-password"></label>
@@ -2065,6 +2085,7 @@ document.addEventListener("click",e=>{
   if(a==="lang"){lastGate="";lang=lang==="ky"?"ru":"ky";try{localStorage.setItem("wh_lang",lang)}catch(x){}closeModal();render();return}
   if(a==="startempty"){S=emptyState();save();render();return}
   if(a==="startdemo"){seed();save();render();return}
+  if(a==="starttrial"){startTrial();return}
   if(a==="tab"){tab=d.t;q="";catF="";render();$("#view").scrollTop=0;return}
   if(a==="goto"){tab=d.t;if(d.d)debtTab=d.d;render();$("#view").scrollTop=0;return}
   if(a==="stab"){sellTab=d.t;q="";render();return}
