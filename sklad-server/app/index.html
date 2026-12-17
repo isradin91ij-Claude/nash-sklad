@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.60";
+const APP_VERSION="1.61";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -403,9 +403,10 @@ function authScreen(mode){
 }
 function welcomeScreen(){
   return `<div class="splash"><div class="lg seg"><button data-act="lang" aria-label="Тил / Язык">${lang==="ky"?"РУС":"КЫР"}</button></div>
-  <div class="top"><div style="font:800 38px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">Nash Sklad</div><h1>Nash Sklad</h1><p>${esc(t("splash_sub"))}</p></div>
-  <div class="form"><button class="btn big" data-act="regm">${esc(t("a_reg"))}</button>
-  <button class="btn ghost big" data-act="starttrial" style="color:#7c3aed;border-color:#7c3aed">${esc(t("trial_btn"))}</button></div></div>`;
+  <div class="top"><div style="font:800 42px/1 var(--display);background:linear-gradient(135deg,#e91e63,#f06292);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px">Nash Sklad</div><p style="margin-top:8px">${esc(t("splash_sub"))}</p></div>
+  <div class="form"><button class="btn big" data-act="showlogin">${esc(t("a_enter"))}</button>
+  <button class="btn ghost big" data-act="regm">${esc(t("a_reg"))}</button>
+  <button class="btn ghost big" data-act="starttrial" style="color:#e91e63;border-color:#e91e63">${esc(t("trial_btn"))}</button></div></div>`;
 }
 let regData=null;
 function regModal(){
@@ -2094,6 +2095,7 @@ document.addEventListener("click",e=>{
   if(a==="startempty"){S=emptyState();save();render();return}
   if(a==="startdemo"){seed();save();render();return}
   if(a==="starttrial"){startTrial();return}
+  if(a==="showlogin"){try{localStorage.setItem("wh_ever","1")}catch(e){}lastGate="";render();return}
   if(a==="tab"){tab=d.t;q="";catF="";render();$("#view").scrollTop=0;return}
   if(a==="goto"){tab=d.t;if(d.d)debtTab=d.d;render();$("#view").scrollTop=0;return}
   if(a==="stab"){sellTab=d.t;q="";render();return}
