@@ -502,21 +502,30 @@ const server = http.createServer(async (req, res) => {
         });
 
         /* Извлекаем URL результата из ответа Leonardo */
+        console.log("leonardo full response:", JSON.stringify(leoRes).slice(0, 1000));
         let resultImgUrl;
-        const gs = leoRes.generateSync || leoRes;
-        const results = gs.results || gs.generated_images || gs.generatedImages || [];
-        if (results.length && results[0].url) resultImgUrl = results[0].url;
-        if (!resultImgUrl) {
-          const gens = leoRes.generations || [leoRes];
-          for (const g of gens) {
-            const imgs = g.generated_images || g.generatedImages || g.results || [];
-            if (imgs.length && imgs[0].url) { resultImgUrl = imgs[0].url; break; }
+        /* Пробуем все известные пути в ответе */
+        const paths = [
+          leoRes?.generateSync?.results,
+          leoRes?.generateSync?.generated_images,
+          leoRes?.results,
+          leoRes?.generated_images,
+          leoRes?.generatedImages,
+          leoRes?.generations?.[0]?.generated_images,
+          leoRes?.output?.images
+        ];
+        for (const arr of paths) {
+          if (Array.isArray(arr) && arr.length && (arr[0].url || arr[0].uri)) {
+            resultImgUrl = arr[0].url || arr[0].uri;
+            break;
           }
         }
-        if (!resultImgUrl && leoRes.url) resultImgUrl = leoRes.url;
+        if (!resultImgUrl && typeof leoRes.url === "string") resultImgUrl = leoRes.url;
+        if (!resultImgUrl && typeof leoRes.uri === "string") resultImgUrl = leoRes.uri;
         if (!resultImgUrl) {
-          console.error("leonardo response:", JSON.stringify(leoRes).slice(0, 500));
-          throw new Error("no result url");
+          const resStr = JSON.stringify(leoRes).slice(0, 800);
+          console.error("leonardo response (no url found):", resStr);
+          throw new Error("no result url — resp: " + resStr);
         }
 
         /* Скачиваем результат */
