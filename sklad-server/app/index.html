@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.68";
+const APP_VERSION="1.69";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -889,6 +889,7 @@ function renderNav(){
 function toast(m){const e=$("#toast");e.innerHTML=`<div class="toast">${esc(m)}</div>`;setTimeout(()=>{e.innerHTML=""},2600)}
 function openModal(title,body){modalState={title};$("#modal").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="head"><h2>${esc(title)}</h2><button class="helpbtn" data-act="tour" aria-label="?" style="margin-left:auto;margin-right:8px">?</button><button class="close" data-act="close" aria-label="${esc(t("close"))}">×</button></div>${body}</div></div>`}
 function closeModal(){modalState=null;draft=null;$("#modal").innerHTML=""}
+function viewPhoto(src){const d=document.createElement("div");d.id="photo-viewer";d.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out";d.innerHTML=`<img src="${src}" style="max-width:95%;max-height:90%;object-fit:contain;border-radius:8px">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
 const opts=(arr,sel,fn)=>arr.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?"selected":""}>${fn(x)}</option>`).join("");
 
 /* ---------- views ---------- */
@@ -944,7 +945,7 @@ function vProducts(){
     const lowCount=g.colors.reduce((a,c)=>a+c.items.filter(p=>p.stock<=p.min).length,0);
     const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span style="margin-left:6px">${open?"▾":"▸"}</span></span></button>`;
     if(!open)return head;
-    const body=g.colors.map(c=>`<div class="colblk">${c.items.length>1||c.color?`<div class="colhd">${thumb(c.items[0],"sm")}<b>${esc(c.color||t("no_color"))}</b></div>`:""}<div>${c.items.map(p=>{const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;return `<button class="item sz" data-act="editprod" data-id="${p.id}"><span><div class="t">${p.size?esc(p.size)+" · ":""}${esc(c.color||t("no_color"))}</div><div class="s">${esc(art(p)||t("no_sku"))} · ${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?` <span class="pill warn">${esc(t("low_pill"))}</span>`:""}</span></button>`}).join("")}</div></div>`).join("");
+    const body=g.colors.map(c=>c.items.map(p=>{const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;return `<button class="item sz" data-act="editprod" data-id="${p.id}"><span class="pr">${thumb(c.items[0],"sm")}<span><div class="t">${esc(c.color||t("no_color"))}${p.size?" · "+esc(p.size):""}</div><div class="s">${esc(art(p)||t("no_sku"))} · ${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?` <span class="pill warn">${esc(t("low_pill"))}</span>`:""}</span></button>`}).join("")).join("");
     return head+`<div class="mbody">${body}</div>`;
   }).join("");
   return header+`<div class="list">${rows}</div>`;
@@ -1614,7 +1615,7 @@ function prodModal(id){
     <label>${esc(t("p_name"))}<input id="f-name" ${p?"":`list="dl-names"`} value="${esc(pp?pp.name:"")}" placeholder="${esc(t("p_name_ph"))}"></label>
     <div class="two"><label>${esc(t("p_sku"))}<input id="f-sku" ${p?"":`list="dl-skus"`} value="${esc(pp?pp.sku:"")}">${p?"":`<datalist id="dl-skus">${[...new Set(S.products.map(x=>x.sku).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="dl-names">${[...new Set(S.products.map(x=>x.name).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`}</label>
     <label>${esc(t("p_cat"))}<select id="f-cat">${CATS.map(c=>`<option value="${c}" ${pp&&pp.cat===c?"selected":""}>${esc(catName(c))}</option>`).join("")}</select></label></div>
-    <div class="photoRow"><div id="phprev">${phCur?`<img class="ph big" src="${phCur}" alt="">`:`<span class="ava">📷</span>`}</div><label class="btn ghost sm" style="flex-direction:row;cursor:pointer;color:var(--accent)">${esc(t("p_photo_add"))}<input id="f-photo" type="file" accept="image/*" style="display:none"></label><button class="btn ghost sm" data-act="rmbg" style="color:#7c3aed">✨ ${esc(t("p_rmbg"))}</button><button class="btn danger sm" data-act="rmphoto">${esc(t("p_photo_del"))}</button></div><div class="note">${esc(t("p_photo_note"))}</div>
+    <div class="photoRow"><div id="phprev" style="cursor:pointer" onclick="const im=this.querySelector('img');if(im)viewPhoto(im.src)">${phCur?`<img class="ph big" src="${phCur}" alt="">`:`<span class="ava">📷</span>`}</div><label class="btn ghost sm" style="flex-direction:row;cursor:pointer;color:var(--accent)">${esc(t("p_photo_add"))}<input id="f-photo" type="file" accept="image/*" style="display:none"></label><button class="btn ghost sm" data-act="rmbg" style="color:#7c3aed">✨ ${esc(t("p_rmbg"))}</button><button class="btn danger sm" data-act="rmphoto">${esc(t("p_photo_del"))}</button></div><div class="note">${esc(t("p_photo_note"))}</div>
     ${p?"":`<div class="seg" id="szmode" data-v="std"><button data-act="szmode" data-v="std" aria-pressed="true">${esc(t("sz_std"))}</button><button data-act="szmode" data-v="own" aria-pressed="false">${esc(t("sz_own"))}</button></div>`}
     <div class="two"><label>${esc(t("p_size"))}<input id="f-size" list="sizes" ${p?"":`readonly placeholder="${esc(t("sz_ph"))}"`} value="${p?esc(p.size):esc(t("sz_std"))}"><datalist id="sizes">${SIZES.map(s=>`<option value="${s}">`).join("")}</datalist></label>
     <label>${esc(t("p_color"))}<input id="f-color" list="colors" value="${esc(p?p.color:"")}"><datalist id="colors">${COLOR_LIST[lang].map(c=>`<option value="${c}">`).join("")}</datalist></label></div>
