@@ -191,7 +191,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.66";
+const APP_VERSION="1.67";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -1622,11 +1622,13 @@ function saveProd(id,more){
   else{
     const buy=Math.max(num($("#f-buy").value),0);
     const rows=runRows.filter(r=>r.size.trim()!==""||num(r.qty)>0);
+    const mergeKey=d=>(d.name||"").trim().toLowerCase()+"|"+(d.color||"").trim().toLowerCase()+"|"+(d.size||"").trim().toLowerCase();
+    const findExist=d=>S.products.find(x=>mergeKey(x)===mergeKey(d));
     if(rows.length){
       const seen={};
       for(const r of rows){const k=r.size.trim().toLowerCase();if(!k){err.textContent=t("e_size");return}if(seen[k]){err.textContent=t("e_dup");return}seen[k]=1}
-      rows.forEach(r=>createProduct(Object.assign({},data,{size:r.size.trim(),stock:Math.max(num(r.qty),0),buy})));
-    }else createProduct(Object.assign({},data,{stock:Math.max(num($("#f-stock").value),0),buy,code}));
+      rows.forEach(r=>{const dd=Object.assign({},data,{size:r.size.trim(),stock:Math.max(num(r.qty),0),buy});const ex=findExist(dd);if(ex){ex.stock+=dd.stock;if(buy)ex.buy=buy;ex.sell=data.sell;ex.retail=data.retail;ex.updated=Date.now()}else createProduct(dd)});
+    }else{const dd=Object.assign({},data,{stock:Math.max(num($("#f-stock").value),0),buy,code});const ex=findExist(dd);if(ex){ex.stock+=dd.stock;if(buy)ex.buy=buy;ex.sell=data.sell;ex.retail=data.retail;ex.updated=Date.now()}else createProduct(dd)}
     keyP=data;
   }
   if(pendingPhoto!==undefined&&keyP){const k=colorKey(keyP);if(pendingPhoto)S.photos[k]=pendingPhoto;else delete S.photos[k]}
