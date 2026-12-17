@@ -731,6 +731,10 @@ function migrate(){
   if(S.markupAmt==null){S.markupAmt=200;ch=true}
   if(S.markup==null){S.markup=42;ch=true;if(S.demo)S.products.forEach(p=>{p.retail=0})}
   S.products.forEach(p=>{if(!p.code){p.code=newCode();ch=true}if(p.retail==null){p.retail=0;ch=true}if(!p.cat){p.cat="other";ch=true}});
+  /* merge duplicates: same name+color+size → sum stock */
+  const mg={},rm=[];
+  S.products.forEach((p,i)=>{const k=(p.name||"").trim().toLowerCase()+"|"+(p.color||"").trim().toLowerCase()+"|"+(p.size||"").trim().toLowerCase();if(mg[k]!=null){const f=S.products[mg[k]];f.stock+=p.stock;rm.push(i);ch=true}else mg[k]=i});
+  if(rm.length){const rs=new Set(rm);S.products=S.products.filter((_,i)=>!rs.has(i))}
   return ch;
 }
 const pPrice=(p,m)=>m!=="ret"?p.sell:((S.useSpecial&&p.retail>0)?p.retail:Math.round(p.sell+(S.markupAmt==null?200:S.markupAmt)));
