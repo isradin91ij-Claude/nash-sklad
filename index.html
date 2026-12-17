@@ -341,8 +341,8 @@ Object.assign(T.ky,{app_update:"Жаңы версия жеткиликтүү",ap
 Object.assign(T.ru,{app_update:"Доступна новая версия",app_update_btn:"Обновить"});
 Object.assign(T.ky,{cfg_menu:"Тууралоолор",cfg_menu_s:"API ачкычтарын орнотуу",cfg_title:"Тууралоолор",cfg_rmbg:"Gemini API ачкычы",cfg_rmbg_ph:"API ачкычыңызды киргизиңиз",cfg_save:"Сактоо",cfg_saved:"Сакталды!",cfg_err:"Ката чыкты",cfg_rmbg_note:"aistudio.google.com сайтынан API ачкычын алыңыз"});
 Object.assign(T.ru,{cfg_menu:"Настройки",cfg_menu_s:"Настройка API-ключей",cfg_title:"Настройки",cfg_rmbg:"API-ключ Gemini",cfg_rmbg_ph:"Введите ваш API-ключ",cfg_save:"Сохранить",cfg_saved:"Сохранено!",cfg_err:"Ошибка сохранения",cfg_rmbg_note:"Получите API-ключ на aistudio.google.com"});
-Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган"});
-Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия"});
+Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган",about_check:"Жаңыртууну текшерүү",about_checking:"Текшерүүдө…"});
+Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия",about_check:"Проверить обновление",about_checking:"Проверяем…"});
 Object.assign(T.ky,{trial_btn:"Сыноо режими",trial_loading:"Сыноо режими түзүлүүдө…",trial_err:"Ката! Кайра аракет кылыңыз"});
 Object.assign(T.ru,{trial_btn:"Пробный режим",trial_loading:"Создаём пробный аккаунт…",trial_err:"Ошибка! Попробуйте ещё раз"});
 /*I18N9b*/Object.assign(T.ru,{mod_pick:"Выбрать готовую модель",mod_new:"Новая модель (ввести вручную)"});
@@ -561,14 +561,29 @@ async function wsDel(wid){
   if(r.status===200){toast(t("ws_del_ok"));wholesalersAdminModal()}else toast(t("srv_off"));
 }
 function aboutAppModal(){
-  const hasUpdate=window._swUpdate;
   openModal(t("about_title"),`<div style="text-align:center;padding:16px 0">
     <div style="font:800 32px/1 var(--display);background:linear-gradient(135deg,#7c3aed,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px;margin-bottom:12px">Nash Sklad</div>
     <div style="font-size:14px;color:#6b7280;margin-bottom:16px;padding:0 16px">${esc(t("about_desc"))}</div>
     <div style="font-size:16px;font-weight:600;margin-bottom:8px">${esc(t("about_ver"))}: ${APP_VERSION}</div>
-    ${hasUpdate?`<button class="btn big" data-act="do_update" style="background:#7c3aed;margin-top:12px">${esc(t("about_upd"))}</button>`:`<div style="font-size:13px;color:#22c55e;margin-top:8px">✓ ${esc(t("about_latest"))}</div>`}
-    <button class="btn ghost" data-act="close" style="margin-top:12px">${esc(t("close"))}</button>
+    <div id="about-upd-area" style="margin-top:12px">
+      ${window._swUpdate?`<button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`:`<button class="btn big" data-act="about_check" style="background:#7c3aed">${esc(t("about_check"))}</button>`}
+    </div>
   </div>`);
+}
+async function aboutCheckUpdate(){
+  const area=$("#about-upd-area");if(!area)return;
+  area.innerHTML=`<div style="font-size:13px;color:#6b7280">⏳ ${esc(t("about_checking"))}</div>`;
+  try{
+    const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg){await reg.update();await new Promise(r=>setTimeout(r,2000))}
+    if(window._swUpdate){
+      area.innerHTML=`<button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`;
+    }else{
+      area.innerHTML=`<div style="font-size:13px;color:#22c55e">✓ ${esc(t("about_latest"))}</div>`;
+    }
+  }catch(e){
+    area.innerHTML=`<div style="font-size:13px;color:#22c55e">✓ ${esc(t("about_latest"))}</div>`;
+  }
 }
 async function adminConfigModal(){
   let cur="";
@@ -2090,6 +2105,7 @@ document.addEventListener("click",e=>{
   if(a==="ws_approve"){wsApprove(d.wid);return}
   if(a==="ws_del"){if(confirm(t("ws_del_q")))wsDel(d.wid);return}
   if(a==="aboutapp"){aboutAppModal();return}
+  if(a==="about_check"){aboutCheckUpdate();return}
   if(a==="do_update"){if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage("skipWaiting")}location.reload();return}
   if(a==="admincfg"){adminConfigModal();return}
   if(a==="cfg_save"){saveAdminConfig();return}
