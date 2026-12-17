@@ -399,8 +399,7 @@ function authScreen(mode){
   <label>${esc(t("a_pw"))}<input id="a-pw" type="password" autocomplete="current-password"></label>
   <div class="note" id="a-err" role="alert" style="color:var(--bad);min-height:1.2em"></div>
   <button class="btn big" data-act="doauth" data-mode="login">${esc(t("a_enter"))}</button>
-  <div style="margin-top:12px;text-align:center"><button class="btn ghost sm" data-act="forgotm">${esc(t("a_forgot"))}</button></div>
-  <div style="margin-top:8px;text-align:center"><button class="btn ghost sm" data-act="goback">${esc(t("back"))}</button></div></div></div>`;
+  <div style="margin-top:12px;display:flex;justify-content:space-between"><button class="btn ghost sm" data-act="goback">${esc(t("back"))}</button><button class="btn ghost sm" data-act="forgotm">${esc(t("a_forgot"))}</button></div></div></div>`;
 }
 function welcomeScreen(){
   return `<div class="splash"><div class="lg seg"><button data-act="lang" aria-label="Тил / Язык">${lang==="ky"?"РУС":"КЫР"}</button></div>
