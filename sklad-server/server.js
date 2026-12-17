@@ -433,12 +433,13 @@ const server = http.createServer(async (req, res) => {
       if (!imgSrc) return send(res, 400, { error: "no_image" });
 
       try {
-        /* Получаем base64 фото для Leonardo */
-        let imgB64;
+        /* Получаем base64 фото */
+        let imgB64, mimeType = "image/jpeg";
         if (imgSrc.startsWith("data:")) {
-          const m = imgSrc.match(/^data:image\/\w+;base64,(.+)$/);
+          const m = imgSrc.match(/^data:(image\/\w+);base64,(.+)$/);
           if (!m) return send(res, 400, { error: "format" });
-          imgB64 = m[1];
+          mimeType = m[1];
+          imgB64 = m[2];
         } else if (imgSrc.startsWith("/photos/")) {
           const parts = imgSrc.split("/").filter(Boolean);
           if (parts.length !== 3) return send(res, 400, { error: "bad_path" });
@@ -447,106 +448,83 @@ const server = http.createServer(async (req, res) => {
           if (!realPath.startsWith(path.resolve(BIZ))) return send(res, 400, { error: "bad_path" });
           if (!fs.existsSync(realPath)) return send(res, 404, { error: "not_found" });
           imgB64 = fs.readFileSync(realPath).toString("base64");
+          const ext = path.extname(realPath).toLowerCase();
+          if (ext === ".png") mimeType = "image/png";
+          else if (ext === ".webp") mimeType = "image/webp";
         } else {
           return send(res, 400, { error: "format" });
         }
 
-        /* Вызов Leonardo.AI Sync API (remove-bg) через BASE64 */
+        /* Вызов Gemini API для удаления фона */
         const https = require("https");
+        const geminiModel = "gemini-2.0-flash-exp";
+        const geminiUrl = "/v1beta/models/" + geminiModel + ":generateContent";
         const bodyJson = JSON.stringify({
-          model: "remove-bg",
-          ephemeral: true,
-          public: false,
-          parameters: {
-            size: "auto",
-            type: "auto",
-            format: "png",
-            guidances: {
-              image_reference: [{
-                image: { type: "BASE64", data: imgB64 }
-              }]
-            }
+          contents: [{
+            parts: [
+              { text: "Remove the background from this product photo. Place the product on a clean pure white background. Make it look like a professional product photo for an online store catalog. Keep the product exactly as it is, do not change the product itself. Output only the edited image." },
+              { inlineData: { mimeType, data: imgB64 } }
+            ]
+          }],
+          generationConfig: {
+            responseModalities: ["TEXT", "IMAGE"]
           }
         });
 
-        const leoRes = await new Promise((resolve, reject) => {
+        const geminiRes = await new Promise((resolve, reject) => {
           const r2 = https.request({
-            hostname: "cloud.leonardo.ai",
-            path: "/api/rest/v2/generationssync",
+            hostname: "generativelanguage.googleapis.com",
+            path: geminiUrl,
             method: "POST",
             headers: {
-              "Authorization": "Bearer " + apiKey,
+              "x-goog-api-key": apiKey,
               "Content-Type": "application/json",
               "Content-Length": Buffer.byteLength(bodyJson)
             },
-            timeout: 60000
+            timeout: 120000
           }, (resp) => {
             const chunks = [];
             resp.on("data", c => chunks.push(c));
             resp.on("end", () => {
               const full = Buffer.concat(chunks).toString("utf8");
               let parsed;
-              try { parsed = JSON.parse(full); } catch (e) { return reject(new Error("bad json: " + full.slice(0, 200))); }
-              if (parsed.errors && parsed.errors.length) {
-                return reject(new Error(JSON.stringify(parsed.errors).slice(0, 300)));
-              }
+              try { parsed = JSON.parse(full); } catch (e) { return reject(new Error("bad json: " + full.slice(0, 300))); }
               if (resp.statusCode === 200 || resp.statusCode === 201) {
                 resolve(parsed);
               } else {
-                reject(new Error("leonardo " + resp.statusCode + ": " + full.slice(0, 300)));
+                const errMsg = parsed.error ? (parsed.error.message || JSON.stringify(parsed.error).slice(0, 300)) : full.slice(0, 300);
+                reject(new Error("gemini " + resp.statusCode + ": " + errMsg));
               }
             });
           });
-          r2.on("timeout", () => { r2.destroy(); reject(new Error("timeout 60s")); });
+          r2.on("timeout", () => { r2.destroy(); reject(new Error("timeout 120s")); });
           r2.on("error", reject);
           r2.write(bodyJson);
           r2.end();
         });
 
-        /* Извлекаем URL результата из ответа Leonardo */
-        console.log("leonardo full response:", JSON.stringify(leoRes).slice(0, 1000));
-        let resultImgUrl;
-        /* Пробуем все известные пути в ответе */
-        const paths = [
-          leoRes?.generateSync?.results,
-          leoRes?.generateSync?.generated_images,
-          leoRes?.results,
-          leoRes?.generated_images,
-          leoRes?.generatedImages,
-          leoRes?.generations?.[0]?.generated_images,
-          leoRes?.output?.images
-        ];
-        for (const arr of paths) {
-          if (Array.isArray(arr) && arr.length && (arr[0].url || arr[0].uri)) {
-            resultImgUrl = arr[0].url || arr[0].uri;
-            break;
+        /* Извлекаем изображение из ответа Gemini */
+        console.log("gemini response candidates:", JSON.stringify(geminiRes).slice(0, 500));
+        let resultB64, resultMime = "image/png";
+        if (geminiRes.candidates && geminiRes.candidates.length) {
+          const parts = geminiRes.candidates[0].content?.parts || [];
+          for (const part of parts) {
+            if (part.inlineData && part.inlineData.data) {
+              resultB64 = part.inlineData.data;
+              resultMime = part.inlineData.mimeType || "image/png";
+              break;
+            }
           }
         }
-        if (!resultImgUrl && typeof leoRes.url === "string") resultImgUrl = leoRes.url;
-        if (!resultImgUrl && typeof leoRes.uri === "string") resultImgUrl = leoRes.uri;
-        if (!resultImgUrl) {
-          const resStr = JSON.stringify(leoRes).slice(0, 800);
-          console.error("leonardo response (no url found):", resStr);
-          throw new Error("no result url — resp: " + resStr);
+        if (!resultB64) {
+          const resStr = JSON.stringify(geminiRes).slice(0, 800);
+          console.error("gemini response (no image found):", resStr);
+          throw new Error("no result image — resp: " + resStr);
         }
 
-        /* Скачиваем результат */
-        const resultBuf = await new Promise((resolve, reject) => {
-          const dl = (u) => {
-            const mod = u.startsWith("https") ? https : require("http");
-            mod.get(u, (resp) => {
-              if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
-                return dl(resp.headers.location);
-              }
-              const chunks = [];
-              resp.on("data", c => chunks.push(c));
-              resp.on("end", () => resolve(Buffer.concat(chunks)));
-            }).on("error", reject);
-          };
-          dl(resultImgUrl);
-        });
-
-        const name = crypto.randomBytes(16).toString("hex") + ".png";
+        const resultBuf = Buffer.from(resultB64, "base64");
+        const ext = resultMime.includes("png") ? ".png" : resultMime.includes("webp") ? ".webp" : ".jpg";
+        const name = crypto.randomBytes(16).toString("hex") + ext;
         fs.writeFileSync(path.join(photoDir(a.id), name), resultBuf);
         const url = "/photos/" + a.id + "/" + name;
         return send(res, 200, { url });
