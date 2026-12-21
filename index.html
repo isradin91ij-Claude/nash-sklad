@@ -430,6 +430,9 @@ Object.assign(T.kk,{sz_std:"Стандарт",sz_own:"Өзім таңдаймы�
 Object.assign(T.ru,{lab_t:"Товар сохранён",lab_ask:"Сгенерированы QR-коды: {0} шт. Напечатать этикетки?",lab_print:"Напечатать этикетки",lab_later:"Позже",lab_share:"Поделиться"});
 Object.assign(T.ky,{lab_t:"Товар сакталды",lab_ask:"QR-коддор түзүлдү: {0} даана. Этикеткаларды басып чыгарасызбы?",lab_print:"Этикеткаларды басуу",lab_later:"Кийин",lab_share:"Бөлүшүү"});
 Object.assign(T.kk,{lab_t:"Тауар сақталды",lab_ask:"QR-кодтар жасалды: {0} дана. Жапсырмаларды басып шығарасыз ба?",lab_print:"Жапсырмаларды басу",lab_later:"Кейін",lab_share:"Бөлісу"});
+Object.assign(T.ru,{e_cphone:"Укажите номер телефона клиента, чтобы напоминать о долге",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
+Object.assign(T.ky,{e_cphone:"Карыз эскертүү үчүн кардардын телефон номерин жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
+Object.assign(T.kk,{e_cphone:"Қарызды еске салу үшін клиенттің телефон нөмірін жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
 Object.assign(T.ky,{a_reg:"Катталуу",a_forgot:"Паролду унуттуңузбу?",a_rec:"Купуя сөз (паролду калыбына келтирүү үчүн)",a_rec_n:"Милдеттүү эмес, бирок паролду унутсаңыз өзүңүз калыбына келтире аласыз. Сөздү эсиңизде сактаңыз.",a_rec_set:"коюлган, бош калтырыңыз",
  a_reg_n:"Бул телефондо бир гана ээси иштейт. Эгер бул жерден катталсаңыз, учурдагы аккаунт жана анын бардык маалыматы ушул телефондо алмаштырылат. Адегенде уюм маалыматын толтуруңуз.",a_reg_n2:"Эми кирүү үчүн логин жана пароль ойлоп табыңыз.",
  a_for_n:"Купуя сөздү киргизип, жаңы пароль коюңуз.",a_for_none:"Ээси үчүн купуя сөз коюлган эмес. Кирген түзмөктө «Башка», «Логин жана пароль» бөлүмүнөн купуя сөз же жаңы пароль коюңуз.",a_for_staff:"Кызматкер болсоңуз, ээсинен жаңы пароль коюп берүүсүн сурануңуз."});
@@ -1478,7 +1481,7 @@ function vLabels(){
   return `<input id="q" type="search" placeholder="${esc(t("search"))}" value="${esc(q)}" aria-label="${esc(t("search"))}">
   ${catChips()}
   <div class="note">${esc(t("lbl_note"))}</div>
-  <div class="labgrid">${list.length?list.map(p=>`<div class="lab">${qrSvg(p.code)}<div class="t">${esc(p.name)}</div><div class="s">${esc([p.size,p.color].filter(Boolean).join(" · "))}</div><div class="s">${esc(art(p))}</div><div class="code">${esc(p.code)}</div><div class="s"><b>${money(p.sell)}</b>${" / "+money(pPrice(p,"ret"))}</div></div>`).join(""):`<div class="empty">${esc(t("not_found"))}</div>`}</div>`;
+  <div class="labgrid">${list.length?list.map(p=>`<div class="lab"><div class="t" style="margin-bottom:6px">${esc(bizName())}</div>${qrSvg(p.code)}<div class="t">${esc(p.name)}</div><div class="s">${esc([p.size,p.color].filter(Boolean).join(" · "))}</div><div class="s">${esc(art(p))}</div><div class="code">${esc(p.code)}</div><div class="s"><b>${money(p.sell)}</b>${" / "+money(pPrice(p,"ret"))}</div></div>`).join(""):`<div class="empty">${esc(t("not_found"))}</div>`}</div>`;
 }
 async function decodeFile(file){
   const url=URL.createObjectURL(file);
@@ -1865,10 +1868,11 @@ function delOp(kind,id){
 /* ---------- parties ---------- */
 function newParty(){
   const c=debtTab==="c";
-  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t("d_phone"))}<input id="f-phone" inputmode="tel"></label>${c?`<div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
+  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" placeholder="${c?"0555 123 456":""}"></label>${c?`<div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
 }
 function saveParty(){
   const name=$("#f-name").value.trim();if(!name){$("#err").textContent=t("e_pn");return}
+  if(debtTab==="c"&&waPhone($("#f-phone").value).length<9){$("#err").textContent=t("e_cphone");return}
   const ct=$("#f-ctype");S.parties.push(Object.assign({id:uid(),kind:debtTab,name,phone:$("#f-phone").value.trim()},debtTab==="c"?{ctype:(ct&&ct.dataset.v)||"opt"}:{}));
   save();closeModal();render();toast(t("saved"));
 }
@@ -1887,7 +1891,7 @@ function partyModal(id){
     <div class="two"><label>${esc(t(c?"d_pin":"d_pout"))}<input id="f-amt" inputmode="decimal" placeholder="${esc(t("d_amt"))}"></label><label>${esc(t("d_note"))}<input id="f-note" placeholder="${esc(t("d_note_ph"))}"></label></div>
     <div class="err" id="err"></div>
     <button class="btn" data-act="savepay" data-id="${id}">${esc(t(c?"d_btnin":"d_btnout"))}</button>
-    ${c&&d>0?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_btn"))}</a><button class="btn ghost" data-act="copytxt" data-k="rem">${esc(t("rem_copy"))}</button></div>`:""}
+    ${c&&d>0?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_btn"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}?&body=${encodeURIComponent(reminderText(p))}">${esc(t("rem_sms"))}</a><a class="btn ghost" href="https://t.me/share/url?url=%20&text=${encodeURIComponent(reminderText(p))}" target="_blank" rel="noopener">${esc(t("rem_tg"))}</a><button class="btn ghost" data-act="copytxt" data-k="rem">${esc(t("rem_copy"))}</button></div>`:""}
     <h3>${esc(t("d_hist"))}</h3>
     <div class="list">${led.length?led.map(l=>`<div class="item"><div><div class="t">${esc(l.t)}</div><div class="s">${esc(l.date)}</div></div><div class="r ${l.sign>0?"bad":"good"}">${l.sign>0?"+":"−"}${money(l.amt)}${l.pay?` <button class="btn ghost sm" data-act="delpay" data-id="${l.id}" data-p="${id}" aria-label="${esc(t("del"))}">×</button>`:""}</div></div>`).join(""):`<div class="empty">${esc(t("d_hempty"))}</div>`}</div></div>`);
 }
@@ -2002,14 +2006,14 @@ function genRows(txt){
   const rr=$("#runrows");if(rr)rr.innerHTML=rowsHtml();
 }
 const presetsHtml=()=>Object.keys(PRESETS).map(k=>`<button data-act="preset" data-k="${k}">${esc(t("pre_"+k))}</button>`).join("");
-const labelHtml=p=>`<div class="lab">${qrSvg(p.code)}<div class="t">${esc(p.name)}</div><div class="s">${esc(art(p)||p.sku||"")}</div><div class="s">${esc([p.size,p.color].filter(Boolean).join(" · "))}</div></div>`;
+const labelHtml=p=>`<div class="lab"><div class="t" style="margin-bottom:6px">${esc(bizName())}</div>${qrSvg(p.code)}<div class="t">${esc(p.name)}</div><div class="s">${esc(art(p)||p.sku||"")}</div><div class="s">${esc([p.size,p.color].filter(Boolean).join(" · "))}</div><div class="t" style="margin-top:4px">${esc(money(pPrice(p,"opt")))}</div></div>`;
 let lastLab=[];
 function labModal(){
   const ps=labQueue.map(prod).filter(Boolean);labQueue=[];if(!ps.length)return;lastLab=ps.map(x=>x.id);
   openModal(t("lab_t"),`<div class="form"><div class="note">${esc(t("lab_ask",ps.length))}</div><div class="labprint"><div class="labgrid">${ps.map(labelHtml).join("")}</div></div><div class="row"><button class="btn" data-act="labprint">${esc(t("lab_print"))}</button><button class="btn ghost" data-act="labshare">${esc(t("lab_share"))}</button></div><button class="btn ghost" data-act="close">${esc(t("lab_later"))}</button></div>`);
 }
 function labCanvas(ps){
-  const CW=320,CH=380,cols=Math.min(2,ps.length),rows=Math.ceil(ps.length/cols);
+  const CW=320,CH=460,cols=Math.min(2,ps.length),rows=Math.ceil(ps.length/cols);
   const cv=document.createElement("canvas");cv.width=CW*cols;cv.height=CH*rows;
   const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.fillStyle="#000";x.textAlign="center";
   const fit=(txt,max)=>{txt=String(txt||"");while(txt.length>1&&x.measureText(txt).width>max)txt=txt.slice(0,-1);return txt};
@@ -2018,11 +2022,13 @@ function labCanvas(ps){
     x.strokeStyle="#bbb";x.setLineDash([4,4]);x.strokeRect(ox+4,oy+4,CW-8,CH-8);x.setLineDash([]);
     try{
       const q=qrcode(0,"M");q.addData(String(p.code));q.make();
-      const n=q.getModuleCount(),m=Math.floor(240/(n+4)),sz=m*n,qx=ox+(CW-sz)/2,qy=oy+22;
+      const n=q.getModuleCount(),m=Math.floor(240/(n+4)),sz=m*n,qx=ox+(CW-sz)/2,qy=oy+62;
+      x.font="bold 26px sans-serif";x.fillText(fit(bizName(),CW-24),ox+CW/2,oy+40);
       for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(qx+c*m,qy+r*m,m,m);
       x.font="bold 26px sans-serif";x.fillText(fit(p.name,CW-24),ox+CW/2,qy+sz+40);
       x.font="22px sans-serif";x.fillText(fit(art(p)||p.sku||"",CW-24),ox+CW/2,qy+sz+72);
       x.fillText(fit([p.size,p.color].filter(Boolean).join(" · "),CW-24),ox+CW/2,qy+sz+102);
+      x.font="bold 30px sans-serif";x.fillText(fit(money(pPrice(p,"opt")),CW-24),ox+CW/2,qy+sz+146);
     }catch(e){}
   });
   return cv;
