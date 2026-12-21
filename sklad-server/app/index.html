@@ -74,6 +74,8 @@ div.item{cursor:default}
 .mbody.pbody{display:block;overflow:hidden;flex:none;padding:0;margin:0;border:0;background:none}
 .pbody .pin{padding:8px 10px 4px 22px;border-left:5px solid var(--accent);border-bottom:1px solid var(--line);background:var(--bg)}
 .pbody .item.sz{width:100%;border-left:3px solid var(--accent)}
+.pbody .colblk{padding:0;background:none;border:0}
+.pbody .step{flex:none}
 .photoRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #pa{display:none}
 @media print{body.lp>*:not(#pa){display:none!important}body.lp #pa{display:block}body.lp{background:#fff}.labgrid{grid-template-columns:repeat(3,1fr)}.lab{break-inside:avoid}}
@@ -1050,22 +1052,23 @@ function catChips(){
 const sub=p=>[art(p)||t("no_sku"),p.size,p.color].filter(Boolean).join(" · ");
 /* плавное раскрытие/закрытие цветов модели, 200 мс */
 const PANIM=200;
-function togP(el,k){
-  if(q.trim()){openP[k]=!openP[k];render();return}
+/* M — что открыто (openP в «Товарах», openM в «Продаже»), act — кнопка модели */
+function togP(el,k,M=openP,act="togp"){
+  if(q.trim()){M[k]=!M[k];render();return}
   const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||!el.animate;
-  if(openP[k]){openP[k]=false;closeP(k,calm);return}
+  if(M[k]){M[k]=false;closeP(k,calm,null,act);return}
   /* открыта только одна модель: остальные закрываем */
-  const others=Object.keys(openP).filter(x=>openP[x]);
-  openP[k]=true;render();
-  others.forEach(x=>{openP[x]=false;closeP(x,calm,k)});
+  const others=Object.keys(M).filter(x=>M[x]);
+  M[k]=true;render();
+  others.forEach(x=>{M[x]=false;closeP(x,calm,k,act)});
   const box=findP(".pbody",k);if(box&&!calm)slideP(box,true);
 }
 const findP=(sel,k)=>[...document.querySelectorAll(sel)].find(x=>x.dataset.k===k);
-function closeP(k,calm,keep){
-  const box=findP(".pbody",k),head=findP("[data-act=togp]",k);
+function closeP(k,calm,keep,act){
+  const box=findP(".pbody",k),head=findP(`[data-act=${act}]`,k);
   if(head){head.classList.remove("mhead");head.querySelector(".chev").textContent="▸"}
   if(!box)return;
-  const done=()=>{box.remove();const h=keep&&findP("[data-act=togp]",keep);if(h)h.scrollIntoView({block:"nearest"})};
+  const done=()=>{box.remove();const h=keep&&findP(`[data-act=${act}]`,keep);if(h)h.scrollIntoView({block:"nearest"})};
   if(calm)done();else slideP(box,false,done);
 }
 function slideP(box,opening,done){
@@ -2088,10 +2091,10 @@ function pickerHtml(){
   const ql=q.trim();
   return gs.map(g=>{
     const open=!!openM[g.k]||!!ql, first=g.colors[0].items[0];
-    const head=`<button class="item" data-act="togm" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.sku||g.name)}</div><div class="s">${esc(g.sku?g.name+" · ":"")}${esc(t("mod_colors",g.colors.length))}</div><div class="s">${esc(t("mod_total",fmt(g.stock)))}<span data-selk="${esc(g.k)}">${g.sel?` · <b>${esc(t("mod_sel",g.sel))}</b>`:""}</span></div></span></span><span class="r">${open?"▾":"▸"}</span></button>`;
+    const head=`<button class="item" data-act="togm" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.sku||g.name)}</div><div class="s">${esc(g.sku?g.name+" · ":"")}${esc(t("mod_colors",g.colors.length))}</div><div class="s">${esc(t("mod_total",fmt(g.stock)))}<span data-selk="${esc(g.k)}">${g.sel?` · <b>${esc(t("mod_sel",g.sel))}</b>`:""}</span></div></span></span><span class="r"><span class="chev">${open?"▾":"▸"}</span></span></button>`;
     if(!open)return head;
     const body=g.colors.map(c=>`<div class="colblk">${c.items.map(p=>`<div class="item sz"><span class="pr">${thumb(c.items[0])}<span><div class="t">${esc(c.color||t("no_color"))}${p.size?" · "+esc(p.size):""}</div><div class="s">${money(pPrice(p,priceMode))} · ${esc(t("left_l",fmt(p.stock),uName(p.unit)))}</div></span></span><span class="step"><button data-act="dec" data-id="${p.id}" aria-label="−">−</button><input class="qty" data-qty="${p.id}" inputmode="numeric" pattern="[0-9]*" placeholder="0" aria-label="${esc(t("o_qty"))}" value="${cart[p.id]||""}"><button data-act="inc" data-id="${p.id}" aria-label="+">+</button></span></div>`).join("")}</div>`).join("");
-    return head+`<div class="mbody">${body}</div>`;
+    return head.replace('class="item"','class="item mhead"')+`<div class="mbody pbody" data-k="${esc(g.k)}"><div class="pin">${body}</div></div>`;
   }).join("");
 }
 function pickModel(key){
@@ -2247,7 +2250,7 @@ document.addEventListener("click",e=>{
   if(a==="labprint")return labPrint();
   if(a==="labshare")return labShare();
   if(a==="szmode"){const box=el.parentNode;box.dataset.v=d.v;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"));const pr=$("#presets"),fs=$("#f-size");if(pr)pr.innerHTML=d.v==="std"?presetsHtml():"";if(fs){fs.readOnly=d.v==="std";fs.value=d.v==="std"?t("sz_std"):"";if(d.v==="own"){try{fs.focus()}catch(x){}}}runRows=d.v==="std"?[]:[{size:"",qty:""}];const rr=$("#runrows");if(rr)rr.innerHTML=rowsHtml();return}
-  if(a==="togm"){openM[d.k]=!openM[d.k];render();return}
+  if(a==="togm")return togP(el,d.k,openM,"togm");
   if(a==="fixst")return fixStockModal(d.k);
   if(a==="fixsave")return saveFixStock();
   if(a==="togp")return togP(el,d.k);
