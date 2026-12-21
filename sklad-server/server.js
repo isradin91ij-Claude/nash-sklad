@@ -205,6 +205,40 @@ function safeJoin(base, rel) {
   return p;
 }
 
+/* ---------- страница по QR ---------- */
+const escH = s => String(s || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+function intlPhone(v) {
+  let n = String(v || "").replace(/\D/g, "");
+  if (n.length === 10 && n[0] === "0") n = "996" + n.slice(1);
+  else if (n.length === 9) n = "996" + n;
+  return n.length >= 9 ? n : "";
+}
+function contactLinks(biz) {
+  const b = biz || {}, wa = intlPhone(b.wa || b.phone);
+  const s = String(b.tg || "").trim().replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me)\//i, "").replace(/^@/, "");
+  let tg = "";
+  if (/^\+?[\d\s()-]{9,}$/.test(s)) tg = "https://t.me/+" + intlPhone(s);
+  else if (/^\+?[A-Za-z0-9_-]{4,}$/.test(s)) tg = "https://t.me/" + s;
+  const w = String(b.wa || "").trim();
+  const link = /^(https?:\/\/)?((www\.|api\.|chat\.)?whatsapp\.com|wa\.me)\/\S+$/i.test(w) ? "https://" + w.replace(/^https?:\/\//i, "") : "";
+  return { wa: link || (wa ? "https://wa.me/" + wa : ""), tg };
+}
+function qrPage(res, id, raw) {
+  const st = readJSON(statePath(id), null);
+  let code = ""; try { code = decodeURIComponent(raw).toLowerCase(); } catch (e) {}
+  const pr = st && (st.products || []).find(x => String((x && x.code) || "").toLowerCase() === code);
+  const biz = (st && st.biz) || {}, l = contactLinks(biz);
+  const q = pr && /^https:\/\/wa\.me\/\d+$/.test(l.wa) ? "?text=" + encodeURIComponent("Здравствуйте! Интересует: " + [pr.name, pr.color, pr.size].filter(Boolean).join(", ")) : "";
+  const btn = (href, bg, label) => href ? '<a href="' + escH(href) + '" style="background:' + bg + '">' + label + "</a>" : "";
+  const html = '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escH(biz.name || "Nash Sklad") + '</title><style>body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#fff6fa;color:#141a3a;display:flex;justify-content:center}main{width:100%;max-width:420px;padding:32px 20px;text-align:center}a{display:block;margin:12px 0;padding:16px;border-radius:14px;color:#fff;font-weight:700;text-decoration:none}p{color:#667091}</style></head><body><main><h1>' + escH(biz.name || "Nash Sklad") + "</h1>" +
+    (pr ? "<p>" + escH([pr.name, pr.color, pr.size].filter(Boolean).join(" · ")) + "</p>" : "") +
+    btn(l.wa ? l.wa + q : "", "#128c4b", "Написать в WhatsApp") + btn(l.tg, "#1c7ed6", "Написать в Telegram") +
+    (biz.email ? "<p>Email: " + escH(biz.email) + "</p>" : "") +
+    (l.wa || l.tg ? "" : "<p>Контакты пока не указаны.</p>") + "</main></body></html>";
+  res.writeHead(st ? 200 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+  res.end(html);
+}
+
 /* ---------- маршруты ---------- */
 const server = http.createServer(async (req, res) => {
   try {
@@ -723,6 +757,7 @@ const server = http.createServer(async (req, res) => {
                 name: prod.name,
                 price: prod.retail || prod.sell || 0,
                 seller: bizName,
+                ...contactLinks(st.biz),
                 sizes: prod.size || "",
                 colors: prod.color || ""
               };
@@ -813,6 +848,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p.startsWith("/api/")) return send(res, 404, { error: "no_route" });
+
+    /* --- QR с этикетки, открытый обычной камерой: контакты магазина --- */
+    const qm = /^\/q\/(\d+)\/([^\/]+)$/.exec(p);
+    if (req.method === "GET" && qm) return qrPage(res, +qm[1], qm[2]);
 
     /* --- статика приложения --- */
     if (req.method === "GET") {

@@ -437,7 +437,10 @@ function openDetail(idx) {
   if (prod.seller) html += `<div>🏪 ${esc(prod.seller)}</div>`;
   if (prod.colors) html += `<div>🎨 Цвета: ${esc(prod.colors)}</div>`;
   if (prod.sizes) html += `<div>📏 Размеры: ${esc(prod.sizes)}</div>`;
-  html += '</div></div>';
+  html += '</div>';
+  const contact = (href, bg, label) => href ? `<a href="${esc(href)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;padding:14px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none;background:${bg}">${label}</a>` : "";
+  html += contact(prod.wa, "#128c4b", "Написать в WhatsApp") + contact(prod.tg, "#1c7ed6", "Написать в Telegram");
+  html += '</div>';
   document.getElementById("detailContent").innerHTML = html;
   document.getElementById("detail").classList.add("show");
   document.body.style.overflow = "hidden";

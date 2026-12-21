@@ -860,7 +860,10 @@ const pPrice=(p,m)=>m!=="ret"?p.sell:((S.useSpecial&&p.retail>0)?p.retail:Math.r
 const sizeRank=s=>{const i=SIZES.indexOf(s);return i<0?999:i};
 function models(){const m={};S.products.forEach(p=>{const k=p.name+"|"+(p.sku||"")+"|"+(p.color||"");(m[k]=m[k]||[]).push(p)});return m}
 function findByCode(v){
-  v=String(v||"").trim().toLowerCase();if(!v)return null;
+  v=String(v||"").trim();
+  const u=/\/q\/(\d+)\/([^\/?#\s]+)/.exec(v);
+  if(u){if(srvAccId&&+u[1]!==srvAccId)return null;try{v=decodeURIComponent(u[2])}catch(e){return null}}
+  v=v.toLowerCase();if(!v)return null;
   const p=S.products.find(x=>(x.code||"").toLowerCase()===v);if(p)return p;
   const m=S.products.filter(x=>art(x).toLowerCase()===v||(x.sku||"").toLowerCase()===v);return m.length===1?m[0]:null;
 }
@@ -1261,6 +1264,16 @@ async function doExport(k){
 }
 /* invoice */
 const bizName=()=>(S.biz&&S.biz.name)||"Онлайн Склад";
+/* WhatsApp / Telegram */
+Object.assign(T.ru,{opt_f:"(необязательно)"});Object.assign(T.ky,{opt_f:"(милдеттүү эмес)"});Object.assign(T.kk,{opt_f:"(міндетті емес)"});
+function tgUrl(v){
+  let s=String(v||"").trim().replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me)\//i,"").replace(/^@/,"");
+  if(/^\+?[\d\s()-]{9,}$/.test(s)){let n=waPhone(s);return "https://t.me/+"+n}
+  return /^\+?[A-Za-z0-9_-]{4,}$/.test(s)?"https://t.me/"+s:"";
+}
+function bizContacts(){const b=S.biz||{};return [b.wa?"WhatsApp: "+b.wa:"",b.tg?"Telegram: "+b.tg:"",b.email?"Email: "+b.email:""].filter(Boolean)}
+/* QR на этикетке: обычная камера открывает страницу с контактами, приложение берёт из ссылки код товара */
+const qrText=p=>(SRV&&srvAccId)?location.origin+"/q/"+srvAccId+"/"+encodeURIComponent(p.code):String(p.code);
 function spotList(){return `<datalist id="dl-spot">${t("rg_spots").split("|").map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`}
 function bizLocCols(){const b=S.biz||{};return [[b.city,b.market].filter(Boolean),[b.row?t("rg_row")+": "+b.row:"",b.spot].filter(Boolean)]}
 function bizLocText(){
@@ -1277,7 +1290,7 @@ function invoiceHtml(sale){
   const who=saleWho(sale), debtV=r2(sale.total-sale.paid), b=S.biz||{};
   const rows=sale.items.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name)}</td><td class="r">${fmt(i.qty)} ${esc(uName(i.unit||"pc"))}</td><td class="r">${fmt(i.price)}</td><td class="r">${fmt(i.qty*i.price)}</td></tr>`).join("");
   return '<!DOCTYPE html><html lang="'+lang+'"><head><meta charset="utf-8"><title>'+esc(t("inv_title"))+' '+esc(sale.id)+'</title><style>@page{size:A4;margin:14mm}body{font:14px/1.45 Arial,Helvetica,sans-serif;color:#111;margin:0}h1{font-size:20px;margin:0 0 4px}.top{display:flex;justify-content:space-between;gap:20px;margin-bottom:16px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#f3f3f3}.r{text-align:right}.tot{margin-left:auto;width:260px}.tot div{display:flex;justify-content:space-between;padding:3px 0}.sig{display:flex;justify-content:space-between;margin-top:40px}.sig div{width:45%;border-top:1px solid #333;padding-top:4px}</style></head><body>'
-  +'<div class="top"><div><h1>'+esc(bizName())+'</h1><div>'+esc(b.phone||"")+'</div><div>'+esc(bizLoc().join(", "))+'</div></div><div style="text-align:right"><h1>'+esc(t("inv_title"))+' '+esc(t("inv_no"))+' '+esc(sale.id.toUpperCase())+'</h1><div>'+esc(sale.date)+'</div><div>'+esc(t("inv_to"))+': <b>'+esc(who)+'</b></div></div></div>'
+  +'<div class="top"><div><h1>'+esc(bizName())+'</h1><div>'+esc(b.phone||"")+'</div><div>'+esc(bizLoc().join(", "))+'</div>'+bizContacts().map(x=>'<div>'+esc(x)+'</div>').join('')+'</div><div style="text-align:right"><h1>'+esc(t("inv_title"))+' '+esc(t("inv_no"))+' '+esc(sale.id.toUpperCase())+'</h1><div>'+esc(sale.date)+'</div><div>'+esc(t("inv_to"))+': <b>'+esc(who)+'</b></div></div></div>'
   +'<table><thead><tr><th>#</th><th>'+esc(t("inv_name"))+'</th><th class="r">'+esc(t("inv_qty"))+'</th><th class="r">'+esc(t("inv_price"))+'</th><th class="r">'+esc(t("inv_sum"))+'</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +'<div class="tot"><div><b>'+esc(t("inv_total"))+'</b><b>'+esc(money(sale.total))+'</b></div><div><span>'+esc(t("inv_paid"))+'</span><span>'+esc(money(sale.paid))+'</span></div>'+(debtV>0?'<div><span>'+esc(t("inv_debt"))+'</span><span>'+esc(money(debtV))+'</span></div>':'')+'</div>'
   +'<div class="sig"><div>'+esc(t("inv_sign1"))+'</div><div>'+esc(t("inv_sign2"))+'</div></div></body></html>';
@@ -1288,7 +1301,7 @@ async function saveInvoice(id){
 }
 function bizModal(first){
   const b=S.biz||{};
-  openModal(t(first?"biz_t1":"biz_t"),`<div class="form">${first?`<div class="note">${esc(t("biz_t1_n"))}</div>`:""}<label>${esc(t("biz_name"))}<input id="b-name" value="${esc(b.name||"")}"></label><label>${esc(t("biz_phone"))}<input id="b-phone" type="tel" inputmode="tel" value="${esc(b.phone||"")}"></label><label>${esc(t("rg_city"))}<input id="b-city" placeholder="${esc(t("rg_city_ph"))}" value="${esc(b.city||"")}"></label><label>${esc(t("rg_market"))}<input id="b-market" value="${esc(b.market||"")}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="b-row" value="${esc(b.row||"")}"></label><label>${esc(t("rg_spot"))}<input id="b-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" value="${esc(b.spot||"")}">${spotList()}</label></div><button class="btn" data-act="savebiz">${esc(t("save"))}</button>${first?`<button class="btn ghost" data-act="close">${esc(t("tr_skip"))}</button>`:""}</div>`);
+  openModal(t(first?"biz_t1":"biz_t"),`<div class="form">${first?`<div class="note">${esc(t("biz_t1_n"))}</div>`:""}<label>${esc(t("biz_name"))}<input id="b-name" value="${esc(b.name||"")}"></label><label>${esc(t("biz_phone"))}<input id="b-phone" type="tel" inputmode="tel" value="${esc(b.phone||"")}"></label><label>WhatsApp ${esc(t("opt_f"))}<input id="b-wa" autocapitalize="none" placeholder="0555 123 456 / wa.me/..." value="${esc(b.wa||"")}"></label><label>Telegram ${esc(t("opt_f"))}<input id="b-tg" autocapitalize="none" placeholder="@name / t.me/name" value="${esc(b.tg||"")}"></label><label>Email ${esc(t("opt_f"))}<input id="b-email" type="email" autocapitalize="none" value="${esc(b.email||"")}"></label><label>${esc(t("rg_city"))}<input id="b-city" placeholder="${esc(t("rg_city_ph"))}" value="${esc(b.city||"")}"></label><label>${esc(t("rg_market"))}<input id="b-market" value="${esc(b.market||"")}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="b-row" value="${esc(b.row||"")}"></label><label>${esc(t("rg_spot"))}<input id="b-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" value="${esc(b.spot||"")}">${spotList()}</label></div><button class="btn" data-act="savebiz">${esc(t("save"))}</button>${first?`<button class="btn ghost" data-act="close">${esc(t("tr_skip"))}</button>`:""}</div>`);
 }
 /* users */
 function usersModal(){
@@ -1476,13 +1489,13 @@ function receiptModal(id){
   const s=S.sales.find(x=>x.id===id);if(!s)return;
   const who=saleWho(s), debtV=r2(s.total-s.paid);
   const items=s.items.map(i=>({n:i.name,q:fmt(i.qty)+" "+uName(i.unit||"pc")+" × "+fmt(i.price),sum:fmt(i.qty*i.price)}));
-  const tx=[bizName(),...bizLocText(),s.date+" № "+s.id.toUpperCase(),t("pr_cust")+": "+who,"--------------------------------"];
+  const tx=[bizName(),...bizLocText(),...bizContacts(),s.date+" № "+s.id.toUpperCase(),t("pr_cust")+": "+who,"--------------------------------"];
   items.forEach(i=>{tx.push(i.n);tx.push("  "+i.q+" = "+i.sum)});
   tx.push("--------------------------------",t("pr_total")+": "+money(s.total),t("pr_paid")+": "+money(s.paid));
   if(debtV>0)tx.push(t("pr_debt")+": "+money(debtV));
   tx.push("",t("pr_thanks"));
   lastRc=tx.join("\n");
-  openModal(t("pr_title"),`<div class="form"><div class="rcpt" id="receipt"><div class="rc-h">${esc(bizName())}</div>${bizLocHtml()}<div>${esc(s.date)} · № ${esc(s.id.toUpperCase())}</div><div>${esc(t("pr_cust"))}: ${esc(who)}</div><hr>${items.map(i=>`<div>${esc(i.n)}</div><div class="rc-i"><span>${esc(i.q)}</span><span>${esc(i.sum)}</span></div>`).join("")}<hr><div class="rc-i"><b>${esc(t("pr_total"))}</b><b>${esc(money(s.total))}</b></div><div class="rc-i"><span>${esc(t("pr_paid"))}</span><span>${esc(money(s.paid))}</span></div>${debtV>0?`<div class="rc-i"><span>${esc(t("pr_debt"))}</span><span>${esc(money(debtV))}</span></div>`:""}<hr><div style="text-align:center">${esc(t("pr_thanks"))}</div></div>
+  openModal(t("pr_title"),`<div class="form"><div class="rcpt" id="receipt"><div class="rc-h">${esc(bizName())}</div>${bizLocHtml()}${bizContacts().map(x=>`<div>${esc(x)}</div>`).join("")}<div>${esc(s.date)} · № ${esc(s.id.toUpperCase())}</div><div>${esc(t("pr_cust"))}: ${esc(who)}</div><hr>${items.map(i=>`<div>${esc(i.n)}</div><div class="rc-i"><span>${esc(i.q)}</span><span>${esc(i.sum)}</span></div>`).join("")}<hr><div class="rc-i"><b>${esc(t("pr_total"))}</b><b>${esc(money(s.total))}</b></div><div class="rc-i"><span>${esc(t("pr_paid"))}</span><span>${esc(money(s.paid))}</span></div>${debtV>0?`<div class="rc-i"><span>${esc(t("pr_debt"))}</span><span>${esc(money(debtV))}</span></div>`:""}<hr><div style="text-align:center">${esc(t("pr_thanks"))}</div></div>
   <div class="note">${esc(t("pr_note"))}</div>
   <div class="note">${esc(t("pr_cur",t("pm_"+getPr().mode)))}</div>
   <div class="row"><button class="btn" data-act="print">${esc(t("pr_print"))}</button><button class="btn ghost" data-act="copyrc">${esc(t("copy"))}</button><button class="btn ghost" data-act="close">${esc(t("close"))}</button></div>
@@ -1511,7 +1524,7 @@ function vLabels(){
   return `<input id="q" type="search" placeholder="${esc(t("search"))}" value="${esc(q)}" aria-label="${esc(t("search"))}">
   ${catChips()}
   <div class="note">${esc(t("lbl_note"))}</div>
-  <div class="labgrid">${list.length?list.map(p=>`<div class="lab"><div class="t" style="margin-bottom:6px">${esc(bizName())}</div>${qrSvg(p.code)}<div class="t">${esc(p.name)}</div><div class="s">${esc([p.size,p.color].filter(Boolean).join(" · "))}</div><div class="s">${esc(art(p))}</div><div class="code">${esc(p.code)}</div><div class="s"><b>${money(p.sell)}</b>${" / "+money(pPrice(p,"ret"))}</div></div>`).join(""):`<div class="empty">${esc(t("not_found"))}</div>`}</div>`;
+  <div class="labgrid">${list.length?list.map(p=>`<div class="lab"><div class="t" style="margin-bottom:6px">${esc(bizName())}</div>${qrSvg(qrText(p))}<div class="t">${esc(p.name)}</div><div class="s">${esc([p.size,p.color].filter(Boolean).join(" · "))}</div><div class="s">${esc(art(p))}</div><div class="code">${esc(p.code)}</div><div class="s"><b>${money(p.sell)}</b>${" / "+money(pPrice(p,"ret"))}</div></div>`).join(""):`<div class="empty">${esc(t("not_found"))}</div>`}</div>`;
 }
 async function decodeFile(file){
   const url=URL.createObjectURL(file);
@@ -1732,7 +1745,7 @@ function rowsHtml(){return runRows.map((r,i)=>`<div class="rrow"><input data-rf=
 function prodModal(id){
   const p=id?prod(id):null; runRows=[]; const pre=(!id&&prodPre)?prodPre:null; prodPre=null; const pp=p||pre; pendingPhoto=undefined; const phCur=p?photoOf(p):"";
   openModal(p?t("p_edit"):t("p_new"),`<div class="form">
-    ${p?`<div class="qrbox">${qrSvg(p.code)}<div><div class="code">${esc(p.code)}</div><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn ghost sm" data-act="copycode" data-code="${esc(p.code)}">${esc(t("copy_code"))}</button><button class="btn ghost sm" data-act="labone" data-id="${p.id}" data-do="share">${esc(t("lab_sha1"))}</button><button class="btn ghost sm" data-act="labone" data-id="${p.id}" data-do="print">${esc(t("lab_pr1"))}</button></div></div></div>`:""}
+    ${p?`<div class="qrbox">${qrSvg(qrText(p))}<div><div class="code">${esc(p.code)}</div><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn ghost sm" data-act="copycode" data-code="${esc(p.code)}">${esc(t("copy_code"))}</button><button class="btn ghost sm" data-act="labone" data-id="${p.id}" data-do="share">${esc(t("lab_sha1"))}</button><button class="btn ghost sm" data-act="labone" data-id="${p.id}" data-do="print">${esc(t("lab_pr1"))}</button></div></div></div>`:""}
     ${(p||!S.products.length)?"":`<label>${esc(t("mod_pick"))}<select id="f-model"><option value="">${esc(t("mod_new"))}</option>${groupModels(S.products).sort((a,b)=>(a.sku||a.name).localeCompare(b.sku||b.name,"ru")).map(g=>`<option value="${esc(g.k)}">${esc((g.sku?g.sku+" · ":"")+g.name)}</option>`).join("")}</select></label>`}
     <label>${esc(t("p_name"))}<input id="f-name" ${p?"":`list="dl-names"`} value="${esc(pp?pp.name:"")}" placeholder="${esc(t("p_name_ph"))}"></label>
     <div class="two"><label>${esc(t("p_sku"))}<input id="f-sku" ${p?"":`list="dl-skus"`} value="${esc(pp?pp.sku:"")}">${p?"":`<datalist id="dl-skus">${[...new Set(S.products.map(x=>x.sku).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="dl-names">${[...new Set(S.products.map(x=>x.name).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`}</label>
@@ -1898,12 +1911,12 @@ function delOp(kind,id){
 /* ---------- parties ---------- */
 function newParty(){
   const c=debtTab==="c";
-  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" placeholder="${c?"0555 123 456":""}"></label>${c?`<div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
+  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" placeholder="${c?"0555 123 456":""}"></label>${c?`<label>Telegram<input id="f-tg" autocapitalize="none" placeholder="@name / t.me/name"></label><div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
 }
 function saveParty(){
   const name=$("#f-name").value.trim();if(!name){$("#err").textContent=t("e_pn");return}
   if(debtTab==="c"&&waPhone($("#f-phone").value).length<9){$("#err").textContent=t("e_cphone");return}
-  const ct=$("#f-ctype");S.parties.push(Object.assign({id:uid(),kind:debtTab,name,phone:$("#f-phone").value.trim()},debtTab==="c"?{ctype:(ct&&ct.dataset.v)||"opt"}:{}));
+  const ct=$("#f-ctype");S.parties.push(Object.assign({id:uid(),kind:debtTab,name,phone:$("#f-phone").value.trim()},debtTab==="c"?{tg:$("#f-tg").value.trim(),ctype:(ct&&ct.dataset.v)||"opt"}:{}));
   save();closeModal();render();toast(t("saved"));
 }
 function partyModal(id){
@@ -1917,11 +1930,12 @@ function partyModal(id){
   openModal(p.name,`<div class="form">
     <div class="tile c ${c?"c-purple":"c-blue"}"><div class="l">${esc(d>0?t(c?"d_owes":"d_we"):d<0?t("d_pre"):t("d_none"))}</div><div class="v">${money(Math.abs(d))}</div></div>
     <div class="note">${esc(p.phone||"")}</div>
+    ${c?`<div class="row">${waPhone(p.phone).length>=9?`<a class="btn ghost" href="${esc(waUrl(p.phone,""))}" target="_blank" rel="noopener">WhatsApp</a>`:""}${tgUrl(p.tg)?`<a class="btn ghost" href="${esc(tgUrl(p.tg))}" target="_blank" rel="noopener">Telegram</a>`:""}</div><div class="scan"><input id="f-ptg" autocapitalize="none" placeholder="Telegram: @name / t.me/name" value="${esc(p.tg||"")}"><button class="btn ghost sm" data-act="savetg" data-id="${id}">${esc(t("save"))}</button></div>`:""}
     ${c?`<div class="seg"><button data-act="setctype" data-id="${id}" data-v="opt" aria-pressed="${(p.ctype||"opt")==="opt"}">${esc(t("ct_opt"))}</button><button data-act="setctype" data-id="${id}" data-v="ret" aria-pressed="${p.ctype==="ret"}">${esc(t("ct_ret"))}</button></div>`:""}
     <div class="two"><label>${esc(t(c?"d_pin":"d_pout"))}<input id="f-amt" inputmode="decimal" placeholder="${esc(t("d_amt"))}"></label><label>${esc(t("d_note"))}<input id="f-note" placeholder="${esc(t("d_note_ph"))}"></label></div>
     <div class="err" id="err"></div>
     <button class="btn" data-act="savepay" data-id="${id}">${esc(t(c?"d_btnin":"d_btnout"))}</button>
-    ${c&&d>0?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_btn"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}?&body=${encodeURIComponent(reminderText(p))}">${esc(t("rem_sms"))}</a><a class="btn ghost" href="https://t.me/share/url?url=%20&text=${encodeURIComponent(reminderText(p))}" target="_blank" rel="noopener">${esc(t("rem_tg"))}</a><button class="btn ghost" data-act="copytxt" data-k="rem">${esc(t("rem_copy"))}</button></div>`:""}
+    ${c&&d>0?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_btn"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}?&body=${encodeURIComponent(reminderText(p))}">${esc(t("rem_sms"))}</a><a class="btn ghost" href="${esc(tgUrl(p.tg)&&!tgUrl(p.tg).includes("/+")?tgUrl(p.tg)+"?text="+encodeURIComponent(reminderText(p)):"https://t.me/share/url?url=%20&text="+encodeURIComponent(reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_tg"))}</a><button class="btn ghost" data-act="copytxt" data-k="rem">${esc(t("rem_copy"))}</button></div>`:""}
     <h3>${esc(t("d_hist"))}</h3>
     <div class="list">${led.length?led.map(l=>`<div class="item"><div><div class="t">${esc(l.t)}</div><div class="s">${esc(l.date)}</div></div><div class="r ${l.sign>0?"bad":"good"}">${l.sign>0?"+":"−"}${money(l.amt)}${l.pay?` <button class="btn ghost sm" data-act="delpay" data-id="${l.id}" data-p="${id}" aria-label="${esc(t("del"))}">×</button>`:""}</div></div>`).join(""):`<div class="empty">${esc(t("d_hempty"))}</div>`}</div></div>`);
 }
@@ -2036,7 +2050,7 @@ function genRows(txt){
   const rr=$("#runrows");if(rr)rr.innerHTML=rowsHtml();
 }
 const presetsHtml=()=>Object.keys(PRESETS).map(k=>`<button data-act="preset" data-k="${k}">${esc(t("pre_"+k))}</button>`).join("");
-const labelHtml=p=>`<div class="lab"><div class="t" style="margin-bottom:6px">${esc(bizName())}</div>${qrSvg(p.code)}<div class="t">${esc(p.name)}</div><div class="s">${esc(art(p)||p.sku||"")}</div><div class="s">${esc([p.size,p.color].filter(Boolean).join(" · "))}</div><div class="t" style="margin-top:4px">${esc(money(pPrice(p,"opt")))}</div></div>`;
+const labelHtml=p=>`<div class="lab"><div class="t" style="margin-bottom:6px">${esc(bizName())}</div>${qrSvg(qrText(p))}<div class="t">${esc(p.name)}</div><div class="s">${esc(art(p)||p.sku||"")}</div><div class="s">${esc([p.size,p.color].filter(Boolean).join(" · "))}</div><div class="t" style="margin-top:4px">${esc(money(pPrice(p,"opt")))}</div></div>`;
 let lastLab=[];
 function labModal(){
   const ps=labQueue.map(prod).filter(Boolean);labQueue=[];if(!ps.length)return;lastLab=ps.map(x=>x.id);
@@ -2051,7 +2065,7 @@ function labCanvas(ps){
     const ox=(i%cols)*CW,oy=Math.floor(i/cols)*CH;
     x.strokeStyle="#bbb";x.setLineDash([4,4]);x.strokeRect(ox+4,oy+4,CW-8,CH-8);x.setLineDash([]);
     try{
-      const q=qrcode(0,"M");q.addData(String(p.code));q.make();
+      const q=qrcode(0,"M");q.addData(qrText(p));q.make();
       const n=q.getModuleCount(),m=Math.floor(240/(n+4)),sz=m*n,qx=ox+(CW-sz)/2,qy=oy+62;
       x.font="bold 26px sans-serif";x.fillText(fit(bizName(),CW-24),ox+CW/2,oy+40);
       for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(qx+c*m,qy+r*m,m,m);
@@ -2208,7 +2222,8 @@ document.addEventListener("click",e=>{
   if(a==="doexport"){doExport(d.k);return}
   if(a==="invoice"){saveInvoice(d.id);return}
   if(a==="bizm")return bizModal();
-  if(a==="savebiz"){S.biz={name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:$("#b-city").value.trim(),market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};save();closeModal();toast(t("biz_saved"));return}
+  if(a==="savetg"){const p=party(d.id);if(p){p.tg=$("#f-ptg").value.trim();save();partyModal(d.id);toast(t("saved"))}return}
+  if(a==="savebiz"){S.biz={wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:$("#b-city").value.trim(),market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};save();closeModal();toast(t("biz_saved"));return}
   if(a==="usersm")return usersModal();
   if(a==="addseller"){addSeller();return}
   if(a==="delseller"){S.sellers.splice(+d.i,1);save();usersModal();return}
