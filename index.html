@@ -1033,25 +1033,26 @@ const sub=p=>[art(p)||t("no_sku"),p.size,p.color].filter(Boolean).join(" · ");
 /* плавное раскрытие/закрытие цветов модели, 200 мс */
 const PANIM=200;
 function togP(el,k){
-  const find=()=>[...document.querySelectorAll(".pbody")].find(x=>x.dataset.k===k);
-  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||!el.animate;
   if(q.trim()){openP[k]=!openP[k];render();return}
-  let box=find();
-  if(box&&box.dataset.closing){delete box.dataset.closing;openP[k]=true;slideP(box,true);el.querySelector(".chev").textContent="▾";return}
-  if(!openP[k]){
-    openP[k]=true;render();box=find();
-    if(box&&!calm)slideP(box,true);
-    return;
-  }
-  if(!box||calm){openP[k]=false;render();return}
-  box.dataset.closing="1";el.querySelector(".chev").textContent="▸";
-  slideP(box,false,()=>{openP[k]=false;render()});
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||!el.animate;
+  if(openP[k]){openP[k]=false;closeP(k,calm);return}
+  /* открыта только одна модель: остальные закрываем */
+  const others=Object.keys(openP).filter(x=>openP[x]);
+  openP[k]=true;render();
+  others.forEach(x=>{openP[x]=false;closeP(x,calm,k)});
+  const box=findP(".pbody",k);if(box&&!calm)slideP(box,true);
+}
+const findP=(sel,k)=>[...document.querySelectorAll(sel)].find(x=>x.dataset.k===k);
+function closeP(k,calm,keep){
+  const box=findP(".pbody",k),head=findP("[data-act=togp]",k);
+  if(head){head.classList.remove("mhead");head.querySelector(".chev").textContent="▸"}
+  if(!box)return;
+  const done=()=>{box.remove();const h=keep&&findP("[data-act=togp]",keep);if(h)h.scrollIntoView({block:"nearest"})};
+  if(calm)done();else slideP(box,false,done);
 }
 function slideP(box,opening,done){
-  const from=box.getAnimations().length?box.offsetHeight:(opening?0:box.offsetHeight);
-  box.getAnimations().forEach(a=>a.cancel());
-  const full=box.scrollHeight;
-  const a=box.animate([{height:from+"px",opacity:full?from/full:0},{height:(opening?full:0)+"px",opacity:opening?1:0}],{duration:PANIM,easing:"ease-in-out",fill:opening?"none":"forwards"});
+  const h=box.offsetHeight,full=box.scrollHeight;
+  const a=box.animate([{height:(opening?0:h)+"px",opacity:opening?0:1},{height:(opening?full:0)+"px",opacity:opening?1:0}],{duration:PANIM,easing:"ease-in-out",fill:opening?"none":"forwards"});
   if(done)a.onfinish=done;
 }
 function vProducts(){
