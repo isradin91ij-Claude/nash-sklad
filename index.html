@@ -1193,6 +1193,22 @@ function vReport(){
 }
 
 /* ---------- extra features ---------- */
+/* телефон без «+» считаем кыргызским и сами ставим +996; ссылки и номера с «+» не трогаем */
+function telFix(v){
+  if(!/^[\d\s()-]+$/.test(v))return v;
+  let d=v.trimStart().replace(/^0+/,"");
+  if(d.replace(/\D/g,"").length===12&&d.startsWith("996"))d=d.slice(3).trimStart();
+  return "+996 "+d;
+}
+document.addEventListener("input",e=>{
+  const el=e.target;if(!el.dataset||el.dataset.tel===undefined||String(e.inputType).startsWith("delete"))return;
+  let v=telFix(el.value);const d=v.replace(/\D/g,"");
+  if(d.length===15&&d.startsWith("996996"))v="+996 "+d.slice(6);
+  if(v!==el.value)el.value=v;
+},true);
+document.addEventListener("focusout",e=>{
+  const el=e.target;if(el.dataset&&el.dataset.tel!==undefined&&el.value.replace(/\D/g,"")==="996"){el.value="";el.dispatchEvent(new Event("input",{bubbles:true}))}
+});
 const waPhone=ph=>{let d=String(ph||"").replace(/\D/g,"");if(!d)return "";if(d.length===10&&d[0]==="0")d="996"+d.slice(1);return d};
 const waUrl=(ph,text)=>"https://wa.me/"+waPhone(ph)+"?text="+encodeURIComponent(text);
 async function copyTxt(txt){try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(x){toast(t("copy_man"))}}
@@ -1345,7 +1361,7 @@ async function saveInvoice(id){
 }
 function bizModal(first){
   const b=S.biz||{};
-  openModal(t(first?"biz_t1":"biz_t"),`<div class="form">${first?`<div class="note">${esc(t("biz_t1_n"))}</div>`:""}<label>${esc(t("biz_name"))}<input id="b-name" value="${esc(b.name||"")}"></label><label>${esc(t("biz_phone"))}<input id="b-phone" type="tel" inputmode="tel" value="${esc(b.phone||"")}"></label><label>WhatsApp ${esc(t("opt_f"))}<input id="b-wa" autocapitalize="none" placeholder="0555 123 456 / wa.me/..." value="${esc(b.wa||"")}"></label><label>Telegram ${esc(t("opt_f"))}<input id="b-tg" autocapitalize="none" placeholder="@name / t.me/name" value="${esc(b.tg||"")}"></label><label>Email ${esc(t("opt_f"))}<input id="b-email" type="email" autocapitalize="none" value="${esc(b.email||"")}"></label><label>${esc(t("rg_city"))}<input id="b-city" placeholder="${esc(t("rg_city_ph"))}" value="${esc(b.city||"")}"></label><label>${esc(t("rg_market"))}<input id="b-market" value="${esc(b.market||"")}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="b-row" value="${esc(b.row||"")}"></label><label>${esc(t("rg_spot"))}<input id="b-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" value="${esc(b.spot||"")}">${spotList()}</label></div><button class="btn" data-act="savebiz">${esc(t("save"))}</button>${first?`<button class="btn ghost" data-act="close">${esc(t("tr_skip"))}</button>`:""}</div>`);
+  openModal(t(first?"biz_t1":"biz_t"),`<div class="form">${first?`<div class="note">${esc(t("biz_t1_n"))}</div>`:""}<label>${esc(t("biz_name"))}<input id="b-name" value="${esc(b.name||"")}"></label><label>${esc(t("biz_phone"))}<input id="b-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.phone||"")}"></label><label>WhatsApp ${esc(t("opt_f"))}<input id="b-wa" autocapitalize="none" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.wa||"")}"></label><label>Telegram ${esc(t("opt_f"))}<input id="b-tg" autocapitalize="none" placeholder="@name / t.me/name" value="${esc(b.tg||"")}"></label><label>Email ${esc(t("opt_f"))}<input id="b-email" type="email" autocapitalize="none" value="${esc(b.email||"")}"></label><label>${esc(t("rg_city"))}<input id="b-city" placeholder="${esc(t("rg_city_ph"))}" value="${esc(b.city||"")}"></label><label>${esc(t("rg_market"))}<input id="b-market" value="${esc(b.market||"")}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="b-row" value="${esc(b.row||"")}"></label><label>${esc(t("rg_spot"))}<input id="b-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" value="${esc(b.spot||"")}">${spotList()}</label></div><button class="btn" data-act="savebiz">${esc(t("save"))}</button>${first?`<button class="btn ghost" data-act="close">${esc(t("tr_skip"))}</button>`:""}</div>`);
 }
 /* users */
 function usersModal(){
@@ -1874,7 +1890,7 @@ function opModal(){
   openModal(t(sale?"o_sale":"o_buy"),`<div class="form">
     <div class="two"><label>${esc(t("o_date"))}<input type="date" data-f="date" value="${esc(draft.date)}"></label>
     <label>${esc(t(sale?"o_cust":"o_sup"))}<select data-f="party"><option value="">${esc(sale?walkinLbl(priceMode):t("sup_none"))}</option>${opts(ps,draft.partyId,p=>esc(p.name))}<option value="__new">${esc(t("o_addnew"))}</option></select></label></div>
-    <div id="newwrap" style="display:none;flex-direction:column;gap:10px"><label>${esc(t("o_newname"))}<input data-f="newname" placeholder="${esc(t(sale?"o_cust_ph":"o_sup_ph"))}"></label>${sale?`<label>${esc(t("ct_label"))}<select data-f="newtype"><option value="opt">${esc(t("ct_opt"))}</option><option value="ret">${esc(t("ct_ret"))}</option></select></label>`:""}</div>
+    <div id="newwrap" style="display:none;flex-direction:column;gap:10px"><label>${esc(t("o_newname"))}<input data-f="newname" placeholder="${esc(t(sale?"o_cust_ph":"o_sup_ph"))}"></label><label>${esc(t(sale?"d_phone_c":"d_phone"))}<input data-f="newphone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${sale?`<label>Telegram<input data-f="newtg" autocapitalize="none" placeholder="@name / t.me/name"></label>`:""}${sale?`<label>${esc(t("ct_label"))}<select data-f="newtype"><option value="opt">${esc(t("ct_opt"))}</option><option value="ret">${esc(t("ct_ret"))}</option></select></label>`:""}</div>
     <h3>${esc(t("o_goods"))}</h3>
     <div class="form" id="lines">${linesHtml()}</div>
     <button class="btn ghost sm" data-act="addline">${esc(t("o_addline"))}</button>
@@ -1918,7 +1934,9 @@ function saveOp(){
   if(pid==="__new"){
     const nm=(draft.newName||"").trim();
     if(!nm){err.textContent=t("e_newname");return}
-    const np=Object.assign({id:uid(),kind:sale?"c":"s",name:nm,phone:""},sale?{ctype:draft.newType||"opt"}:{});S.parties.push(np);pid=np.id;
+    const ph=(draft.newPhone||"").trim();
+    if(sale&&paid<total&&waPhone(ph).length<9){err.textContent=t("e_cphone");return}
+    const np=Object.assign({id:uid(),kind:sale?"c":"s",name:nm,phone:ph},sale?{tg:(draft.newTg||"").trim(),ctype:draft.newType||"opt"}:{});S.parties.push(np);pid=np.id;
   }
   if(!pid&&paid<total){err.textContent=t(sale?"e_pick_c":"e_pick_s");return}
   const o={date:draft.date||dayStr(0),partyId:pid,paid,items,ptype:sale?priceMode:""};
@@ -1956,7 +1974,7 @@ function delOp(kind,id){
 /* ---------- parties ---------- */
 function newParty(){
   const c=debtTab==="c";
-  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" placeholder="${c?"0555 123 456":""}"></label>${c?`<label>Telegram<input id="f-tg" autocapitalize="none" placeholder="@name / t.me/name"></label><div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
+  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${c?`<label>Telegram<input id="f-tg" autocapitalize="none" placeholder="@name / t.me/name"></label><div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
 }
 function saveParty(){
   const name=$("#f-name").value.trim();if(!name){$("#err").textContent=t("e_pn");return}
@@ -2407,6 +2425,8 @@ document.addEventListener("input",e=>{
   else if(f==="paid"){draft.paid=el.value;draft.paidTouched=true}
   else if(f==="date")draft.date=el.value;
   else if(f==="newname")draft.newName=el.value;
+  else if(f==="newphone")draft.newPhone=el.value;
+  else if(f==="newtg")draft.newTg=el.value;
   updTotals();
 });
 function setSaleMode(m){
