@@ -68,6 +68,12 @@ div.item{cursor:default}
 .colblk{padding:6px 14px 8px;background:var(--soft);border-bottom:1px solid var(--line)}
 .colhd{display:flex;align-items:center;gap:10px;padding:6px 0}
 .mbody .item.sz{background:var(--surface);border-radius:10px;margin-bottom:6px;border:1px solid var(--line);cursor:default}
+.item.mhead{background:var(--soft);border-left:5px solid var(--accent)}
+.item.mhead .t{font-weight:700}
+.mhead .ph{background:var(--surface)}
+.mbody.pbody{display:block;overflow:hidden;flex:none;padding:0;margin:0;border:0;background:none}
+.pbody .pin{padding:8px 10px 4px 22px;border-left:5px solid var(--accent);border-bottom:1px solid var(--line);background:var(--bg)}
+.pbody .item.sz{width:100%;border-left:3px solid var(--accent)}
 .photoRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #pa{display:none}
 @media print{body.lp>*:not(#pa){display:none!important}body.lp #pa{display:block}body.lp{background:#fff}.labgrid{grid-template-columns:repeat(3,1fr)}.lab{break-inside:avoid}}
@@ -1021,6 +1027,30 @@ function catChips(){
   return `<div class="seg"><button data-act="catf" data-c="" aria-pressed="${catF===""}">${esc(t("all"))}</button>${present.map(c=>`<button data-act="catf" data-c="${c}" aria-pressed="${catF===c}">${esc(catName(c))}</button>`).join("")}</div>`;
 }
 const sub=p=>[art(p)||t("no_sku"),p.size,p.color].filter(Boolean).join(" · ");
+/* плавное раскрытие/закрытие цветов модели, 1 секунда */
+const PANIM=1000;
+function togP(el,k){
+  const find=()=>[...document.querySelectorAll(".pbody")].find(x=>x.dataset.k===k);
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||!el.animate;
+  if(q.trim()){openP[k]=!openP[k];render();return}
+  let box=find();
+  if(box&&box.dataset.closing){delete box.dataset.closing;openP[k]=true;slideP(box,true);el.querySelector(".chev").textContent="▾";return}
+  if(!openP[k]){
+    openP[k]=true;render();box=find();
+    if(box&&!calm)slideP(box,true);
+    return;
+  }
+  if(!box||calm){openP[k]=false;render();return}
+  box.dataset.closing="1";el.querySelector(".chev").textContent="▸";
+  slideP(box,false,()=>{openP[k]=false;render()});
+}
+function slideP(box,opening,done){
+  const from=box.getAnimations().length?box.offsetHeight:(opening?0:box.offsetHeight);
+  box.getAnimations().forEach(a=>a.cancel());
+  const full=box.scrollHeight;
+  const a=box.animate([{height:from+"px",opacity:full?from/full:0},{height:(opening?full:0)+"px",opacity:opening?1:0}],{duration:PANIM,easing:"ease-in-out",fill:opening?"none":"forwards"});
+  if(done)a.onfinish=done;
+}
 function vProducts(){
   const list=filtered();
   const gs=groupModels(list);
@@ -1034,10 +1064,10 @@ function vProducts(){
     const open=!!openP[g.k]||!!ql, first=g.colors[0].items[0];
     const totalItems=g.colors.reduce((a,c)=>a+c.items.length,0);
     const lowCount=g.colors.reduce((a,c)=>a+c.items.filter(p=>p.stock<=p.min).length,0);
-    const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span style="margin-left:6px">${open?"▾":"▸"}</span></span></button>`;
+    const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span class="chev" style="margin-left:6px;display:inline-block">${open?"▾":"▸"}</span></span></button>`;
     if(!open)return head;
     const body=g.colors.map(c=>c.items.map(p=>{const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;return `<button class="item sz" data-act="editprod" data-id="${p.id}"><span class="pr">${thumb(c.items[0],"sm")}<span><div class="t">${esc(c.color||t("no_color"))}${p.size?" · "+esc(p.size):""}</div><div class="s">${esc(art(p)||t("no_sku"))} · ${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?` <span class="pill warn">${esc(t("low_pill"))}</span>`:""}</span></button>`}).join("")).join("");
-    return head+`<div class="mbody">${body}</div>`;
+    return head.replace('class="item"','class="item mhead"')+`<div class="mbody pbody" data-k="${esc(g.k)}"><div class="pin">${body}</div></div>`;
   }).join("");
   return header+`<div class="list">${rows}</div>`;
 }
@@ -2141,7 +2171,7 @@ document.addEventListener("click",e=>{
   if(a==="labshare")return labShare();
   if(a==="szmode"){const box=el.parentNode;box.dataset.v=d.v;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"));const pr=$("#presets"),fs=$("#f-size");if(pr)pr.innerHTML=d.v==="std"?presetsHtml():"";if(fs){fs.readOnly=d.v==="std";fs.value=d.v==="std"?t("sz_std"):"";if(d.v==="own"){try{fs.focus()}catch(x){}}}runRows=d.v==="std"?[]:[{size:"",qty:""}];const rr=$("#runrows");if(rr)rr.innerHTML=rowsHtml();return}
   if(a==="togm"){openM[d.k]=!openM[d.k];render();return}
-  if(a==="togp"){openP[d.k]=!openP[d.k];render();return}
+  if(a==="togp")return togP(el,d.k);
   if(a==="ordnew"){cart={};q="";catF="";ordMode="pick";render();return}
   if(a==="ordlist"){cart={};ordMode="list";q="";render();return}
   if(a==="ordf"){ordF=d.s;render();return}
