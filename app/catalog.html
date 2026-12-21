@@ -118,9 +118,21 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
 .detail-photos{display:flex;gap:8px;overflow-x:auto;padding:0 20px 12px;-webkit-overflow-scrolling:touch}
 .detail-photos img{width:80px;height:100px;object-fit:cover;border-radius:10px;flex-shrink:0;border:2px solid transparent;cursor:pointer}
 .detail-photos img.active{border-color:var(--accent)}
+.step{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.step button{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:20px;cursor:pointer}
+.step input{width:56px;height:40px;text-align:center;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.pick{margin-top:16px}
+.pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.buy-btn{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:12px;padding:15px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:700 16px var(--font);text-decoration:none;cursor:pointer}
+.pick-msg{margin-top:8px;font-size:13px;color:var(--muted);text-align:center}
+.cart-total{display:flex;justify-content:space-between;font:700 18px var(--font);padding:14px 0}
+.buyer{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+#cartBar{display:none;position:fixed;left:12px;right:12px;bottom:56px;z-index:100;padding:15px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:700 16px var(--font);cursor:pointer}
 </style>
 </head>
 <body>
+
+<button id="cartBar" type="button" onclick="openCart()"></button>
 
 <!-- Welcome screen -->
 <div id="welcome">
@@ -354,6 +366,7 @@ async function startCatalog() {
   await loadProducts();
   updateHeader();
   renderProducts();
+  updateCartBar();
 }
 
 function updateHeader() {
@@ -383,6 +396,7 @@ async function loadProducts() {
     const r = await fetch(API + "/api/catalog/products?shop=" + SHOP, { headers });
     const d = await r.json();
     allProducts = d.products || [];
+    shopInfo = d.shop || {};
     if (d.approved !== undefined) wsApproved = d.approved;
     if (d.shop) document.querySelector(".cat-header .logo").textContent = d.shop.name;
   } catch (e) {
@@ -467,6 +481,7 @@ function openDetail(idx) {
   if (prod.sizes) html += `<div>📏 Размеры: ${esc(prod.sizes)}</div>`;
   html += '</div>';
   const contact = (href, bg, label) => href ? `<a href="${esc(href)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;padding:14px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none;background:${bg}">${label}</a>` : "";
+  html += orderPicker(prod);
   html += contact(prod.wa, "#128c4b", "Написать в WhatsApp") + contact(prod.tg, "#1c7ed6", "Написать в Telegram");
   html += '</div>';
   document.getElementById("detailContent").innerHTML = html;
@@ -484,6 +499,112 @@ function closeDetail() {
   document.getElementById("detail").classList.remove("show");
   document.body.style.overflow = "";
 }
+
+/* ===== Корзина ===== */
+const CART_KEY = "cat_cart_" + SHOP;
+let cart = {}, shopInfo = {}, openProd = null, draftQty = {};
+try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch (e) {}
+const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} updateCartBar(); };
+const pKey = p => p.name + "|" + (p.sku || "");
+const vKey = (p, v) => JSON.stringify([pKey(p), v.color, v.size]);
+const unitPrice = p => (mode === "wholesale" && wsApproved && p.wholesalePrice) ? p.wholesalePrice : p.price;
+const vLabel = v => [v.color, v.size].filter(Boolean).join(" · ") || "Без размера";
+
+/* строки корзины с актуальными ценами; то, чего больше нет на складе, не попадает */
+function cartLines() {
+  const lines = [];
+  for (const p of allProducts) for (const v of p.variants || []) {
+    const k = vKey(p, v);
+    if (cart[k] > 0) lines.push({ k, p, v, qty: cart[k], price: unitPrice(p) });
+  }
+  return lines;
+}
+const sumOf = l => l.reduce((a, x) => a + x.qty * x.price, 0);
+const countOf = l => l.reduce((a, x) => a + x.qty, 0);
+
+function updateCartBar() {
+  const bar = document.getElementById("cartBar"), l = cartLines();
+  bar.style.display = l.length ? "block" : "none";
+  bar.textContent = "🛒 Корзина: " + countOf(l) + " шт · " + fmtPrice(sumOf(l)) + " сом";
+}
+
+const stepper = (k, q) => `<span class="step"><button type="button" data-k="${esc(k)}" data-d="-1">−</button><input type="number" inputmode="numeric" min="0" data-k="${esc(k)}" value="${q || 0}"><button type="button" data-k="${esc(k)}" data-d="1">+</button></span>`;
+
+function orderPicker(p) {
+  openProd = p; draftQty = {};
+  return '<div class="pick"><h3>Выберите количество</h3>' +
+    (p.variants || []).map(v => `<div class="pick-row"><span>${esc(vLabel(v))}</span>${stepper(vKey(p, v), 0)}</div>`).join("") +
+    '<button type="button" class="buy-btn" id="addBtn">В корзину</button><div class="pick-msg" id="addMsg"></div></div>';
+}
+
+function orderText(lines, name) {
+  const t = ["Здравствуйте! Хочу сделать заказ" + (mode === "wholesale" && wsApproved ? " (опт)" : "") + ":"];
+  lines.forEach((x, i) => t.push(`${i + 1}. ${x.p.name}${x.p.sku ? " (арт. " + x.p.sku + ")" : ""}, ${vLabel(x.v)}: ${x.qty} шт × ${fmtPrice(x.price)} = ${fmtPrice(x.qty * x.price)} сом`));
+  t.push(`Итого: ${countOf(lines)} шт, ${fmtPrice(sumOf(lines))} сом`);
+  if (name) t.push("Имя: " + name);
+  return t.join("\n");
+}
+
+function setOrderLinks() {
+  const lines = cartLines(), name = (document.getElementById("buyerName") || {}).value || "";
+  const text = orderText(lines, name.trim());
+  document.querySelectorAll("a[data-send]").forEach(a => {
+    a.href = a.dataset.base + (a.dataset.base.includes("?") ? "&" : "?") + "text=" + encodeURIComponent(text);
+    a.dataset.text = text;
+  });
+}
+
+function openCart() {
+  openProd = null;
+  const lines = cartLines(), name = (document.getElementById("buyerName") || {}).value || "";
+  document.getElementById("detailTitle").textContent = "Корзина";
+  const send = (base, bg, label) => base ? `<a class="buy-btn" style="background:${bg}" data-send="1" data-base="${esc(base)}" target="_blank" rel="noopener">${label}</a>` : "";
+  document.getElementById("detailContent").innerHTML = '<div class="detail-body">' + (lines.length ?
+    lines.map(x => `<div class="pick-row"><span><b>${esc(x.p.name)}</b><br><small>${esc(vLabel(x.v))} · ${fmtPrice(x.price)} сом</small></span>${stepper(x.k, x.qty)}</div>`).join("") +
+    `<div class="cart-total"><span>Итого: ${countOf(lines)} шт</span><span>${fmtPrice(sumOf(lines))} сом</span></div>` +
+    `<input id="buyerName" class="buyer" placeholder="Ваше имя (необязательно)" value="${esc(name)}">` +
+    send(shopInfo.wa, "#128c4b", "Заказать в WhatsApp") + send(shopInfo.tg, "#1c7ed6", "Заказать в Telegram") +
+    (shopInfo.wa || shopInfo.tg ? '<div class="pick-msg">Откроется чат с готовым текстом. Нажмите там «Отправить».</div>' : "<p>Магазин пока не указал контакты для заказа.</p>") +
+    '<button type="button" class="logout-btn" id="clearCart" style="display:block;margin:16px auto 0">Очистить корзину</button>'
+    : "<p>Корзина пуста.</p>") + "</div>";
+  setOrderLinks();
+  document.getElementById("detail").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function setQty(k, q) {
+  q = Math.max(0, Math.min(9999, Math.floor(q) || 0));
+  if (openProd) draftQty[k] = q;
+  else { if (q) cart[k] = q; else delete cart[k]; saveCart(); openCart(); return; }
+  document.querySelectorAll("#detailContent input[data-k]").forEach(i => { if (i.dataset.k === k) i.value = q; });
+}
+
+document.getElementById("detailContent").addEventListener("click", e => {
+  const step = e.target.closest("button[data-d]");
+  if (step) {
+    const input = step.parentNode.querySelector("input");
+    return setQty(step.dataset.k, Number(input.value) + Number(step.dataset.d));
+  }
+  if (e.target.id === "addBtn") {
+    let n = 0;
+    for (const k in draftQty) if (draftQty[k]) { cart[k] = (cart[k] || 0) + draftQty[k]; n += draftQty[k]; }
+    document.getElementById("addMsg").textContent = n ? "Добавлено в корзину: " + n + " шт" : "Сначала укажите количество";
+    if (n) { saveCart(); draftQty = {}; document.querySelectorAll("#detailContent input[data-k]").forEach(i => { i.value = 0; }); }
+    return;
+  }
+  if (e.target.id === "clearCart") { cart = {}; saveCart(); return openCart(); }
+  const a = e.target.closest("a[data-send]");
+  /* на случай, если ссылка не подставит текст сама */
+  if (a && navigator.clipboard) navigator.clipboard.writeText(a.dataset.text).catch(() => {});
+});
+document.getElementById("detailContent").addEventListener("input", e => {
+  if (e.target.id === "buyerName") return setOrderLinks();
+  if (e.target.dataset.k && openProd) draftQty[e.target.dataset.k] = Math.max(0, Math.floor(e.target.value) || 0);
+});
+document.getElementById("detailContent").addEventListener("change", e => {
+  if (e.target.dataset.k && !openProd) setQty(e.target.dataset.k, e.target.value);
+});
+
 
 /* ===== Helpers ===== */
 function esc(s) {

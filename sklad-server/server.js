@@ -781,19 +781,21 @@ const server = http.createServer(async (req, res) => {
         const mk = prod.name + "|" + (prod.sku || "");
         let item = seen.get(mk);
         if (!item) {
-          item = { name: prod.name, price: prod.retail || prod.sell || 0, seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "" };
+          item = { name: prod.name, sku: prod.sku || "", variants: [], price: prod.retail || prod.sell || 0, seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "" };
           if (approved) item.wholesalePrice = prod.sell || 0;
           seen.set(mk, item);
         }
         if (prod.size && !item.sizes.split(", ").includes(prod.size)) item.sizes += (item.sizes ? ", " : "") + prod.size;
         if (prod.color && !item.colors.split(", ").includes(prod.color)) item.colors += (item.colors ? ", " : "") + prod.color;
+        const color = prod.color || "", size = String(prod.size || "");
+        if (!item.variants.some(v => v.color === color && v.size === size)) item.variants.push({ color, size });
         const ph = photoOf(prod);
         if (ph && !(item.photos || []).includes(ph)) {
           (item.photos = item.photos || []).push(ph);
           if (!item.photo) item.photo = ph;
         }
       }
-      return send(res, 200, { products: [...seen.values()], approved, shop: { id: shop.id, name: shop.name } });
+      return send(res, 200, { products: [...seen.values()], approved, shop: { id: shop.id, name: shop.name, wa: links.wa, tg: links.tg } });
     }
 
     /* общий список магазинов (только те, кто сам включил показ) */
