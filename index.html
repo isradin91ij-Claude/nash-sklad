@@ -199,7 +199,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.71";
+const APP_VERSION="1.72";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -234,7 +234,7 @@ ky:{
  x_jacket:"Эркектер курткасы",x_tshirt:"Аялдар футболкасы",x_jeans:"Эркектер джинсысы",x_dress:"Аялдар көйнөгү",x_kids:"Балдар костюму",
  x_black:"Кара",x_white:"Ак",x_blue:"Көк",x_red:"Кызыл",x_mix:"Аралаш",x_s1:"Бишкек Текстиль ЖЧК",x_s2:"Дордой Опт",x_c1:"Дүкөн «Айым»",x_c2:"Бутик «Нур»",x_pay:"Накта төлөдү",
  e_qty:"Кеминде бир товардын санын киргизиңиз.",price_line:"кирим {0} → опт {1} ({2}%) · розница {3}",p_sell:"Опт баасы",
- p_retail:"Розница баасы",p_code:"Код (QR)",p_code_hint:"Бош калтырсаңыз автоматтык түзүлөт",p_run:"Өлчөм катары",p_run_note:"Бир жолу бардык өлчөмдү жана санын киргизиңиз: ар өлчөм өзүнчө товар болот, баалар бирдей.",
+ p_retail:"Розница баасы",p_code:"Код (QR)",p_code_hint:"Бош калтырсаңыз автоматтык түзүлөт",p_run:"Өлчөм катары",p_run_note:"Бир жолу бардык өлчөмдү жана санын киргизиңиз: ар өлчөм өзүнчө товар болот, баалар бирдей.",p_sizerange:"Өлчөм катары",p_sizerange_ph:"Мис. 48–54",p_composition:"Курамы",p_composition_ph:"Мис. вискоза, люрекс",p_desc:"Сүрөттөмө",p_desc_ph:"Мис. Пайетка менен, чоң өлчөм",
  pre_letters:"S–XXL",pre_jeans:"Джинсы 28–38",pre_kids:"Балдар 86–146",pre_num:"Өлчөм 40–50",run_add:"+ Өлчөм",e_dup:"Бир өлчөм кайталанды.",e_size:"Өлчөмдү жазыңыз.",e_code:"Бул код башка товарда бар.",
  m_labels:"QR этикеткалар",m_labels_s:"Товарлардын QR кодун көрүү",ti_labels:"QR этикеткалар",lbl_note:"Этикетка үчүн экрандын сүрөтүн алып, анан басып чыгарыңыз.",copy_code:"Кодду көчүрүү",
  scan_ph:"Код терүү же сканер, Enter",scan_photo:"QR сүрөт",scan_none:"QR/код окулган жок. Жакыныраак, жарык жерде тартыңыз.",scan_nf:"Код табылган жок: {0}",scan_add:"Кошулду: {0}",scan_short:"Складда жетишпейт: {0}",scan_wait:"Окулууда…",
@@ -284,7 +284,7 @@ ru:{
  x_jacket:"Куртка мужская",x_tshirt:"Футболка женская",x_jeans:"Джинсы мужские",x_dress:"Платье женское",x_kids:"Костюм детский",
  x_black:"Чёрный",x_white:"Белый",x_blue:"Синий",x_red:"Красный",x_mix:"Микс",x_s1:"ООО «Бишкек Текстиль»",x_s2:"Дордой Опт",x_c1:"Магазин «Айым»",x_c2:"Бутик «Нур»",x_pay:"Оплатил наличными",
  e_qty:"Укажите количество хотя бы для одного товара.",price_line:"закуп {0} → опт {1} ({2}%) · розница {3}",p_sell:"Оптовая цена",
- p_retail:"Розничная цена",p_code:"Код (QR)",p_code_hint:"Если пусто, создастся автоматически",p_run:"Размерный ряд",p_run_note:"Введите все размеры и количество сразу: каждый размер станет отдельным товаром, цены одинаковые.",
+ p_retail:"Розничная цена",p_code:"Код (QR)",p_code_hint:"Если пусто, создастся автоматически",p_run:"Размерный ряд",p_run_note:"Введите все размеры и количество сразу: каждый размер станет отдельным товаром, цены одинаковые.",p_sizerange:"Размерный ряд",p_sizerange_ph:"Напр. 48–54",p_composition:"Состав",p_composition_ph:"Напр. вискоза, люрекс",p_desc:"Описание",p_desc_ph:"Напр. С пайетками, большемерки",
  pre_letters:"S–XXL",pre_jeans:"Джинсы 28–38",pre_kids:"Детские 86–146",pre_num:"Размеры 40–50",run_add:"+ Размер",e_dup:"Размер повторяется.",e_size:"Укажите размер.",e_code:"Такой код уже есть у другого товара.",
  m_labels:"QR-этикетки",m_labels_s:"Посмотреть QR-коды товаров",ti_labels:"QR-этикетки",lbl_note:"Сделайте снимок экрана для этикетки и распечатайте его.",copy_code:"Копировать код",
  scan_ph:"Введите код или сканер, Enter",scan_photo:"Фото QR",scan_none:"QR/код не распознан. Снимите ближе и при хорошем свете.",scan_nf:"Код не найден: {0}",scan_add:"Добавлено: {0}",scan_short:"Не хватает на складе: {0}",scan_wait:"Распознавание…",
@@ -334,7 +334,7 @@ kk:{
  x_jacket:"Ер адам курткасы",x_tshirt:"Әйел футболкасы",x_jeans:"Ер адам джинсысы",x_dress:"Әйел көйлегі",x_kids:"Балалар костюмі",
  x_black:"Қара",x_white:"Ақ",x_blue:"Көк",x_red:"Қызыл",x_mix:"Аралас",x_s1:"Бішкек Текстиль ЖШС",x_s2:"Дордой Опт",x_c1:"Дүкен «Айым»",x_c2:"Бутик «Нұр»",x_pay:"Нақты ақшамен төледі",
  e_qty:"Кем дегенде бір тауардың санын енгізіңіз.",price_line:"кіріс {0} → опт {1} ({2}%) · бөлшек {3}",p_sell:"Опт бағасы",
- p_retail:"Бөлшек бағасы",p_code:"Код (QR)",p_code_hint:"Бос қалдырсаңыз автоматты түрде жасалады",p_run:"Өлшем қатары",p_run_note:"Бір жолы барлық өлшем мен санын енгізіңіз: әр өлшем жеке тауар болады, бағалар бірдей.",
+ p_retail:"Бөлшек бағасы",p_code:"Код (QR)",p_code_hint:"Бос қалдырсаңыз автоматты түрде жасалады",p_run:"Өлшем қатары",p_run_note:"Бір жолы барлық өлшем мен санын енгізіңіз: әр өлшем жеке тауар болады, бағалар бірдей.",p_sizerange:"Өлшем қатары",p_sizerange_ph:"Мыс. 48–54",p_composition:"Құрамы",p_composition_ph:"Мыс. вискоза, люрекс",p_desc:"Сипаттама",p_desc_ph:"Мыс. Пайеткалы, үлкен өлшем",
  pre_letters:"S–XXL",pre_jeans:"Джинсы 28–38",pre_kids:"Балалар 86–146",pre_num:"Өлшем 40–50",run_add:"+ Өлшем",e_dup:"Бір өлшем қайталанды.",e_size:"Өлшемді жазыңыз.",e_code:"Бұл код басқа тауарда бар.",
  m_labels:"QR жапсырмалар",m_labels_s:"Тауарлардың QR кодын көру",ti_labels:"QR жапсырмалар",lbl_note:"Жапсырма үшін экранның суретін алып, содан кейін басып шығарыңыз.",copy_code:"Кодты көшіру",
  scan_ph:"Код теру немесе сканер, Enter",scan_photo:"QR сурет",scan_none:"QR/код оқылмады. Жақынырақ, жарық жерде түсіріңіз.",scan_nf:"Код табылмады: {0}",scan_add:"Қосылды: {0}",scan_short:"Қоймада жеткіліксіз: {0}",scan_wait:"Оқылуда…",
@@ -1825,6 +1825,9 @@ function prodModal(id){
     <div class="two"><label>${esc(t("p_unit"))}<select id="f-unit">${UNITS.map(u=>`<option value="${u}" ${pp&&pp.unit===u?"selected":""}>${esc(uName(u))}</option>`).join("")}</select></label>
     <label>${esc(t("p_min"))}<input id="f-min" inputmode="decimal" placeholder="0" value="${pp&&pp.min?pp.min:""}"></label></div>
     ${p?`<label>${esc(t("p_code"))}<input id="f-code" value="${esc(p.code)}"></label>`:""}
+    <label>${esc(t("p_sizerange"))}<input id="f-sizerange" placeholder="${esc(t("p_sizerange_ph"))}" value="${esc(p?p.sizerange||"":pp&&pp.sizerange||"")}"></label>
+    <label>${esc(t("p_composition"))}<input id="f-composition" placeholder="${esc(t("p_composition_ph"))}" value="${esc(p?p.composition||"":pp&&pp.composition||"")}"></label>
+    <label>${esc(t("p_desc"))}<textarea id="f-desc" rows="2" placeholder="${esc(t("p_desc_ph"))}">${esc(p?p.description||"":pp&&pp.description||"")}</textarea></label>
     ${p?`<div class="note">${esc(t("p_note",fmt(p.stock),uName(p.unit),money(p.buy)))}</div>`:
     `<div class="two"><label>${esc(t("p_stock0"))}<input id="f-stock" inputmode="decimal" placeholder="0" value=""></label>
     <label>${esc(t("p_buy0"))}<input id="f-buy" inputmode="decimal" placeholder="0" value="${pre&&pre.buy?pre.buy:""}"></label></div>
@@ -1841,7 +1844,7 @@ function saveProd(id,more){
   if(sell<=0){err.textContent=t("e_psell");return}
   const codeEl=$("#f-code"), code=codeEl&&codeEl.value?codeEl.value.trim():"";
   if(code&&S.products.some(x=>x.code===code&&x.id!==id)){err.textContent=t("e_code");return}
-  const data={name,sku:$("#f-sku").value.trim(),cat:$("#f-cat").value,size:(id?$("#f-size").value.trim():""),color:$("#f-color").value.trim(),unit:$("#f-unit").value,sell,retail:Math.max(num($("#f-retail").value),0),min:num($("#f-min").value)};
+  const data={name,sku:$("#f-sku").value.trim(),cat:$("#f-cat").value,size:(id?$("#f-size").value.trim():""),color:$("#f-color").value.trim(),unit:$("#f-unit").value,sell,retail:Math.max(num($("#f-retail").value),0),min:num($("#f-min").value),sizerange:$("#f-sizerange").value.trim(),composition:$("#f-composition").value.trim(),description:$("#f-desc").value.trim()};
   let keyP=null;
   if(id){const p=prod(id);const ok0=colorKey(p);Object.assign(p,data);if(code)p.code=code;keyP=p;
     const nk=colorKey(p);if(ok0!==nk&&pendingPhoto===undefined&&S.photos[ok0]&&!S.photos[nk]){S.photos[nk]=S.photos[ok0];if(!S.products.some(x=>x.id!==p.id&&colorKey(x)===ok0))delete S.photos[ok0]}}
@@ -1853,13 +1856,13 @@ function saveProd(id,more){
     if(rows.length){
       const seen={};
       for(const r of rows){const k=r.size.trim().toLowerCase();if(!k){err.textContent=t("e_size");return}if(seen[k]){err.textContent=t("e_dup");return}seen[k]=1}
-      rows.forEach(r=>{const dd=Object.assign({},data,{size:r.size.trim(),stock:Math.max(num(r.qty),0),buy});const ex=findExist(dd);if(ex){ex.stock+=dd.stock;if(buy)ex.buy=buy;ex.sell=data.sell;ex.retail=data.retail;ex.updated=Date.now()}else createProduct(dd)});
-    }else{const dd=Object.assign({},data,{stock:Math.max(num($("#f-stock").value),0),buy,code});const ex=findExist(dd);if(ex){ex.stock+=dd.stock;if(buy)ex.buy=buy;ex.sell=data.sell;ex.retail=data.retail;ex.updated=Date.now()}else createProduct(dd)}
+      rows.forEach(r=>{const dd=Object.assign({},data,{size:r.size.trim(),stock:Math.max(num(r.qty),0),buy});const ex=findExist(dd);if(ex){ex.stock+=dd.stock;if(buy)ex.buy=buy;ex.sell=data.sell;ex.retail=data.retail;if(data.sizerange)ex.sizerange=data.sizerange;if(data.composition)ex.composition=data.composition;if(data.description)ex.description=data.description;ex.updated=Date.now()}else createProduct(dd)});
+    }else{const dd=Object.assign({},data,{stock:Math.max(num($("#f-stock").value),0),buy,code});const ex=findExist(dd);if(ex){ex.stock+=dd.stock;if(buy)ex.buy=buy;ex.sell=data.sell;ex.retail=data.retail;if(data.sizerange)ex.sizerange=data.sizerange;if(data.composition)ex.composition=data.composition;if(data.description)ex.description=data.description;ex.updated=Date.now()}else createProduct(dd)}
     keyP=data;
   }
   if(pendingPhoto!==undefined&&keyP){const k=colorKey(keyP);if(pendingPhoto)S.photos[k]=pendingPhoto;else delete S.photos[k]}
   pendingPhoto=undefined;
-  if(more&&!id)prodPre={name:data.name,sku:data.sku,cat:data.cat,sell:data.sell,retail:data.retail,unit:data.unit,min:data.min,buy:buyV};
+  if(more&&!id)prodPre={name:data.name,sku:data.sku,cat:data.cat,sell:data.sell,retail:data.retail,unit:data.unit,min:data.min,buy:buyV,sizerange:data.sizerange,composition:data.composition,description:data.description};
   if(!id)S.products.slice(n0).forEach(x=>labQueue.push(x.id));
   save();closeModal();render();toast(t("saved"));
   if(more&&!id)prodModal(null);else if(!id&&labQueue.length)labModal();
