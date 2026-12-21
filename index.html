@@ -1073,6 +1073,24 @@ function slideP(box,opening,done){
   const a=box.animate([{height:(opening?0:h)+"px",opacity:opening?0:1},{height:(opening?full:0)+"px",opacity:opening?1:0}],{duration:PANIM,easing:"ease-in-out",fill:opening?"none":"forwards"});
   if(done)a.onfinish=done;
 }
+/* исправить остаток: все цвета и размеры модели на одном экране */
+function fixStockModal(k){
+  if(!isOwner())return;
+  const g=groupModels(S.products).find(x=>x.k===k);if(!g)return;
+  const rows=g.colors.map(c=>`<h3>${esc(c.color||t("no_color"))}</h3>`+c.items.map(p=>`<label>${esc(p.size||"—")} · ${esc(t("fix_now",fmt(p.stock)))}<input class="fx" inputmode="decimal" data-id="${p.id}" data-was="${p.stock}" value="${p.stock}"></label>`).join("")).join("");
+  openModal(t("fix_btn"),`<div class="form"><div class="note"><b>${esc((g.sku?g.sku+" · ":"")+g.name)}</b></div><div class="note">${esc(t("fix_note"))}</div>${rows}<div class="err" id="err"></div><button class="btn" data-act="fixsave">${esc(t("save"))}</button></div>`);
+}
+function saveFixStock(){
+  const changed=[];
+  for(const el of document.querySelectorAll("#modal .fx")){
+    const v=String(el.value).trim().replace(",",".");
+    if(v===""||!(Number(v)>=0)){$("#err").textContent=t("e_qty");el.focus();return}
+    if(Number(v)!==Number(el.dataset.was))changed.push([el.dataset.id,r2(Number(v))]);
+  }
+  changed.forEach(([id,v])=>{const p=prod(id);if(p){p.stock=v;p.updated=Date.now()}});
+  if(changed.length)save();
+  closeModal();render();toast(t("saved"));
+}
 function vProducts(){
   const list=filtered();
   const gs=groupModels(list);
@@ -1089,7 +1107,7 @@ function vProducts(){
     const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span class="chev" style="margin-left:6px;display:inline-block">${open?"▾":"▸"}</span></span></button>`;
     if(!open)return head;
     const body=g.colors.map(c=>c.items.map(p=>{const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;return `<button class="item sz" data-act="editprod" data-id="${p.id}"><span class="pr">${thumb(c.items[0],"sm")}<span><div class="t">${esc(c.color||t("no_color"))}${p.size?" · "+esc(p.size):""}</div><div class="s">${esc(art(p)||t("no_sku"))} · ${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?` <span class="pill warn">${esc(t("low_pill"))}</span>`:""}</span></button>`}).join("")).join("");
-    return head.replace('class="item"','class="item mhead"')+`<div class="mbody pbody" data-k="${esc(g.k)}"><div class="pin">${body}</div></div>`;
+    return head.replace('class="item"','class="item mhead"')+`<div class="mbody pbody" data-k="${esc(g.k)}"><div class="pin">${isOwner()?`<button class="btn ghost sm" style="margin-bottom:8px" data-act="fixst" data-k="${esc(g.k)}">✏️ ${esc(t("fix_btn"))}</button>`:""}${body}</div></div>`;
   }).join("");
   return header+`<div class="list">${rows}</div>`;
 }
@@ -1284,6 +1302,9 @@ async function doExport(k){
 /* invoice */
 const bizName=()=>(S.biz&&S.biz.name)||"Онлайн Склад";
 /* каталоги */
+Object.assign(T.ru,{fix_btn:"Исправить остаток",fix_now:"сейчас {0}",fix_note:"Впишите, сколько товара есть на самом деле. Деньги и отчёты о продажах не меняются."});
+Object.assign(T.ky,{fix_btn:"Калдыкты оңдоо",fix_now:"азыр {0}",fix_note:"Чындыгында канча товар бар экенин жазыңыз. Акча жана сатуу отчёту өзгөрбөйт."});
+Object.assign(T.kk,{fix_btn:"Қалдықты түзету",fix_now:"қазір {0}",fix_note:"Іс жүзінде қанша тауар бар екенін жазыңыз. Ақша мен сату есебі өзгермейді."});
 Object.assign(T.ru,{"cat_menu": "Мой каталог", "cat_menu_s": "Ссылка для клиентов и оптовики", "cat_off": "Ваш тариф без каталога. Чтобы подключить, обратитесь к администратору.", "cat_see": "Открыть", "cat_dir": "Показывать мой магазин в общем списке", "cat_dir_n": "Другие оптовики смогут получить платный доступ к вашим оптовым ценам через администратора.", "cat_ws": "Мои оптовики", "cat_allow": "Открыть доступ", "cat_open": "Доступ открыт", "cat_closed": "Нет доступа", "cat_shut": "Закрыть", "cat_paid_wait": "Ждёт оплаты", "cat_turnon": "Включить каталог", "cat_turnoff": "Выключить каталог", "inv_cat": "Код с каталогом", "inv_nocat": "Код без каталога"});
 Object.assign(T.ky,{"cat_menu": "Менин каталогум", "cat_menu_s": "Кардарларга шилтеме жана дүң алуучулар", "cat_off": "Сиздин тарифте каталог жок. Кошуу үчүн администраторго кайрылыңыз.", "cat_see": "Ачуу", "cat_dir": "Дүкөнүмдү жалпы тизмеде көрсөтүү", "cat_dir_n": "Башка дүң алуучулар администратор аркылуу дүң бааларыңызга акы төлөп кире алышат.", "cat_ws": "Менин дүң алуучуларым", "cat_allow": "Уруксат берүү", "cat_open": "Уруксат берилген", "cat_closed": "Уруксат жок", "cat_shut": "Жабуу", "cat_paid_wait": "Төлөм күтүлүүдө", "cat_turnon": "Каталогду күйгүзүү", "cat_turnoff": "Каталогду өчүрүү", "inv_cat": "Каталогу бар код", "inv_nocat": "Каталогсуз код"});
 Object.assign(T.kk,{"cat_menu": "Менің каталогым", "cat_menu_s": "Клиенттерге сілтеме және көтерме алушылар", "cat_off": "Сіздің тарифте каталог жоқ. Қосу үшін әкімшіге хабарласыңыз.", "cat_see": "Ашу", "cat_dir": "Дүкенімді ортақ тізімде көрсету", "cat_dir_n": "Басқа көтерме алушылар әкімші арқылы көтерме бағаларыңызға ақылы қол жеткізе алады.", "cat_ws": "Менің көтерме алушыларым", "cat_allow": "Рұқсат беру", "cat_open": "Рұқсат берілген", "cat_closed": "Рұқсат жоқ", "cat_shut": "Жабу", "cat_paid_wait": "Төлем күтілуде", "cat_turnon": "Каталогты қосу", "cat_turnoff": "Каталогты өшіру", "inv_cat": "Каталогы бар код", "inv_nocat": "Каталогсыз код"});
@@ -2209,6 +2230,8 @@ document.addEventListener("click",e=>{
   if(a==="labshare")return labShare();
   if(a==="szmode"){const box=el.parentNode;box.dataset.v=d.v;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"));const pr=$("#presets"),fs=$("#f-size");if(pr)pr.innerHTML=d.v==="std"?presetsHtml():"";if(fs){fs.readOnly=d.v==="std";fs.value=d.v==="std"?t("sz_std"):"";if(d.v==="own"){try{fs.focus()}catch(x){}}}runRows=d.v==="std"?[]:[{size:"",qty:""}];const rr=$("#runrows");if(rr)rr.innerHTML=rowsHtml();return}
   if(a==="togm"){openM[d.k]=!openM[d.k];render();return}
+  if(a==="fixst")return fixStockModal(d.k);
+  if(a==="fixsave")return saveFixStock();
   if(a==="togp")return togP(el,d.k);
   if(a==="ordnew"){cart={};q="";catF="";ordMode="pick";render();return}
   if(a==="ordlist"){cart={};ordMode="list";q="";render();return}
