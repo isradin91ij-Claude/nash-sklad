@@ -998,8 +998,8 @@ function vHome(){
   ${isOwner()?`<div class="grid">
     <div class="tile c c-green"><div class="l">${esc(t("stock_val"))}</div><div class="v">${money(stockVal)}</div></div>
     <div class="tile c c-orange"><div class="l">${esc(t("cash"))}</div><div class="v">${money(cash())}</div></div>
-    <div class="tile c c-purple"><div class="l">${esc(t("rec"))}</div><div class="v">${money(rec)}</div></div>
-    <div class="tile c c-blue"><div class="l">${esc(t("pay"))}</div><div class="v">${money(pay)}</div></div>
+    <button class="tile c c-purple" data-act="goto" data-t="debts" data-d="c" style="border:0;font:inherit;text-align:left;width:100%;cursor:pointer"><div class="l">${esc(t("rec"))}</div><div class="v">${money(rec)}</div></button>
+    <button class="tile c c-blue" data-act="goto" data-t="debts" data-d="s" style="border:0;font:inherit;text-align:left;width:100%;cursor:pointer"><div class="l">${esc(t("pay"))}</div><div class="v">${money(pay)}</div></button>
   </div>`:""}
   <div class="grid"><button class="btn" data-act="tab" data-t="sell">${esc(t("new_sale"))}</button>${isOwner()?`<button class="btn ghost" data-act="newop" data-k="buy">${esc(t("new_buy"))}</button>`:`<button class="btn ghost" data-act="order">${esc(t("ord_btn"))}</button>`}</div>
   <div class="row"><h2>${esc(t("low"))}</h2><span class="pill ${low.length?"warn":"good"}">${low.length}</span></div>
