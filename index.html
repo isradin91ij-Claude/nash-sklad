@@ -177,7 +177,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 </style>
 </head>
 <body>
-<div id="splashVideo"><video id="splashVid" muted playsinline webkit-playsinline preload="auto" poster="splash-logo.png" style="display:none"><source src="splash.mp4" type="video/mp4"></video><img id="splashImg" src="splash-logo.png" alt="Nash Sklad"></div>
+<div id="splashVideo"><video id="splashVid" muted playsinline webkit-playsinline preload="auto" poster="splash-first.jpg"><source src="splash.mp4" type="video/mp4"></video><img id="splashImg" src="splash-desktop.png" alt="Nash Sklad" style="display:none"></div>
 <header style="display:none">
   <h1 id="ttl">Онлайн Склад</h1>
   <div class="hr"><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
@@ -2723,12 +2723,12 @@ function playSplash(){
   const img=document.getElementById("splashImg");
   const vid=document.getElementById("splashVid");
   const isDesktop=window.innerWidth>window.innerHeight;
-  if(img)img.src=isDesktop?"splash-desktop.png":"splash-logo.png";
+  if(isDesktop){if(vid)vid.style.display="none";if(img)img.style.display="block"}
   return new Promise(ok=>{
     let done=false;
     const fin=()=>{if(done)return;done=true;wrap.style.display="none";const hdr=document.querySelector("header");if(hdr)hdr.style.display="";ok()};
     if(isDesktop||!vid){setTimeout(fin,1500);return}
-    const show=()=>{vid.style.display="block";if(img)img.style.display="none"};
+    const show=()=>{};
     vid.addEventListener("ended",()=>setTimeout(fin,150));
     vid.addEventListener("error",()=>setTimeout(fin,1200));
     setTimeout(fin,4000); /* страховка */
