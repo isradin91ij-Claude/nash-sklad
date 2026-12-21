@@ -771,7 +771,8 @@ const server = http.createServer(async (req, res) => {
       const photos = (st.photos && typeof st.photos === "object") ? st.photos : {};
       /* только серверные фото (не dataURL) */
       const photoOf = x => {
-        const url = photos[(x.name || "").toLowerCase().trim() + "||" + (x.color || "").toLowerCase().trim()] || "";
+        /* ключ такой же, как в приложении (colorKey): название|артикул|цвет */
+        const url = photos[[x.name, x.sku, x.color].map(v => String(v || "").trim().toLowerCase()).join("|")] || "";
         return String(url).startsWith("/") ? url : "";
       };
       const seen = new Map(); // модель = name+sku
