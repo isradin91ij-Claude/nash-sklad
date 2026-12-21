@@ -22,6 +22,8 @@ const CONFIG_FILE = path.join(DATA, "config.json");
 
 const MAX_JSON = 9 * 1024 * 1024;   // состояние склада (пока с фото внутри)
 const MAX_PHOTO = 5 * 1024 * 1024;  // одно фото
+const RENEW_DAYS = 30; // на сколько дней продлевает один код приглашения
+const TRIAL_DAYS = 15; // длительность демо/пробного режима, дней
 const TOKEN_TTL = 120 * 24 * 3600 * 1000; // 120 дней
 
 for (const d of [DATA, BIZ, APP]) { try { fs.mkdirSync(d, { recursive: true }); } catch (e) {} }
@@ -175,16 +177,25 @@ function auth(req) {
 
 /* ---------- статика (сама программа-приложение) ---------- */
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime" };
-function serveFile(res, file, fallbackHtml) {
+function serveFile(res, file, fallbackHtml, req) {
   fs.readFile(file, (err, buf) => {
     if (err) {
-      if (fallbackHtml) return serveFile(res, path.join(APP, "index.html"), false);
+      if (fallbackHtml) return serveFile(res, path.join(APP, "index.html"), false, req);
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Not found"); return;
     }
     const ext = path.extname(file).toLowerCase();
     const isSW = file.endsWith("sw.js");
     const cc = isSW ? "no-cache, no-store, must-revalidate" : (ext === ".html" || ext === ".js" || ext === ".webmanifest") ? "no-cache, must-revalidate" : "public, max-age=86400";
-    res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream", "Content-Length": buf.length, "Cache-Control": cc });
+    const ctype = MIME[ext] || "application/octet-stream";
+    const m = req && req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+    if (m && (ext === ".mp4" || ext === ".webm" || ext === ".mov")) { /* Range — нужен iPhone/Safari для видео */
+      let a = m[1] === "" ? Math.max(0, buf.length - Number(m[2])) : Number(m[1]);
+      let b = m[1] !== "" && m[2] !== "" ? Math.min(Number(m[2]), buf.length - 1) : buf.length - 1;
+      if (a > b || a >= buf.length) { res.writeHead(416, { "Content-Range": "bytes */" + buf.length }); return res.end(); }
+      res.writeHead(206, { "Content-Type": ctype, "Content-Length": b - a + 1, "Content-Range": "bytes " + a + "-" + b + "/" + buf.length, "Accept-Ranges": "bytes", "Cache-Control": cc });
+      return res.end(buf.subarray(a, b + 1));
+    }
+    res.writeHead(200, { "Content-Type": ctype, "Content-Length": buf.length, "Accept-Ranges": "bytes", "Cache-Control": cc });
     res.end(buf);
   });
 }
@@ -224,13 +235,13 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { token: tok, id: acc.id, login: acc.login, role: "owner" });
     }
 
-    /* --- Пробный режим (3 дня) --- */
+    /* --- Пробный режим (15 дней) --- */
     if (p === "/api/trial" && req.method === "POST") {
       const now = Date.now();
       const login = "trial_" + now.toString(36);
       const pw = crypto.randomBytes(6).toString("hex");
       const salt = makeSalt();
-      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: "", created: now, inviteUsed: "TRIAL", blocked: false, paidUntil: now + 3 * 86400000, trial: true };
+      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: "", created: now, inviteUsed: "TRIAL", blocked: false, paidUntil: now + TRIAL_DAYS * 86400000, trial: true };
       accounts.byLogin[login] = acc; saveAccounts();
       fs.mkdirSync(bizDir(acc.id), { recursive: true });
       const tok = issueToken(acc.id, "owner", acc.login);
@@ -608,6 +619,40 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
+    /* --- Пользователь: продлить по коду приглашения --- */
+    if (p === "/api/renew" && req.method === "POST") {
+      if (!a || a.role !== "owner" || a.id === 1) return send(res, 403, { error: "forbidden" });
+      if (rateBlocked(ip)) return send(res, 429, { error: "wait" });
+      const acc = accById(a.id);
+      if (!acc) return send(res, 404, { error: "not_found" });
+      const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
+      const inv = String(b.invite || "").trim().toUpperCase();
+      const idx = invites.codes.indexOf(inv);
+      if (idx === -1) { rateFail(ip); return send(res, 403, { error: "bad_invite" }); }
+      rateOk(ip);
+      invites.codes.splice(idx, 1); saveInvites();
+      const now = Date.now();
+      const base = (acc.paidUntil && acc.paidUntil > now) ? acc.paidUntil : now;
+      acc.paidUntil = base + RENEW_DAYS * 86400000;
+      acc.trial = false; acc.inviteUsed = inv;
+      saveAccounts();
+      return send(res, 200, { ok: true, paidUntil: acc.paidUntil });
+    }
+
+    /* --- Пользователь: отказаться после окончания срока — данные удаляются --- */
+    if (p === "/api/account/cancel" && req.method === "POST") {
+      if (!a || a.role !== "owner" || a.id === 1) return send(res, 403, { error: "forbidden" });
+      const acc = accById(a.id);
+      if (!acc) return send(res, 404, { error: "not_found" });
+      if (!(acc.paidUntil && acc.paidUntil > 0 && Date.now() > acc.paidUntil)) return send(res, 409, { error: "not_expired" });
+      const del = path.join(DATA, "deleted"); fs.mkdirSync(del, { recursive: true });
+      try { fs.renameSync(bizDir(acc.id), path.join(del, acc.id + "-" + Date.now())); } catch (e) {}
+      delete accounts.byLogin[acc.login]; saveAccounts();
+      for (const t in tokens) if (tokens[t].id === acc.id) delete tokens[t];
+      saveTokens(); indexBiz(acc.id, null);
+      return send(res, 200, { ok: true });
+    }
+
     if (p === "/api/admin/extend" && req.method === "POST") {
       if (!isAdmin) return send(res, 403, { error: "admin_only" });
       const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
@@ -640,7 +685,7 @@ const server = http.createServer(async (req, res) => {
       const parts = p.split("/").filter(Boolean); // photos, <id>, <file>
       if (parts.length === 3 && /^\d+$/.test(parts[1]) && /^[a-f0-9]+\.(png|jpg|jpeg|webp)$/i.test(parts[2])) {
         const file = path.join(bizDir(parts[1]), "photos", parts[2]);
-        return serveFile(res, file, false);
+        return serveFile(res, file, false, req);
       }
       res.writeHead(404); return res.end();
     }
@@ -776,7 +821,7 @@ const server = http.createServer(async (req, res) => {
       if (rel === "/catalog" || rel === "/catalog/") rel = "/catalog.html";
       const file = safeJoin(APP, rel);
       if (!file) { res.writeHead(400); return res.end(); }
-      return serveFile(res, file, true);
+      return serveFile(res, file, true, req);
     }
 
     send(res, 404, { error: "no_route" });

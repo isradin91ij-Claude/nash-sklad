@@ -115,7 +115,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .empty{padding:20px;text-align:center;color:var(--muted)}
 .pw-wrap{position:relative}.pw-wrap input{padding-right:40px}.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;padding:4px;cursor:pointer;color:var(--muted);line-height:1}.pw-toggle svg{width:20px;height:20px;display:block}
 #splashVideo{position:fixed;inset:0;z-index:10000;background:linear-gradient(135deg,#fce4ec,#f8bbd0,#f48fb1);display:flex;align-items:center;justify-content:center}
-#splashVideo img{width:100%;height:100%;object-fit:cover}
+#splashVideo img,#splashVideo video{width:100%;height:100%;object-fit:cover}
 .splash{margin:auto;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
 .splash .top{background:linear-gradient(160deg,#ffe6f0,#ffc2d9);color:var(--ink);border-radius:22px;padding:34px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .splash .top h1{font:700 30px/1.1 var(--display);margin:6px 0 0}
@@ -177,7 +177,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 </style>
 </head>
 <body>
-<div id="splashVideo"><img id="splashImg" src="splash-logo.png" alt="Nash Sklad"></div>
+<div id="splashVideo"><video id="splashVid" muted playsinline webkit-playsinline preload="auto" poster="splash-logo.png" style="display:none"><source src="splash.mp4" type="video/mp4"></video><img id="splashImg" src="splash-logo.png" alt="Nash Sklad"></div>
 <header style="display:none">
   <h1 id="ttl">Онлайн Склад</h1>
   <div class="hr"><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
@@ -1683,6 +1683,7 @@ function render(){
     else if(srvExpired)bannerHtml=`<div style="background:#fed7aa;color:#9a3412;padding:10px 16px;text-align:center;font-weight:600;border-radius:10px;margin:8px 12px">${esc(t("exp_banner"))}</div>`;
     else if(srvExpSoon>0)bannerHtml=`<div style="background:#fef9c3;color:#854d0e;padding:10px 16px;text-align:center;border-radius:10px;margin:8px 12px">${esc(t("exp_warn",srvExpSoon))}</div>`;
   }
+  expOverlay();
   const st=v.scrollTop, back=SUBS.includes(tab)&&!isKeeper();
   $("#ttl").innerHTML=(back?`<button class="back" data-act="tab" data-t="more" aria-label="${esc(t("back"))}">‹</button>`:"")+esc(t("ti_"+tab));
   const ae=document.activeElement,keepQ=(ae&&ae.id==="q"&&v.contains(ae))?ae:null;
@@ -2500,7 +2501,7 @@ async function probeServer(){
 }
 function sseClose(){if(sseSource){try{sseSource.close()}catch(e){}}sseSource=null;sseAbort&&sseAbort.abort();sseAbort=null}
 let sseAbort=null;
-function srvLoggedOut(){sseClose();setTok(null);try{localStorage.removeItem(KEY);localStorage.removeItem("wh_sid")}catch(e){}S=null;cart={};srvAccId=0;srvBlocked=false;srvExpired=false;srvExpSoon=0;srvPaidUntil=0;tab="home";closeModal();render()}
+function srvLoggedOut(){sseClose();{const x=document.getElementById("expOv");if(x)x.remove()}setTok(null);try{localStorage.removeItem(KEY);localStorage.removeItem("wh_sid")}catch(e){}S=null;cart={};srvAccId=0;srvBlocked=false;srvExpired=false;srvExpSoon=0;srvPaidUntil=0;tab="home";closeModal();render()}
 async function srvPull(first){
   if(!SRV||!TOK)return;
   if(!first&&(saving||dirty||modalState))return;
@@ -2674,17 +2675,64 @@ function applyUpdate(){
 }
 initSW();
 
-/* Splash logo — every launch, 2 sec */
+/* Окончание демо/пробного срока: Продлить или Отмена */
+const EXPT={
+ru:{h:"Срок демо-режима закончился",p:"Продлить — введите код приглашения, все ваши данные сохранятся. Отмена — все ваши данные будут удалены.",ren:"Продлить",can:"Отмена",code:"Код приглашения",ok:"Подтвердить",back:"Назад",bad:"Неверный код приглашения",wait:"Подождите минуту и повторите",err:"Ошибка, повторите",ok2:"Срок продлён",q:"Удалить все данные? Это нельзя отменить.",del:"Данные удалены"},
+ky:{h:"Демо режиминин мөөнөтү бүттү",p:"Улантуу — чакыруу кодун киргизиңиз, бардык маалыматыңыз сакталат. Баш тартуу — бардык маалыматыңыз өчүрүлөт.",ren:"Улантуу",can:"Баш тартуу",code:"Чакыруу коду",ok:"Ырастоо",back:"Артка",bad:"Чакыруу коду туура эмес",wait:"Бир мүнөт күтүп кайра аракет кылыңыз",err:"Ката, кайра аракет кылыңыз",ok2:"Мөөнөт узартылды",q:"Бардык маалымат өчүрүлсүнбү? Муну кайтаруу мүмкүн эмес.",del:"Маалымат өчүрүлдү"},
+kk:{h:"Демо режимінің мерзімі аяқталды",p:"Жалғастыру — шақыру кодын енгізіңіз, барлық деректеріңіз сақталады. Бас тарту — барлық деректеріңіз жойылады.",ren:"Жалғастыру",can:"Бас тарту",code:"Шақыру коды",ok:"Растау",back:"Артқа",bad:"Шақыру коды қате",wait:"Бір минут күтіп, қайталаңыз",err:"Қате, қайталаңыз",ok2:"Мерзім ұзартылды",q:"Барлық деректер жойылсын ба? Мұны қайтару мүмкін емес.",del:"Деректер жойылды"}
+};
+function expOverlay(){
+  let el=document.getElementById("expOv");
+  const need=SRV&&srvAccId>1&&srvExpired&&!srvBlocked;
+  if(!need){if(el)el.remove();return}
+  if(el)return;
+  const X=EXPT[lang]||EXPT.ru;
+  el=document.createElement("div");el.id="expOv";
+  el.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px";
+  const card=document.createElement("div");
+  card.style.cssText="background:var(--surface,#fff);color:var(--ink,#222);border-radius:20px;padding:22px 18px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center";
+  el.appendChild(card);document.body.appendChild(el);
+  const msg=m=>{const e=card.querySelector("#exMsg");if(e)e.textContent=m};
+  const main=()=>{
+    card.innerHTML=`<div style="font:700 20px/1.2 var(--display,inherit);margin-bottom:10px">${esc(X.h)}</div><div style="opacity:.85;margin-bottom:16px">${esc(X.p)}</div><div style="display:flex;flex-direction:column;gap:10px"><button class="btn big" id="exRen">${esc(X.ren)}</button><button class="btn ghost big" id="exCan" style="color:#b91c1c;border-color:#b91c1c">${esc(X.can)}</button></div>`;
+    card.querySelector("#exRen").onclick=renew;
+    card.querySelector("#exCan").onclick=cancel;
+  };
+  const renew=()=>{
+    card.innerHTML=`<div style="font:700 18px/1.2 var(--display,inherit);margin-bottom:12px">${esc(X.ren)}</div><input id="exCode" placeholder="${esc(X.code)}" autocomplete="off" autocapitalize="characters" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line,#ccc);font-size:16px;text-transform:uppercase;box-sizing:border-box"><div id="exMsg" style="color:#b91c1c;min-height:20px;margin:8px 0"></div><div style="display:flex;flex-direction:column;gap:10px"><button class="btn big" id="exOk">${esc(X.ok)}</button><button class="btn ghost big" id="exBk">${esc(X.back)}</button></div>`;
+    card.querySelector("#exBk").onclick=main;
+    card.querySelector("#exOk").onclick=async()=>{
+      const code=card.querySelector("#exCode").value.trim();if(!code)return;
+      let r;try{r=await api("POST","/api/renew",{invite:code})}catch(e){return msg(X.err)}
+      if(r.status===200&&r.data&&r.data.ok){srvExpired=false;srvExpSoon=0;srvPaidUntil=r.data.paidUntil||0;el.remove();toast(X.ok2);render();return}
+      msg(r.status===403?X.bad:r.status===429?X.wait:X.err);
+    };
+  };
+  const cancel=async()=>{
+    if(!confirm(X.q))return;
+    let r;try{r=await api("POST","/api/account/cancel",{})}catch(e){return}
+    if(r.status===200){el.remove();srvLoggedOut();toast(X.del)}
+  };
+  main();
+}
+
+/* Splash — анимация логотипа (телефон) или картинка (компьютер) */
 function playSplash(){
   const wrap=document.getElementById("splashVideo");
   if(!wrap)return Promise.resolve();
   const img=document.getElementById("splashImg");
-  if(img){
-    const isDesktop=window.innerWidth>window.innerHeight;
-    img.src=isDesktop?"splash-desktop.png":"splash-logo.png";
-  }
+  const vid=document.getElementById("splashVid");
+  const isDesktop=window.innerWidth>window.innerHeight;
+  if(img)img.src=isDesktop?"splash-desktop.png":"splash-logo.png";
   return new Promise(ok=>{
-    setTimeout(()=>{wrap.style.display="none";const hdr=document.querySelector("header");if(hdr)hdr.style.display="";ok()},1500);
+    let done=false;
+    const fin=()=>{if(done)return;done=true;wrap.style.display="none";const hdr=document.querySelector("header");if(hdr)hdr.style.display="";ok()};
+    if(isDesktop||!vid){setTimeout(fin,1500);return}
+    const show=()=>{vid.style.display="block";if(img)img.style.display="none"};
+    vid.addEventListener("ended",()=>setTimeout(fin,150));
+    vid.addEventListener("error",()=>setTimeout(fin,1200));
+    setTimeout(fin,4000); /* страховка */
+    try{vid.muted=true;const pr=vid.play();if(pr&&pr.then)pr.then(show).catch(()=>setTimeout(fin,1200));else show()}catch(e){setTimeout(fin,1200)}
   });
 }
 playSplash().then(()=>boot());
