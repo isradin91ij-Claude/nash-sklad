@@ -1030,8 +1030,8 @@ function catChips(){
   return `<div class="seg"><button data-act="catf" data-c="" aria-pressed="${catF===""}">${esc(t("all"))}</button>${present.map(c=>`<button data-act="catf" data-c="${c}" aria-pressed="${catF===c}">${esc(catName(c))}</button>`).join("")}</div>`;
 }
 const sub=p=>[art(p)||t("no_sku"),p.size,p.color].filter(Boolean).join(" · ");
-/* плавное раскрытие/закрытие цветов модели, 1 секунда */
-const PANIM=1000;
+/* плавное раскрытие/закрытие цветов модели, 200 мс */
+const PANIM=200;
 function togP(el,k){
   const find=()=>[...document.querySelectorAll(".pbody")].find(x=>x.dataset.k===k);
   const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||!el.animate;
