@@ -199,7 +199,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.70";
+const APP_VERSION="1.71";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -2143,6 +2143,30 @@ function labCanvas(ps){
   });
   return cv;
 }
+function labCanvasOne(p){
+  const CW=640,CH=480;
+  const cv=document.createElement("canvas");cv.width=CW;cv.height=CH;
+  const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,CW,CH);x.fillStyle="#000";
+  const fit=(txt,max)=>{txt=String(txt||"");while(txt.length>1&&x.measureText(txt).width>max)txt=txt.slice(0,-1);return txt};
+  try{
+    const q=qrcode(0,"M");q.addData(qrText(p));q.make();
+    const n=q.getModuleCount(),m=Math.floor(280/(n+4)),sz=m*n;
+    const qx=20,qy=(CH-sz)/2;
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(qx+c*m,qy+r*m,m,m);
+    const tx=qx+sz+30,maxW=CW-tx-20;
+    x.textAlign="left";
+    let ty=70;
+    x.font="bold 32px sans-serif";x.fillText(fit(p.name,maxW),tx,ty);ty+=44;
+    x.font="24px sans-serif";x.fillText(fit(art(p)||p.sku||"",maxW),tx,ty);ty+=36;
+    x.fillText(fit([p.size,p.color].filter(Boolean).join(" · "),maxW),tx,ty);ty+=44;
+    const opt=pPrice(p,"opt"),ret=pPrice(p,"ret");
+    x.font="bold 28px sans-serif";
+    if(opt===ret){x.fillText(fit(opt+" сом",maxW),tx,ty)}
+    else{x.fillText("Опт: "+fit(opt+" сом",maxW),tx,ty);ty+=38;x.fillText("Розн: "+fit(ret+" сом",maxW),tx,ty)}
+    ty+=38;x.font="18px sans-serif";x.fillStyle="#888";x.fillText(fit(p.code,maxW),tx,ty);
+  }catch(e){}
+  return cv;
+}
 async function labShare(){
   try{
     const ps=lastLab.map(prod).filter(Boolean);if(!ps.length)return;
@@ -2151,6 +2175,17 @@ async function labShare(){
     const f=new File([blob],"etiketka.png",{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
     await saveBlob("etiketka.png",blob);toast(t("pr_saved"));
+  }catch(e){if(e&&e.name==="AbortError")return;toast(t("sh_fail"))}
+}
+async function labShareOne(pid){
+  try{
+    const p=prod(pid);if(!p)return;
+    const cv=labCanvasOne(p);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob)throw new Error("blob");
+    const nm=(art(p)||p.name||"etiketka").replace(/[^a-zA-Z0-9а-яА-ЯёЁ_-]/g,"_")+".png";
+    const f=new File([blob],nm,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+    await saveBlob(nm,blob);toast(t("pr_saved"));
   }catch(e){if(e&&e.name==="AbortError")return;toast(t("sh_fail"))}
 }
 function labPrint(){
@@ -2376,7 +2411,7 @@ document.addEventListener("click",e=>{
   if(a==="editprod")return prodModal(d.id);
   if(a==="saveprod")return saveProd(d.id);
   if(a==="delprod")return delProd(d.id);
-  if(a==="labone"){labQueue=[d.id];labModal();if(d.do==="print")labPrint();else labShare();return}
+  if(a==="labone"){labQueue=[d.id];labModal();if(d.do==="print")labPrint();else labShareOne(d.id);return}
   if(a==="lowbuy")return lowBuy([d.id]);
   if(a==="lowbuyall")return lowBuy(S.products.filter(p=>p.stock<=p.min).map(p=>p.id));
   if(a==="newop")return newOp(d.k);
