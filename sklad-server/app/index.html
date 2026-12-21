@@ -2640,7 +2640,7 @@ let sseSource=null;
 function sseConnect(){
   if(sseSource){try{sseSource.close()}catch(e){}}
   if(!SRV||!TOK)return;
-  const url=SRV+"/api/events";
+  const url="/api/events";
   sseSource=new EventSource(url,{headers:{}});
   /* EventSource не поддерживает кастомные headers, отправим токен через URL */
   sseSource.close();
@@ -2652,7 +2652,7 @@ async function sseStream(){
   if(!SRV||!TOK)return;
   sseAbort=new AbortController();
   try{
-    const r=await fetch(SRV+"/api/events",{headers:{"Authorization":"Bearer "+TOK},signal:sseAbort.signal});
+    const r=await fetch("/api/events",{headers:{"Authorization":"Bearer "+TOK},signal:sseAbort.signal});
     if(!r.ok||!r.body){sseAbort=null;return setTimeout(sseStream,10000)}
     const reader=r.body.getReader();const dec=new TextDecoder();let buf="";
     while(true){
