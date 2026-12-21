@@ -548,12 +548,12 @@ async function doRegister(){
 async function invitesModal(){
   let r;try{r=await api("GET","/api/invites")}catch(e){return toast(t("srv_off"))}
   if(r.status!==200)return toast(t("srv_off"));
-  const codes=r.data.codes||[];
-  const list=codes.length?codes.map((c,i)=>`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)"><code style="font-size:1.1em;letter-spacing:1px;user-select:all">${esc(c)}</code><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="invcopy" data-code="${esc(c)}">${esc(t("a_inv_copy").split(" ")[0]||"📋")}</button><button class="btn ghost sm" style="color:var(--bad)" data-act="invdel" data-code="${esc(c)}">${esc(t("a_inv_del"))}</button></div></div>`).join(""):`<div class="note">${esc(t("a_inv_empty"))}</div>`;
-  openModal(t("a_inv_title"),`<div class="form">${list}<button class="btn" style="margin-top:12px" data-act="invnew">${esc(t("a_inv_new"))}</button><button class="btn ghost" data-act="close">${esc(t("close"))}</button></div>`);
+  const codes=r.data.codes||[],no=r.data.noCat||[];
+  const list=codes.map(c=>`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><div><code style="font-size:1.1em;letter-spacing:1px;user-select:all">${esc(c)}</code><div class="note">${esc(t(no.includes(c)?"inv_nocat":"inv_cat"))}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="invcopy" data-code="${esc(c)}">${esc(t("copy"))}</button><button class="btn ghost sm" data-act="invdel" data-code="${esc(c)}" aria-label="${esc(t("del"))}">×</button></div></div>`).join("");
+  openModal(t("a_inv_title"),`<div class="form">${list}<button class="btn" style="margin-top:12px" data-act="invnew" data-cat="1">+ ${esc(t("inv_cat"))}</button><button class="btn ghost" data-act="invnew" data-cat="0">+ ${esc(t("inv_nocat"))}</button><button class="btn ghost" data-act="close">${esc(t("close"))}</button></div>`);
 }
-async function invNew(){
-  let r;try{r=await api("POST","/api/invites")}catch(e){return toast(t("srv_off"))}
+async function invNew(withCat){
+  let r;try{r=await api("POST","/api/invites",{catalog:withCat})}catch(e){return toast(t("srv_off"))}
   if(r.status!==200)return toast(t("srv_off"));
   invitesModal();
 }
@@ -562,13 +562,36 @@ async function invDel(code){
   if(r.status!==200)return toast(t("srv_off"));
   invitesModal();
 }
+/* мой каталог: ссылка, показ в общем списке, свои оптовики */
+async function myCatalogModal(){
+  let r;try{r=await api("GET","/api/shop/catalog")}catch(e){return toast(t("srv_off"))}
+  if(r.status!==200)return toast(t("srv_off"));
+  const d=r.data,close=`<button class="btn ghost" data-act="close">${esc(t("close"))}</button>`;
+  if(!d.on)return openModal(t("cat_menu"),`<div class="form"><div class="note">${esc(t("cat_off"))}</div>${close}</div>`);
+  const link=location.origin+"/catalog"+(d.id===1?"":"/"+d.id);
+  const list=(d.wholesalers||[]).map(w=>`<div class="card"><div class="t">${esc(w.name)}</div><div class="note">${esc([w.city,w.phone].filter(Boolean).join(" · "))}</div><div class="row">${w.access==="ok"?`<span class="pill good">${esc(t("cat_open"))}</span>`:`<button class="btn sm" data-act="shopws" data-id="${w.id}" data-ok="1">${esc(t("cat_allow"))}</button>`}<button class="btn ghost sm" data-act="shopws" data-id="${w.id}" data-ok="0">${esc(t("del"))}</button></div></div>`).join("");
+  openModal(t("cat_menu"),`<div class="form"><div class="card" style="overflow-wrap:anywhere;user-select:all">${esc(link)}</div>
+  <div class="row"><button class="btn" data-act="invcopy" data-code="${esc(link)}">${esc(t("copy"))}</button><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">${esc(t("cat_see"))}</a></div>
+  <label class="chk"><input type="checkbox" data-act="togdir" ${S.biz&&S.biz.inDir?"checked":""}> ${esc(t("cat_dir"))}</label><div class="note">${esc(t("cat_dir_n"))}</div>
+  <h3>${esc(t("cat_ws"))}</h3>${list||`<div class="note">${esc(t("ws_none"))}</div>`}${close}</div>`);
+}
+async function shopWs(id,ok){
+  let r;try{r=await api("POST","/api/shop/wholesaler",{id:Number(id),ok})}catch(e){return toast(t("srv_off"))}
+  if(r.status!==200)return toast(t("srv_off"));
+  myCatalogModal();
+}
+async function admCatalog(uid,on){
+  let r;try{r=await api("POST","/api/admin/catalog",{userId:Number(uid),on})}catch(e){return toast(t("adm_err"))}
+  if(r.status!==200)return toast(t("adm_err"));
+  usersAdminModal();
+}
 async function usersAdminModal(){
   let r;try{r=await api("GET","/api/admin/users")}catch(e){return toast(t("srv_off"))}
   if(r.status!==200)return toast(t("srv_off"));
   const users=r.data.users||[];
   if(!users.length){openModal(t("adm_title"),`<div class="form"><div class="note">${esc(t("adm_none"))}</div><button class="btn ghost" data-act="close">${esc(t("close"))}</button></div>`);return}
   const list=users.map(u=>{
-    const nm=u.bizName||u.login;
+    const nm=u.name||u.login;
     const loc=[u.city,u.market,u.row,u.spot].filter(Boolean).join(", ");
     const st=u.blocked?`<span style="color:var(--bad);font-weight:600">⛔ ${esc(t("adm_blocked"))}</span>`:(u.expired?`<span style="color:#b45309;font-weight:600">⚠ ${esc(t("adm_expired"))}</span>`:`<span style="color:var(--green);font-weight:600">✓ ${esc(t("adm_active"))}</span>`);
     const paidDate=u.paidUntil?new Date(u.paidUntil).toLocaleDateString():"";
@@ -591,6 +614,7 @@ async function usersAdminModal(){
       <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
         ${u.blocked?`<button class="btn ghost sm" style="color:var(--green)" data-act="adm_unblock" data-uid="${u.id}">${esc(t("adm_unblock"))}</button>`:`<button class="btn ghost sm" style="color:var(--bad)" data-act="adm_block" data-uid="${u.id}">${esc(t("adm_block"))}</button>`}
         <button class="btn ghost sm" data-act="adm_extend" data-uid="${u.id}">${esc(t("adm_extend"))}</button>
+        <button class="btn ghost sm" data-act="adm_cat" data-uid="${u.id}" data-on="${u.catalog?0:1}">${esc(t(u.catalog?"cat_turnoff":"cat_turnon"))}</button>
         <button class="btn ghost sm" style="color:var(--bad)" data-act="adm_del" data-uid="${u.id}" data-name="${esc(nm)}">${esc(t("adm_del"))}</button>
       </div>
     </div>`;
@@ -631,27 +655,21 @@ async function admSetDate(uid){
 async function wholesalersAdminModal(){
   let r;try{r=await api("GET","/api/admin/wholesalers")}catch(e){return toast(t("srv_off"))}
   if(r.status!==200)return toast(t("srv_off"));
-  const d=await r.json();const ws=d.wholesalers||[];
-  if(!ws.length)return openModal(t("ws_title"),`<div class="form"><div class="note">${esc(t("ws_none"))}</div><button class="btn ghost" data-act="close">${esc(t("close"))}</button></div>`);
+  const ws=r.data.wholesalers||[],shops=r.data.shops||[];
+  const close=`<button class="btn ghost" data-act="close">${esc(t("close"))}</button>`;
+  if(!ws.length)return openModal(t("ws_title"),`<div class="form"><div class="note">${esc(t("ws_none"))}</div>${close}</div>`);
   const list=ws.map(w=>{
-    const st=w.approved?`<span style="color:#059669;font-weight:600">${esc(t("ws_approved"))}</span>`:`<span style="color:#f59e0b;font-weight:600">${esc(t("ws_pending"))}</span>`;
-    const dt=w.created?new Date(w.created).toLocaleDateString():"";
-    return `<div style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-bottom:8px">
-      <div style="font-weight:600;font-size:1.05em">${esc(w.name)} ${st}</div>
-      <div style="font-size:.85em;color:#666;margin-top:4px">${esc(t("ws_city"))} ${esc(w.city||"—")}</div>
-      <div style="font-size:.85em;color:#666">${esc(t("ws_phone"))} ${esc(w.phone||"—")}</div>
-      <div style="font-size:.85em;color:#999">${esc(t("ws_date"))} ${dt}</div>
-      <div style="display:flex;gap:6px;margin-top:6px">
-        ${!w.approved?`<button class="btn" style="background:#059669;flex:1" data-act="ws_approve" data-wid="${w.id}">${esc(t("ws_approve"))}</button>`:""}
-        <button class="btn" style="background:#dc2626;flex:1" data-act="ws_del" data-wid="${w.id}">${esc(t("ws_del"))}</button>
-      </div>
-    </div>`;
+    const rows=shops.filter(s=>s.inDir||w.shops[s.id]).map(s=>{
+      const x=w.shops[s.id]||"";
+      return `<div class="row"><div><div>${esc(s.name)}</div><div class="note">${esc(t(x==="ok"?"cat_open":x==="pending_paid"?"cat_paid_wait":x==="pending"?"ws_pending":"cat_closed"))}</div></div><button class="btn sm ${x==="ok"?"ghost":""}" data-act="wsacc" data-wid="${w.id}" data-shop="${s.id}" data-ok="${x==="ok"?0:1}">${esc(t(x==="ok"?"cat_shut":"cat_allow"))}</button></div>`;
+    }).join("");
+    return `<div class="card form"><div><div class="t">${esc(w.name)}</div><div class="note">${esc([w.city,w.phone].filter(Boolean).join(" · "))}</div></div>${rows}<button class="btn ghost sm" style="color:var(--bad)" data-act="ws_del" data-wid="${w.id}">${esc(t("ws_del"))}</button></div>`;
   }).join("");
-  openModal(t("ws_title"),`<div class="form">${list}<button class="btn ghost" data-act="close" style="margin-top:8px">${esc(t("close"))}</button></div>`);
+  openModal(t("ws_title"),`<div class="form">${list}${close}</div>`);
 }
-async function wsApprove(wid){
-  let r;try{r=await api("POST","/api/admin/wholesaler/approve",{id:Number(wid)})}catch(e){return toast(t("srv_off"))}
-  if(r.status===200){toast(t("ws_approve_ok"));wholesalersAdminModal()}else toast(t("srv_off"));
+async function wsAccess(wid,shop,ok){
+  let r;try{r=await api("POST","/api/admin/wholesaler/access",{id:Number(wid),shop:Number(shop),ok})}catch(e){return toast(t("srv_off"))}
+  if(r.status===200)wholesalersAdminModal();else toast(t("srv_off"));
 }
 async function wsDel(wid){
   let r;try{r=await api("POST","/api/admin/wholesaler/delete",{id:Number(wid)})}catch(e){return toast(t("srv_off"))}
@@ -1265,6 +1283,10 @@ async function doExport(k){
 }
 /* invoice */
 const bizName=()=>(S.biz&&S.biz.name)||"Онлайн Склад";
+/* каталоги */
+Object.assign(T.ru,{"cat_menu": "Мой каталог", "cat_menu_s": "Ссылка для клиентов и оптовики", "cat_off": "Ваш тариф без каталога. Чтобы подключить, обратитесь к администратору.", "cat_see": "Открыть", "cat_dir": "Показывать мой магазин в общем списке", "cat_dir_n": "Другие оптовики смогут получить платный доступ к вашим оптовым ценам через администратора.", "cat_ws": "Мои оптовики", "cat_allow": "Открыть доступ", "cat_open": "Доступ открыт", "cat_closed": "Нет доступа", "cat_shut": "Закрыть", "cat_paid_wait": "Ждёт оплаты", "cat_turnon": "Включить каталог", "cat_turnoff": "Выключить каталог", "inv_cat": "Код с каталогом", "inv_nocat": "Код без каталога"});
+Object.assign(T.ky,{"cat_menu": "Менин каталогум", "cat_menu_s": "Кардарларга шилтеме жана дүң алуучулар", "cat_off": "Сиздин тарифте каталог жок. Кошуу үчүн администраторго кайрылыңыз.", "cat_see": "Ачуу", "cat_dir": "Дүкөнүмдү жалпы тизмеде көрсөтүү", "cat_dir_n": "Башка дүң алуучулар администратор аркылуу дүң бааларыңызга акы төлөп кире алышат.", "cat_ws": "Менин дүң алуучуларым", "cat_allow": "Уруксат берүү", "cat_open": "Уруксат берилген", "cat_closed": "Уруксат жок", "cat_shut": "Жабуу", "cat_paid_wait": "Төлөм күтүлүүдө", "cat_turnon": "Каталогду күйгүзүү", "cat_turnoff": "Каталогду өчүрүү", "inv_cat": "Каталогу бар код", "inv_nocat": "Каталогсуз код"});
+Object.assign(T.kk,{"cat_menu": "Менің каталогым", "cat_menu_s": "Клиенттерге сілтеме және көтерме алушылар", "cat_off": "Сіздің тарифте каталог жоқ. Қосу үшін әкімшіге хабарласыңыз.", "cat_see": "Ашу", "cat_dir": "Дүкенімді ортақ тізімде көрсету", "cat_dir_n": "Басқа көтерме алушылар әкімші арқылы көтерме бағаларыңызға ақылы қол жеткізе алады.", "cat_ws": "Менің көтерме алушыларым", "cat_allow": "Рұқсат беру", "cat_open": "Рұқсат берілген", "cat_closed": "Рұқсат жоқ", "cat_shut": "Жабу", "cat_paid_wait": "Төлем күтілуде", "cat_turnon": "Каталогты қосу", "cat_turnoff": "Каталогты өшіру", "inv_cat": "Каталогы бар код", "inv_nocat": "Каталогсыз код"});
 /* WhatsApp / Telegram */
 Object.assign(T.ru,{opt_f:"(необязательно)"});Object.assign(T.ky,{opt_f:"(милдеттүү эмес)"});Object.assign(T.kk,{opt_f:"(міндетті емес)"});
 function tgUrl(v){
@@ -1342,7 +1364,8 @@ function vMore(){
   ${o?it("backup","","#e08700","rep","m_bk","m_bk_s"):""}
   ${o?it("restore","","var(--accent)","in","m_rs","m_rs_s"):""}
   ${o?it("chpw","","#6d28d9","menu","m_chpw","m_chpw_s"):""}
-  ${(o&&SRV)?it("invites","","#0891b2","menu","a_inv_menu","a_inv_menu_s"):""}
+  ${(o&&SRV)?it("mycatalog","","#d6336c","menu","cat_menu","cat_menu_s"):""}
+  ${(srvAccId===1&&SRV)?it("invites","","#0891b2","menu","a_inv_menu","a_inv_menu_s"):""}
   ${(srvAccId===1&&SRV)?it("adminusers","","#dc2626","menu","adm_menu","adm_menu_s"):""}
   ${(srvAccId===1&&SRV)?it("adminws","","#059669","menu","ws_menu","ws_menu_s"):""}
   ${(srvAccId===1&&SRV)?it("admincfg","","#7c3aed","menu","cfg_menu","cfg_menu_s"):""}
@@ -2224,7 +2247,7 @@ document.addEventListener("click",e=>{
   if(a==="invoice"){saveInvoice(d.id);return}
   if(a==="bizm")return bizModal();
   if(a==="savetg"){const p=party(d.id);if(p){p.tg=$("#f-ptg").value.trim();save();partyModal(d.id);toast(t("saved"))}return}
-  if(a==="savebiz"){S.biz={wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:$("#b-city").value.trim(),market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};save();closeModal();toast(t("biz_saved"));return}
+  if(a==="savebiz"){S.biz={inDir:!!(S.biz&&S.biz.inDir),wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:$("#b-city").value.trim(),market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};save();closeModal();toast(t("biz_saved"));return}
   if(a==="usersm")return usersModal();
   if(a==="addseller"){addSeller();return}
   if(a==="delseller"){S.sellers.splice(+d.i,1);save();usersModal();return}
@@ -2241,7 +2264,12 @@ document.addEventListener("click",e=>{
   if(a==="forgotm")return forgotModal();
   if(a==="doforgot"){doForgot();return}
   if(a==="invites"){invitesModal();return}
-  if(a==="invnew"){invNew();return}
+  if(a==="invnew"){invNew(d.cat!=="0");return}
+  if(a==="mycatalog"){myCatalogModal();return}
+  if(a==="shopws"){shopWs(d.id,d.ok==="1");return}
+  if(a==="togdir"){S.biz=Object.assign({},S.biz,{inDir:!(S.biz&&S.biz.inDir)});save();return}
+  if(a==="adm_cat"){admCatalog(d.uid,d.on==="1");return}
+  if(a==="wsacc"){wsAccess(d.wid,d.shop,d.ok==="1");return}
   if(a==="invdel"){invDel(d.code);return}
   if(a==="invcopy"){navigator.clipboard.writeText(d.code).then(()=>toast(t("a_inv_copy")));return}
   if(a==="adminusers"){usersAdminModal();return}
@@ -2251,7 +2279,6 @@ document.addEventListener("click",e=>{
   if(a==="adm_extend"){admExtend(d.uid);return}
   if(a==="adm_setdate"){admSetDate(d.uid);return}
   if(a==="adminws"){wholesalersAdminModal();return}
-  if(a==="ws_approve"){wsApprove(d.wid);return}
   if(a==="ws_del"){if(confirm(t("ws_del_q")))wsDel(d.wid);return}
   if(a==="aboutapp"){aboutAppModal();return}
   if(a==="about_check"){aboutCheckUpdate();return}

@@ -56,6 +56,26 @@ function genInviteCode() {
   return code.slice(0, 3) + "-" + code.slice(3);
 }
 
+/* ---------- каталоги ---------- */
+/* тариф «с каталогом»: у старых аккаунтов (кроме пробных) каталог есть */
+function hasCatalog(acc) { return !!acc && (acc.id === 1 || (acc.catalog === undefined ? !acc.trial : !!acc.catalog)); }
+function catalogLive(acc) { return hasCatalog(acc) && !acc.blocked && !(acc.paidUntil > 0 && Date.now() > acc.paidUntil); }
+/* оптовик: shops {idМагазина: "ok" | "pending" (решает магазин) | "pending_paid" (платный доступ, решает админ)} */
+(function migrateWholesalers() {
+  let ch = false;
+  for (const w of wholesalers.list) if (!w.shops) { w.shops = { 1: w.approved ? "ok" : "pending" }; delete w.approved; ch = true; }
+  if (ch) saveWholesalers();
+})();
+const wsByToken = t => t ? wholesalers.list.find(w => w.token === t) : null;
+/* новый код: с каталогом или без; список «без каталога» хранится отдельно */
+function useInvite(inv) {
+  const idx = invites.codes.indexOf(inv);
+  if (idx === -1) return null;
+  const no = invites.noCat || [], catalog = !no.includes(inv);
+  invites.codes.splice(idx, 1); invites.noCat = no.filter(c => c !== inv); saveInvites();
+  return { catalog };
+}
+
 /* почистить старые токены при старте */
 (function cleanTokens() {
   const now = Date.now(); let ch = false;
@@ -256,13 +276,12 @@ const server = http.createServer(async (req, res) => {
       if (pw.length < 4) return send(res, 400, { error: "short" });
       /* проверка кода приглашения */
       const inv = String(b.invite || "").trim().toUpperCase();
-      const idx = invites.codes.indexOf(inv);
-      if (idx === -1) return send(res, 403, { error: "bad_invite" });
+      if (!invites.codes.includes(inv)) return send(res, 403, { error: "bad_invite" });
       if (accounts.byLogin[login]) return send(res, 409, { error: "exists" });
       /* код одноразовый — использовали, удаляем */
-      invites.codes.splice(idx, 1); saveInvites();
+      const used = useInvite(inv);
       const salt = makeSalt();
-      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: String(b.email || "").trim(), created: Date.now(), inviteUsed: inv, blocked: false, paidUntil: 0 };
+      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: String(b.email || "").trim(), created: Date.now(), inviteUsed: inv, blocked: false, paidUntil: 0, catalog: used.catalog };
       accounts.byLogin[login] = acc; saveAccounts();
       fs.mkdirSync(bizDir(acc.id), { recursive: true });
       const tok = issueToken(acc.id, "owner", acc.login);
@@ -366,24 +385,25 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
-    /* --- коды приглашений (только owner) --- */
-    if (p === "/api/invites" && req.method === "GET") {
-      if (!a || a.role !== "owner") return send(res, 403, { error: "owner_only" });
-      return send(res, 200, { codes: invites.codes });
-    }
-    if (p === "/api/invites" && req.method === "POST") {
-      if (!a || a.role !== "owner") return send(res, 403, { error: "owner_only" });
-      const code = genInviteCode();
-      invites.codes.push(code); saveInvites();
-      return send(res, 200, { code, codes: invites.codes });
-    }
-    if (p === "/api/invites/delete" && req.method === "POST") {
-      if (!a || a.role !== "owner") return send(res, 403, { error: "owner_only" });
+    /* --- коды приглашений (только главный аккаунт) --- */
+    if (p === "/api/invites" || p === "/api/invites/delete") {
+      if (!a || a.id !== 1 || a.role !== "owner") return send(res, 403, { error: "admin_only" });
+      const list = () => ({ codes: invites.codes, noCat: invites.noCat || [] });
+      if (p === "/api/invites" && req.method === "GET") return send(res, 200, list());
+      if (req.method !== "POST") return send(res, 404, { error: "no_route" });
       const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
+      if (p === "/api/invites") {
+        const code = genInviteCode();
+        invites.codes.push(code);
+        if (b.catalog === false) invites.noCat = (invites.noCat || []).concat(code);
+        saveInvites();
+        return send(res, 200, Object.assign({ code }, list()));
+      }
       const c = String(b.code || "").trim().toUpperCase();
-      const idx = invites.codes.indexOf(c);
-      if (idx !== -1) { invites.codes.splice(idx, 1); saveInvites(); }
-      return send(res, 200, { codes: invites.codes });
+      invites.codes = invites.codes.filter(x => x !== c);
+      invites.noCat = (invites.noCat || []).filter(x => x !== c);
+      saveInvites();
+      return send(res, 200, list());
     }
 
     /* SSE — живая синхронизация */
@@ -615,11 +635,21 @@ const server = http.createServer(async (req, res) => {
           created: acc.created || 0,
           blocked: !!acc.blocked,
           paidUntil: acc.paidUntil || 0,
-          inviteUsed: acc.inviteUsed || ""
+          inviteUsed: acc.inviteUsed || "",
+          catalog: hasCatalog(acc)
         });
       }
       users.sort((a, b) => b.created - a.created);
       return send(res, 200, { users });
+    }
+
+    if (p === "/api/admin/catalog" && req.method === "POST") {
+      if (!isAdmin) return send(res, 403, { error: "admin_only" });
+      const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
+      const acc = accById(+b.userId);
+      if (!acc || acc.id === 1) return send(res, 404, { error: "not_found" });
+      acc.catalog = !!b.on; saveAccounts();
+      return send(res, 200, { ok: true });
     }
 
     if (p === "/api/admin/block" && req.method === "POST") {
@@ -661,10 +691,10 @@ const server = http.createServer(async (req, res) => {
       if (!acc) return send(res, 404, { error: "not_found" });
       const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
       const inv = String(b.invite || "").trim().toUpperCase();
-      const idx = invites.codes.indexOf(inv);
-      if (idx === -1) { rateFail(ip); return send(res, 403, { error: "bad_invite" }); }
+      const used = useInvite(inv);
+      if (!used) { rateFail(ip); return send(res, 403, { error: "bad_invite" }); }
       rateOk(ip);
-      invites.codes.splice(idx, 1); saveInvites();
+      acc.catalog = used.catalog;
       const now = Date.now();
       const base = (acc.paidUntil && acc.paidUntil > now) ? acc.paidUntil : now;
       acc.paidUntil = base + RENEW_DAYS * 86400000;
@@ -724,114 +754,132 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(404); return res.end();
     }
 
-    /* --- Каталог: публичные и оптовые API --- */
+    /* --- Каталог: у каждого магазина свой; оптовые цены по разрешению --- */
+    const shopInfo = acc => {
+      const st = readJSON(statePath(acc.id), null), biz = (st && st.biz) || {};
+      return { st, biz, id: acc.id, name: biz.name || "Магазин", inDir: !!biz.inDir };
+    };
+    const liveShop = id => { const acc = accById(id); return catalogLive(acc) ? shopInfo(acc) : null; };
+    const readBodyObj = async () => JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
+
     if (p === "/api/catalog/products" && req.method === "GET") {
-      // Собираем товары из всех бизнесов
-      const wsToken = req.headers["x-ws-token"];
-      let wsApproved = false;
-      if (wsToken) {
-        const ws = wholesalers.list.find(w => w.token === wsToken);
-        if (ws && ws.approved) wsApproved = true;
-      }
-      const products = [];
-      try {
-        const dirs = fs.readdirSync(BIZ);
-        for (const d of dirs) {
-          if (!/^\d+$/.test(d)) continue;
-          const st = readJSON(path.join(BIZ, d, "state.json"), null);
-          if (!st || !st.products) continue;
-          const bizName = (st.biz && st.biz.name) || "";
-          const photos = (st.photos && typeof st.photos === "object") ? st.photos : {};
-          // Собираем уникальные модели (группируем по name+sku)
-          const seen = new Map();
-          for (const prod of st.products) {
-            if (!prod || !prod.name) continue;
-            if (prod.stock <= 0) continue; // нет на складе — не показываем
-            const mk = (prod.name || "") + "|" + (prod.sku || "");
-            if (!seen.has(mk)) {
-              const colorKey = (prod.name || "").toLowerCase().trim() + "||" + (prod.color || "").toLowerCase().trim();
-              const photoUrl = photos[colorKey] || "";
-              // Используем только серверные фото (не dataURL)
-              const photo = (photoUrl && photoUrl.startsWith("/")) ? photoUrl : "";
-              const item = {
-                name: prod.name,
-                price: prod.retail || prod.sell || 0,
-                seller: bizName,
-                ...contactLinks(st.biz),
-                sizes: prod.size || "",
-                colors: prod.color || ""
-              };
-              if (photo) { item.photo = photo; item.photos = [photo]; }
-              if (wsApproved) {
-                item.wholesalePrice = prod.sell || 0;
-              }
-              seen.set(mk, item);
-            } else {
-              // Добавляем размеры/цвета к существующей модели
-              const item = seen.get(mk);
-              if (prod.size && !item.sizes.includes(prod.size)) {
-                item.sizes += (item.sizes ? ", " : "") + prod.size;
-              }
-              if (prod.color && !item.colors.includes(prod.color)) {
-                item.colors += (item.colors ? ", " : "") + prod.color;
-                // Добавляем фото этого цвета
-                const colorKey = (prod.name || "").toLowerCase().trim() + "||" + (prod.color || "").toLowerCase().trim();
-                const photoUrl = photos[colorKey] || "";
-                if (photoUrl && photoUrl.startsWith("/")) {
-                  if (!item.photos) item.photos = [];
-                  item.photos.push(photoUrl);
-                  if (!item.photo) item.photo = photoUrl;
-                }
-              }
-            }
-          }
-          for (const item of seen.values()) products.push(item);
+      const shop = liveShop(+(u.searchParams.get("shop") || 1));
+      if (!shop) return send(res, 404, { error: "no_shop" });
+      const ws = wsByToken(req.headers["x-ws-token"]);
+      const approved = !!ws && ws.shops[shop.id] === "ok";
+      const st = shop.st || {}, links = contactLinks(shop.biz);
+      const photos = (st.photos && typeof st.photos === "object") ? st.photos : {};
+      /* только серверные фото (не dataURL) */
+      const photoOf = x => {
+        const url = photos[(x.name || "").toLowerCase().trim() + "||" + (x.color || "").toLowerCase().trim()] || "";
+        return String(url).startsWith("/") ? url : "";
+      };
+      const seen = new Map(); // модель = name+sku
+      for (const prod of st.products || []) {
+        if (!prod || !prod.name || prod.stock <= 0) continue; // нет на складе — не показываем
+        const mk = prod.name + "|" + (prod.sku || "");
+        let item = seen.get(mk);
+        if (!item) {
+          item = { name: prod.name, price: prod.retail || prod.sell || 0, seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "" };
+          if (approved) item.wholesalePrice = prod.sell || 0;
+          seen.set(mk, item);
         }
-      } catch (e) {}
-      return send(res, 200, { products, approved: wsApproved });
+        if (prod.size && !item.sizes.split(", ").includes(prod.size)) item.sizes += (item.sizes ? ", " : "") + prod.size;
+        if (prod.color && !item.colors.split(", ").includes(prod.color)) item.colors += (item.colors ? ", " : "") + prod.color;
+        const ph = photoOf(prod);
+        if (ph && !(item.photos || []).includes(ph)) {
+          (item.photos = item.photos || []).push(ph);
+          if (!item.photo) item.photo = ph;
+        }
+      }
+      return send(res, 200, { products: [...seen.values()], approved, shop: { id: shop.id, name: shop.name } });
+    }
+
+    /* общий список магазинов (только те, кто сам включил показ) */
+    if (p === "/api/catalog/shops" && req.method === "GET") {
+      const ws = wsByToken(req.headers["x-ws-token"]);
+      const shops = [];
+      for (const acc of Object.values(accounts.byLogin)) {
+        if (!catalogLive(acc)) continue;
+        const s = shopInfo(acc);
+        if (s.inDir) shops.push({ id: s.id, name: s.name, access: (ws && ws.shops[s.id]) || "" });
+      }
+      const main = accById(1);
+      return send(res, 200, { shops, adminWa: main ? contactLinks(shopInfo(main).biz).wa : "" });
     }
 
     if (p === "/api/catalog/register" && req.method === "POST") {
-      const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
-      const name = String(b.name || "").trim();
-      const city = String(b.city || "").trim();
-      const phone = String(b.phone || "").trim();
+      const b = await readBodyObj();
+      const name = String(b.name || "").trim().slice(0, 80);
+      const city = String(b.city || "").trim().slice(0, 80);
+      const phone = String(b.phone || "").trim().slice(0, 30);
+      const shop = liveShop(+(b.shop || 1));
       if (!name || !city || !phone) return send(res, 400, { error: "fields" });
-      // Проверка на дубликат по номеру
-      const exists = wholesalers.list.find(w => w.phone === phone);
-      if (exists) return send(res, 409, { error: "exists", token: exists.token, approved: !!exists.approved });
+      if (!shop) return send(res, 404, { error: "no_shop" });
+      /* по одному номеру чужой токен не выдаём */
+      if (wholesalers.list.some(w => w.phone === phone)) return send(res, 409, { error: "exists" });
       const token = newToken();
-      wholesalers.list.push({
-        id: wholesalers.nextId++,
-        name, city, phone, token,
-        approved: false,
-        created: Date.now()
-      });
+      wholesalers.list.push({ id: wholesalers.nextId++, name, city, phone, token, shops: { [shop.id]: "pending" }, created: Date.now() });
       saveWholesalers();
       return send(res, 200, { ok: true, token, approved: false });
     }
 
-    if (p === "/api/catalog/status" && req.method === "GET") {
-      const wsToken = req.headers["x-ws-token"];
-      if (!wsToken) return send(res, 401, { error: "no_token" });
-      const ws = wholesalers.list.find(w => w.token === wsToken);
+    /* уже зарегистрированный оптовик просит доступ к ещё одному магазину */
+    if (p === "/api/catalog/request" && req.method === "POST") {
+      const ws = wsByToken(req.headers["x-ws-token"]);
       if (!ws) return send(res, 404, { error: "not_found" });
-      return send(res, 200, { approved: !!ws.approved, name: ws.name });
+      const b = await readBodyObj();
+      const shop = liveShop(+b.shop);
+      if (!shop || (b.paid && !shop.inDir)) return send(res, 404, { error: "no_shop" });
+      if (!ws.shops[shop.id]) { ws.shops[shop.id] = b.paid && shop.id !== 1 ? "pending_paid" : "pending"; saveWholesalers(); }
+      return send(res, 200, { access: ws.shops[shop.id] });
     }
 
-    // Админ: список оптовиков
+    if (p === "/api/catalog/status" && req.method === "GET") {
+      const token = req.headers["x-ws-token"];
+      if (!token) return send(res, 401, { error: "no_token" });
+      const ws = wsByToken(token);
+      if (!ws) return send(res, 404, { error: "not_found" });
+      const access = ws.shops[+(u.searchParams.get("shop") || 1)] || "";
+      return send(res, 200, { approved: access === "ok", access, name: ws.name });
+    }
+
+    /* владелец магазина: своя ссылка и свои оптовики */
+    if (p === "/api/shop/catalog" && req.method === "GET") {
+      if (!a || a.role !== "owner") return send(res, 403, { error: "owner_only" });
+      return send(res, 200, {
+        on: hasCatalog(accById(a.id)), id: a.id,
+        wholesalers: wholesalers.list.filter(w => w.shops[a.id] === "ok" || w.shops[a.id] === "pending")
+          .map(w => ({ id: w.id, name: w.name, city: w.city, phone: w.phone, access: w.shops[a.id] }))
+      });
+    }
+    if (p === "/api/shop/wholesaler" && req.method === "POST") {
+      if (!a || a.role !== "owner") return send(res, 403, { error: "owner_only" });
+      const b = await readBodyObj();
+      const ws = wholesalers.list.find(w => w.id === +b.id);
+      /* платные заявки (pending_paid) магазин не видит и не решает */
+      if (!ws || !["ok", "pending"].includes(ws.shops[a.id])) return send(res, 404, { error: "not_found" });
+      if (b.ok) ws.shops[a.id] = "ok"; else delete ws.shops[a.id];
+      saveWholesalers();
+      return send(res, 200, { ok: true });
+    }
+
+    // Админ: все оптовики и их доступы
     if (p === "/api/admin/wholesalers" && req.method === "GET") {
       if (!isAdmin) return send(res, 403, { error: "admin_only" });
-      return send(res, 200, { wholesalers: wholesalers.list });
+      const shops = Object.values(accounts.byLogin).filter(catalogLive).map(shopInfo)
+        .map(s => ({ id: s.id, name: s.name, inDir: s.inDir }));
+      return send(res, 200, { wholesalers: wholesalers.list.map(({ token, ...w }) => w), shops });
     }
 
-    // Админ: одобрить оптовика
-    if (p === "/api/admin/wholesaler/approve" && req.method === "POST") {
+    // Админ: открыть или закрыть доступ к магазину
+    if (p === "/api/admin/wholesaler/access" && req.method === "POST") {
       if (!isAdmin) return send(res, 403, { error: "admin_only" });
-      const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
+      const b = await readBodyObj();
       const ws = wholesalers.list.find(w => w.id === +b.id);
-      if (!ws) return send(res, 404, { error: "not_found" });
-      ws.approved = true;
+      const shop = +b.shop;
+      if (!ws || !accById(shop)) return send(res, 404, { error: "not_found" });
+      if (b.ok) ws.shops[shop] = "ok"; else delete ws.shops[shop];
       saveWholesalers();
       return send(res, 200, { ok: true });
     }
@@ -857,7 +905,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET") {
       let rel = decodeURIComponent(p);
       if (rel === "/" || rel === "") rel = "/index.html";
-      if (rel === "/catalog" || rel === "/catalog/") rel = "/catalog.html";
+      if (/^\/catalog(\/\d*)?$/.test(rel)) rel = "/catalog.html";
       const file = safeJoin(APP, rel);
       if (!file) { res.writeHead(400); return res.end(); }
       return serveFile(res, file, true, req);

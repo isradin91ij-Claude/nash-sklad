@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Nash Sklad — Каталог</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
@@ -142,7 +142,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
 <div id="regOverlay">
   <div class="reg-box">
     <h2>Регистрация оптовика</h2>
-    <p>Заполните данные для доступа к оптовым ценам. После проверки администратором оптовые цены станут доступны.</p>
+    <p>Заполните данные для доступа к оптовым ценам. После подтверждения оптовые цены станут доступны.</p>
     <form id="regForm" onsubmit="submitReg(event)">
       <label>Имя
         <input type="text" id="regName" required placeholder="Ваше имя">
@@ -165,7 +165,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
   <div class="pending-box">
     <div class="icon">⏳</div>
     <h2>Заявка на рассмотрении</h2>
-    <p>Ваша заявка отправлена. Администратор проверит данные и откроет доступ к оптовым ценам.</p>
+    <p>Ваша заявка отправлена. Мы проверим данные и откроем доступ к оптовым ценам.</p>
     <button onclick="closePending()">Смотреть каталог</button>
   </div>
 </div>
@@ -207,6 +207,8 @@ let mode = localStorage.getItem("cat_mode"); // "retail" | "wholesale"
 let wsToken = localStorage.getItem("cat_ws_token");
 let wsApproved = false;
 let wsName = localStorage.getItem("cat_ws_name") || "";
+const SHOP = Number((location.pathname.match(/^\/catalog\/(\d+)/) || [])[1] || 1);
+const VIA_LIST = new URLSearchParams(location.search).has("list"); // пришли из общего списка — доступ платный
 
 /* ===== Welcome & Choice ===== */
 function showWelcome() {
@@ -261,7 +263,8 @@ async function submitReg(e) {
     const body = {
       name: document.getElementById("regName").value.trim(),
       city: document.getElementById("regCity").value.trim(),
-      phone: document.getElementById("regPhone").value.trim()
+      phone: document.getElementById("regPhone").value.trim(),
+      shop: SHOP
     };
     if (!body.name || !body.city || !body.phone) throw new Error("Заполните все поля");
     const r = await fetch(API + "/api/catalog/register", {
@@ -301,32 +304,55 @@ function closePending() {
 
 async function checkWsStatus() {
   try {
-    const r = await fetch(API + "/api/catalog/status", {
-      headers: { "X-WS-Token": wsToken }
-    });
+    const h = { "X-WS-Token": wsToken };
+    const r = await fetch(API + "/api/catalog/status?shop=" + SHOP, { headers: h });
     const d = await r.json();
-    if (d.approved) {
-      wsApproved = true;
-      mode = "wholesale";
-      localStorage.setItem("cat_mode", mode);
-      startCatalog();
-    } else if (d.error === "not_found") {
+    if (d.error === "not_found") {
       localStorage.removeItem("cat_ws_token");
       wsToken = null;
       showReg();
-    } else {
-      document.getElementById("pendingOverlay").classList.add("show");
+      return;
     }
+    mode = "wholesale";
+    localStorage.setItem("cat_mode", mode);
+    if (d.approved) {
+      wsApproved = true;
+      startCatalog();
+      return;
+    }
+    if (!d.access) await requestAccess(SHOP, VIA_LIST);
+    document.getElementById("pendingOverlay").classList.add("show");
   } catch (e) {
     mode = "retail";
     startCatalog();
   }
 }
 
+async function requestAccess(shop, paid) {
+  await fetch(API + "/api/catalog/request", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-WS-Token": wsToken },
+    body: JSON.stringify({ shop, paid })
+  });
+}
+
+/* ===== Другие магазины ===== */
+async function openShops() {
+  const r = await fetch(API + "/api/catalog/shops", { headers: wsToken ? { "X-WS-Token": wsToken } : {} });
+  const d = await r.json();
+  const rows = (d.shops || []).filter(s => s.id !== SHOP).map(s =>
+    `<a href="/catalog/${s.id}?list" style="display:flex;justify-content:space-between;gap:8px;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none"><b>${esc(s.name)}</b><span>${s.access === "ok" ? "Опт открыт" : "Смотреть →"}</span></a>`).join("");
+  document.getElementById("detailTitle").textContent = "Другие магазины";
+  document.getElementById("detailContent").innerHTML = '<div class="detail-body">' + (rows || "<p>Пока других магазинов нет.</p>") +
+    '<p class="detail-info">Розничные цены бесплатны. Доступ к оптовым ценам других магазинов платный.</p>' +
+    (d.adminWa ? `<a href="${esc(d.adminWa)}" target="_blank" rel="noopener">Написать администратору</a>` : "") + "</div>";
+  document.getElementById("detail").classList.add("show");
+}
+
 /* ===== Catalog ===== */
 async function startCatalog() {
-  updateHeader();
   await loadProducts();
+  updateHeader();
   renderProducts();
 }
 
@@ -335,8 +361,9 @@ function updateHeader() {
   if (mode === "wholesale" && wsApproved) {
     right.innerHTML = '<span class="mode">Оптовик</span> <button class="logout-btn" onclick="wsLogout()">Выйти</button>';
   } else {
-    right.innerHTML = '<span class="mode">' + (mode === "wholesale" ? "Ожидание" : "Розница") + '</span>';
+    right.innerHTML = '<span class="mode">' + (mode === "wholesale" ? "Ожидание" : "Розница") + '</span> <button class="logout-btn" onclick="chooseWholesale()">Опт</button>';
   }
+  right.innerHTML += ' <button class="logout-btn" onclick="openShops()">Магазины</button>';
 }
 
 function wsLogout() {
@@ -353,10 +380,11 @@ async function loadProducts() {
   try {
     const headers = {};
     if (wsToken) headers["X-WS-Token"] = wsToken;
-    const r = await fetch(API + "/api/catalog/products", { headers });
+    const r = await fetch(API + "/api/catalog/products?shop=" + SHOP, { headers });
     const d = await r.json();
     allProducts = d.products || [];
     if (d.approved !== undefined) wsApproved = d.approved;
+    if (d.shop) document.querySelector(".cat-header .logo").textContent = d.shop.name;
   } catch (e) {
     allProducts = [];
   }
