@@ -112,8 +112,8 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .mi{display:flex;align-items:center;gap:12px;text-align:left}
 .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.scrim{position:fixed;inset:0;background:rgba(10,16,40,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column;gap:14px}
+.scrim{position:fixed;inset:0;background:rgba(10,16,40,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;overflow:hidden;touch-action:none}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column;gap:14px}
 .sheet .head{display:flex;justify-content:space-between;align-items:center}
 .sheet .close{background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer;line-height:1}
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90%}
@@ -1007,8 +1007,8 @@ function renderNav(){
   $("#nav").innerHTML=(isKeeper()?KTABS:TABS.filter(x=>isOwner()||x[0]!=="report")).map(x=>`<button data-act="tab" data-t="${x[0]}" ${grp===x[0]?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x[1]]}</svg>${esc(t("tab_"+x[0]))}</button>`).join("");
 }
 function toast(m){const e=$("#toast");e.innerHTML=`<div class="toast">${esc(m)}</div>`;setTimeout(()=>{e.innerHTML=""},2600)}
-function openModal(title,body){modalState={title};$("#modal").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="head"><h2>${esc(title)}</h2><button class="helpbtn" data-act="tour" aria-label="?" style="margin-left:auto;margin-right:8px">?</button><button class="close" data-act="close" aria-label="${esc(t("close"))}">×</button></div>${body}</div></div>`}
-function closeModal(){modalState=null;draft=null;$("#modal").innerHTML=""}
+function openModal(title,body){modalState={title};document.body.style.overflow="hidden";$("#modal").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="head"><h2>${esc(title)}</h2><button class="helpbtn" data-act="tour" aria-label="?" style="margin-left:auto;margin-right:8px">?</button><button class="close" data-act="close" aria-label="${esc(t("close"))}">×</button></div>${body}</div></div>`}
+function closeModal(){modalState=null;draft=null;$("#modal").innerHTML="";document.body.style.overflow=""}
 function viewPhoto(src){const d=document.createElement("div");d.id="photo-viewer";d.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out";d.innerHTML=`<img src="${src}" style="max-width:95%;max-height:90%;object-fit:contain;border-radius:8px">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
 const opts=(arr,sel,fn)=>arr.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?"selected":""}>${fn(x)}</option>`).join("");
 
