@@ -199,7 +199,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.72";
+const APP_VERSION="1.73";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -1329,6 +1329,22 @@ Object.assign(T.ky,{"cat_menu": "Менин каталогум", "cat_menu_s": "
 Object.assign(T.kk,{"cat_menu": "Менің каталогым", "cat_menu_s": "Клиенттерге сілтеме және көтерме алушылар", "cat_off": "Сіздің тарифте каталог жоқ. Қосу үшін әкімшіге хабарласыңыз.", "cat_see": "Ашу", "cat_dir": "Дүкенімді ортақ тізімде көрсету", "cat_dir_n": "Басқа көтерме алушылар әкімші арқылы көтерме бағаларыңызға ақылы қол жеткізе алады.", "cat_ws": "Менің көтерме алушыларым", "cat_allow": "Рұқсат беру", "cat_open": "Рұқсат берілген", "cat_closed": "Рұқсат жоқ", "cat_shut": "Жабу", "cat_paid_wait": "Төлем күтілуде", "cat_turnon": "Каталогты қосу", "cat_turnoff": "Каталогты өшіру", "inv_cat": "Каталогы бар код", "inv_nocat": "Каталогсыз код"});
 /* WhatsApp / Telegram */
 Object.assign(T.ru,{opt_f:"(необязательно)"});Object.assign(T.ky,{opt_f:"(милдеттүү эмес)"});Object.assign(T.kk,{opt_f:"(міндетті емес)"});
+Object.assign(T.ru,{pwa_install:"Установить приложение",pwa_install_msg:"Установите Наш Склад на главный экран для быстрого доступа",pwa_install_ios:"Нажмите <b>⬆ Поделиться</b>, затем <b>«На экран Домой»</b>",pwa_install_btn:"Установить",pwa_later:"Позже"});
+Object.assign(T.ky,{pwa_install:"Колдонмону орнотуу",pwa_install_msg:"Наш Складды башкы экранга орнотуп, тез жетүү үчүн колдонуңуз",pwa_install_ios:"<b>⬆ Бөлүшүү</b> баскычын басыңыз, андан кийин <b>«Башкы экранга кошуу»</b>",pwa_install_btn:"Орнотуу",pwa_later:"Кийинчерээк"});
+Object.assign(T.kk,{pwa_install:"Қолданбаны орнату",pwa_install_msg:"Наш Складты басты экранға орнатып, жылдам қол жеткізу үшін пайдаланыңыз",pwa_install_ios:"<b>⬆ Бөлісу</b> батырмасын басыңыз, содан кейін <b>«Басты экранға қосу»</b>",pwa_install_btn:"Орнату",pwa_later:"Кейінірек"});
+/* --- PWA install prompt --- */
+let deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
+function isStandalone(){return window.matchMedia("(display-mode:standalone)").matches||window.navigator.standalone===true}
+function showInstallBanner(){
+  if(isStandalone())return;
+  try{if(localStorage.getItem("wh_pwa_dismiss"))return}catch(e){}
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
+  const content=isIOS
+    ?`<div style="text-align:center;padding:16px 12px"><div style="font-size:40px;margin-bottom:10px">📲</div><h3 style="margin:0 0 8px">${t("pwa_install")}</h3><p style="margin:0 0 14px;color:var(--muted);font-size:.9em">${t("pwa_install_msg")}</p><div style="background:var(--card);border-radius:12px;padding:14px;margin-bottom:16px;font-size:.95em;line-height:1.6">${t("pwa_install_ios")}</div><button class="btn ghost" data-act="pwa_dismiss">${t("pwa_later")}</button></div>`
+    :`<div style="text-align:center;padding:16px 12px"><div style="font-size:40px;margin-bottom:10px">📲</div><h3 style="margin:0 0 8px">${t("pwa_install")}</h3><p style="margin:0 0 16px;color:var(--muted);font-size:.9em">${t("pwa_install_msg")}</p><button class="btn" data-act="pwa_do" style="width:100%;margin-bottom:10px">${t("pwa_install_btn")}</button><button class="btn ghost" data-act="pwa_dismiss">${t("pwa_later")}</button></div>`;
+  openModal(t("pwa_install"),content);
+}
 function tgUrl(v){
   let s=String(v||"").trim().replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me)\//i,"").replace(/^@/,"");
   if(/^\+?[\d\s()-]{9,}$/.test(s)){let n=waPhone(s);return "https://t.me/+"+n}
@@ -1801,6 +1817,7 @@ function render(){
   if(!(keepQ&&morphKeep(v,html,keepQ)))v.innerHTML=html;
   renderNav();v.scrollTop=st;setSync(syncMsg);
   if(tab==="home"&&!tourSeen("home")&&!tourState&&!modalState){tourMark("home");setTimeout(()=>{if(tab==="home"&&!modalState&&!tourState)tourStart("home")},700)}
+  if(tab==="home"&&!modalState&&!tourState){setTimeout(()=>{if(tab==="home"&&!modalState)showInstallBanner()},1500)}
 }
 
 /* ---------- product modal ---------- */
@@ -2376,6 +2393,8 @@ document.addEventListener("click",e=>{
   if(a==="starttrial"){startTrial();return}
   if(a==="showlogin"){try{localStorage.setItem("wh_ever","1")}catch(e){}lastGate="";render();return}
   if(a==="goback"){try{localStorage.removeItem("wh_ever")}catch(e){}lastGate="";render();return}
+  if(a==="pwa_do"){closeModal();if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(r=>{if(r.outcome==="accepted"){try{localStorage.setItem("wh_pwa_dismiss","1")}catch(e){}}deferredInstallPrompt=null})}return}
+  if(a==="pwa_dismiss"){try{localStorage.setItem("wh_pwa_dismiss","1")}catch(e){}closeModal();return}
   if(a==="tab"){tab=d.t;q="";catF="";render();$("#view").scrollTop=0;return}
   if(a==="goto"){tab=d.t;if(d.d)debtTab=d.d;render();$("#view").scrollTop=0;return}
   if(a==="stab"){sellTab=d.t;q="";render();return}
