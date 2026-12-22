@@ -203,7 +203,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.75";
+const APP_VERSION="1.76";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -421,9 +421,6 @@ Object.assign(T.ky,{lab_sha1:"Бөлүшүү",lab_pr1:"Басуу"});Object.assi
 Object.assign(T.ky,{app_update:"Жаңы версия жеткиликтүү",app_update_btn:"Жаңыртуу"});
 Object.assign(T.ru,{app_update:"Доступна новая версия",app_update_btn:"Обновить"});
 Object.assign(T.kk,{app_update:"Жаңа нұсқа қолжетімді",app_update_btn:"Жаңарту"});
-Object.assign(T.ky,{cfg_menu:"Тууралоолор",cfg_menu_s:"API ачкычтарын орнотуу",cfg_title:"Тууралоолор",cfg_rmbg:"Gemini API ачкычы",cfg_rmbg_ph:"API ачкычыңызды киргизиңиз",cfg_save:"Сактоо",cfg_saved:"Сакталды!",cfg_err:"Ката чыкты",cfg_rmbg_note:"aistudio.google.com сайтынан API ачкычын алыңыз"});
-Object.assign(T.ru,{cfg_menu:"Настройки",cfg_menu_s:"Настройка API-ключей",cfg_title:"Настройки",cfg_rmbg:"API-ключ Gemini",cfg_rmbg_ph:"Введите ваш API-ключ",cfg_save:"Сохранить",cfg_saved:"Сохранено!",cfg_err:"Ошибка сохранения",cfg_rmbg_note:"Получите API-ключ на aistudio.google.com"});
-Object.assign(T.kk,{cfg_menu:"Баптаулар",cfg_menu_s:"API кілттерін баптау",cfg_title:"Баптаулар",cfg_rmbg:"Gemini API кілті",cfg_rmbg_ph:"API кілтіңізді енгізіңіз",cfg_save:"Сақтау",cfg_saved:"Сақталды!",cfg_err:"Сақтау қатесі",cfg_rmbg_note:"aistudio.google.com сайтынан API кілтін алыңыз"});
 Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган",about_check:"Жаңыртууну текшерүү",about_checking:"Текшерүүдө…"});
 Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия",about_check:"Проверить обновление",about_checking:"Проверяем…"});
 Object.assign(T.kk,{about_menu:"Бағдарлама туралы",about_menu_s:"Нұсқа және ақпарат",about_title:"Бағдарлама туралы",about_desc:"Қойма мен сауданы басқаруға арналған мобильді қосымша. Тауар есебі, сатылым, есептер және тағы басқа.",about_ver:"Нұсқа",about_upd:"Жаңарту",about_latest:"Соңғы нұсқа орнатылған",about_check:"Жаңартуды тексеру",about_checking:"Тексерілуде…"});
@@ -461,7 +458,7 @@ Object.assign(T.ky,{tab_orders:"Заявкалар",ti_orders:"Заявкала�
  ord_start:"Жыйноону баштоо",ord_ready:"Баары жыйналды",ord_back:"Жыйноого кайтаруу",ord_issue:"Берүү жана сатуу катары жазуу",ord_paid:"Кардар төлөгөн",ord_issued:"Заявка берилди, сатуу жазылды",
  ord_picked:"Жыйналды {0} / {1}",ord_have:"складда {0}",ord_short:"жетишпейт {0}",ord_shortn:"товар жетишпейт: {0} поз.",ord_notall:"Бардык позицияларды жыйналды деп белгилеңиз",ord_copy:"Тизмени көчүрүү",ord_del:"Заявканы өчүрүү",
  mod_colors:"{0} түс",mod_total:"бардыгы {0}",mod_sel:"тандалды {0}",no_color:"түсү жок",mod_sizes:"{0} размер",
- p_photo_add:"Сүрөт",p_photo_del:"Сүрөттү алып салуу",p_photo_note:"Сүрөт моделдин ушул түсүнө тиешелүү жана бардык кызматкерлерге көрүнөт.",p_photo_err:"Сүрөт жүктөлгөн жок",p_more:"Сактоо жана түс кошуу",p_rmbg:"Фонду алып салуу",p_rmbg_wait:"Фон алынууда…",p_rmbg_ok:"Фон алынды!",p_rmbg_err:"Фон алынбай калды",p_rmbg_nokey:"Администратор API ачкычын орнотушу керек",
+ p_photo_add:"Сүрөт",p_photo_del:"Сүрөттү алып салуу",p_photo_note:"Сүрөт моделдин ушул түсүнө тиешелүү жана бардык кызматкерлерге көрүнөт.",p_photo_err:"Сүрөт жүктөлгөн жок",p_more:"Сактоо жана түс кошуу",
  usr_role_k:"Складчы",usr_note:"Сатуучу сатуу жана товар көрөт. Складчы заявка кабыл алып, жыйнайт. Кирим баасын, пайданы, расходду жана жөндөөлөрдү көрө албайт."});
 
 Object.assign(T.ru,{tab_orders:"Заявки",ti_orders:"Заявки",m_ordr:"Заявки",m_ordr_s:"Приём и сборка заказов",
@@ -470,7 +467,7 @@ Object.assign(T.ru,{tab_orders:"Заявки",ti_orders:"Заявки",m_ordr:"�
  ord_start:"Начать сборку",ord_ready:"Всё собрано",ord_back:"Вернуть в сборку",ord_issue:"Выдать и оформить продажу",ord_paid:"Оплачено клиентом",ord_issued:"Заявка выдана, продажа оформлена",
  ord_picked:"Собрано {0} из {1}",ord_have:"на складе {0}",ord_short:"не хватает {0}",ord_shortn:"не хватает товара: {0} поз.",ord_notall:"Отметьте все позиции собранными",ord_copy:"Скопировать список",ord_del:"Удалить заявку",
  mod_colors:"{0} цв.",mod_total:"всего {0}",mod_sel:"выбрано {0}",no_color:"без цвета",mod_sizes:"{0} разм.",
- p_photo_add:"Фото",p_photo_del:"Убрать фото",p_photo_note:"Фото относится к этому цвету модели и видно всем сотрудникам.",p_photo_err:"Не удалось загрузить фото",p_more:"Сохранить и добавить цвет",p_rmbg:"Убрать фон",p_rmbg_wait:"Убираем фон…",p_rmbg_ok:"Фон убран!",p_rmbg_err:"Не удалось убрать фон",p_rmbg_nokey:"Администратор должен настроить API-ключ",
+ p_photo_add:"Фото",p_photo_del:"Убрать фото",p_photo_note:"Фото относится к этому цвету модели и видно всем сотрудникам.",p_photo_err:"Не удалось загрузить фото",p_more:"Сохранить и добавить цвет",
  usr_role_k:"Кладовщик",usr_note:"Продавец видит продажи и товары. Кладовщик принимает заявки и собирает их. Закупочные цены, прибыль, расходы и настройки им недоступны."});
 Object.assign(T.kk,{tab_orders:"Өтінімдер",ti_orders:"Өтінімдер",m_ordr:"Өтінімдер",m_ordr_s:"Тапсырыс қабылдау және жинау",
  ord_new:"Жаңа өтінім",ord_to:"Өтінімге",ord_make:"Өтінім жасау",ord_pick_t:"Тауар таңдаңыз",ord_pos:"Позиция",ord_cust:"Клиент",ord_note:"Түсініктеме",ord_empty:"Тауар таңдаңыз",ord_created:"Өтінім жасалды",
@@ -478,7 +475,7 @@ Object.assign(T.kk,{tab_orders:"Өтінімдер",ti_orders:"Өтінімде�
  ord_start:"Жинауды бастау",ord_ready:"Бәрі жиналды",ord_back:"Жинауға қайтару",ord_issue:"Беру және сатуды рәсімдеу",ord_paid:"Клиент төледі",ord_issued:"Өтінім берілді, сату рәсімделді",
  ord_picked:"Жиналды {0} / {1}",ord_have:"қоймада {0}",ord_short:"жетіспейді {0}",ord_shortn:"тауар жетіспейді: {0} поз.",ord_notall:"Барлық позицияларды жиналды деп белгілеңіз",ord_copy:"Тізімді көшіру",ord_del:"Өтінімді жою",
  mod_colors:"{0} түс",mod_total:"барлығы {0}",mod_sel:"таңдалды {0}",no_color:"түссіз",mod_sizes:"{0} өлшем",
- p_photo_add:"Фото",p_photo_del:"Фотоны алып тастау",p_photo_note:"Фото осы модельдің осы түсіне тиесілі және барлық қызметкерлерге көрінеді.",p_photo_err:"Фото жүктелмеді",p_more:"Сақтау және түс қосу",p_rmbg:"Фонды алып тастау",p_rmbg_wait:"Фон алынуда…",p_rmbg_ok:"Фон алынды!",p_rmbg_err:"Фонды алып тастау сәтсіз",p_rmbg_nokey:"Әкімші API кілтін орнатуы керек",
+ p_photo_add:"Фото",p_photo_del:"Фотоны алып тастау",p_photo_note:"Фото осы модельдің осы түсіне тиесілі және барлық қызметкерлерге көрінеді.",p_photo_err:"Фото жүктелмеді",p_more:"Сақтау және түс қосу",
  usr_role_k:"Қоймашы",usr_note:"Сатушы сату мен тауарларды көреді. Қоймашы өтінімдерді қабылдап, жинайды. Сатып алу бағасы, пайда, шығындар мен баптаулар оларға қолжетімсіз."});
 let unlocked=false,lastGate="",fails=0,lockUntil=0,role="owner";
 try{unlocked=sessionStorage.getItem("wh_ok")==="1";role=(x=>x==="seller"||x==="keeper"?x:"owner")(sessionStorage.getItem("wh_role"))}catch(e){}
@@ -702,22 +699,6 @@ async function aboutCheckUpdate(){
   }catch(e){
     area.innerHTML=`<div style="font-size:13px;color:#22c55e">✓ ${esc(t("about_latest"))}</div>`;
   }
-}
-async function adminConfigModal(){
-  let cur="";
-  try{const r=await api("GET","/api/admin/config");if(r.status===200){const d=await r.json();cur=d.removeBgKey||""}}catch(e){}
-  openModal(t("cfg_title"),`<div class="form">
-    <label style="font-weight:600">${esc(t("cfg_rmbg"))}</label>
-    <input id="cfg-rmbg" type="text" value="${esc(cur)}" placeholder="${esc(t("cfg_rmbg_ph"))}">
-    <div class="note">${esc(t("cfg_rmbg_note"))}</div>
-    <button class="btn big" data-act="cfg_save" style="background:#7c3aed;margin-top:12px">${esc(t("cfg_save"))}</button>
-    <button class="btn ghost" data-act="close" style="margin-top:4px">${esc(t("close"))}</button>
-  </div>`);
-}
-async function saveAdminConfig(){
-  const key=($("#cfg-rmbg")||{}).value||"";
-  let r;try{r=await api("POST","/api/admin/config",{removeBgKey:key})}catch(e){return toast(t("cfg_err"))}
-  if(r.status===200){closeModal();toast(t("cfg_saved"))}else toast(t("cfg_err"));
 }
 function forgotModal(){
   if(SRV||!S){openModal(t("a_forgot"),`<div class="form"><div class="note">${esc(t("srv_for_n"))}</div><label>${esc(t("a_login"))}<input id="r-login" autocapitalize="none" autocomplete="username"></label><label>${esc(t("a_rec"))}<input id="r-word" autocomplete="off"></label><label>${esc(t("a_newp"))}<input id="r-new" type="password" autocomplete="new-password"></label><div class="note" id="r-err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn big" data-act="doforgot">${esc(t("a_save"))}</button><div class="note">${esc(t("a_for_staff"))}</div></div>`);return}
@@ -1418,7 +1399,6 @@ function vMore(){
   ${(srvAccId===1&&SRV)?it("invites","","#0891b2","menu","a_inv_menu","a_inv_menu_s"):""}
   ${(srvAccId===1&&SRV)?it("adminusers","","#dc2626","menu","adm_menu","adm_menu_s"):""}
   ${(srvAccId===1&&SRV)?it("adminws","","#059669","menu","ws_menu","ws_menu_s"):""}
-  ${(srvAccId===1&&SRV)?it("admincfg","","#7c3aed","menu","cfg_menu","cfg_menu_s"):""}
   ${it("logoutm","","#475569","out","m_logout","m_logout_s")}
   ${o?it("reset","","var(--bad)","out","m_rst","m_rst_s"):""}
   ${it("aboutapp","","#6b7280","menu","about_menu","about_menu_s")}
@@ -1839,7 +1819,7 @@ function prodModal(id){
     <label>${esc(t("p_name"))}<input id="f-name" ${p?"":`list="dl-names"`} value="${esc(pp?pp.name:"")}" placeholder="${esc(t("p_name_ph"))}"></label>
     <div class="two"><label>${esc(t("p_sku"))}<input id="f-sku" ${p?"":`list="dl-skus"`} value="${esc(pp?pp.sku:"")}">${p?"":`<datalist id="dl-skus">${[...new Set(S.products.map(x=>x.sku).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="dl-names">${[...new Set(S.products.map(x=>x.name).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`}</label>
     <label>${esc(t("p_cat"))}<select id="f-cat">${CATS.map(c=>`<option value="${c}" ${pp&&pp.cat===c?"selected":""}>${esc(catName(c))}</option>`).join("")}</select></label></div>
-    <div class="photoRow"><div id="phprev" style="cursor:pointer" onclick="const im=this.querySelector('img');if(im)viewPhoto(im.src)">${phCur?`<img class="ph big" src="${phCur}" alt="">`:`<span class="ava">📷</span>`}</div><label class="btn ghost sm" style="flex-direction:row;cursor:pointer;color:var(--accent)">${esc(t("p_photo_add"))}<input id="f-photo" type="file" accept="image/*" style="display:none"></label><button class="btn ghost sm" data-act="rmbg" style="color:#7c3aed">✨ ${esc(t("p_rmbg"))}</button><button class="btn danger sm" data-act="rmphoto">${esc(t("p_photo_del"))}</button></div><div class="note">${esc(t("p_photo_note"))}</div>
+    <div class="photoRow"><div id="phprev" style="cursor:pointer" onclick="const im=this.querySelector('img');if(im)viewPhoto(im.src)">${phCur?`<img class="ph big" src="${phCur}" alt="">`:`<span class="ava">📷</span>`}</div><label class="btn ghost sm" style="flex-direction:row;cursor:pointer;color:var(--accent)">${esc(t("p_photo_add"))}<input id="f-photo" type="file" accept="image/*" style="display:none"></label><button class="btn danger sm" data-act="rmphoto">${esc(t("p_photo_del"))}</button></div><div class="note">${esc(t("p_photo_note"))}</div>
     ${p?"":`<div class="seg" id="szmode" data-v="std"><button data-act="szmode" data-v="std" aria-pressed="true">${esc(t("sz_std"))}</button><button data-act="szmode" data-v="own" aria-pressed="false">${esc(t("sz_own"))}</button></div>`}
     <div class="two"><label>${esc(t("p_size"))}<input id="f-size" list="sizes" ${p?"":`readonly placeholder="${esc(t("sz_ph"))}"`} value="${p?esc(p.size):esc(t("sz_std"))}"><datalist id="sizes">${SIZES.map(s=>`<option value="${s}">`).join("")}</datalist></label>
     <label>${esc(t("p_color"))}<input id="f-color" list="colors" value="${esc(p?p.color:"")}"><datalist id="colors">${COLOR_LIST[lang].map(c=>`<option value="${c}">`).join("")}</datalist></label></div>
@@ -2066,24 +2046,6 @@ const colorKey=p=>modelKey(p)+"|"+(p.color||"").trim().toLowerCase();
 const photoOf=p=>(S&&S.photos&&S.photos[colorKey(p)])||"";
 const thumb=(p,cls)=>{const ph=photoOf(p);return ph?`<img class="ph ${cls||""}" src="${ph}" alt="">`:`<span class="ava">${esc((p.name||"?").charAt(0).toUpperCase())}</span>`};
 let labQueue=[], pendingPhoto, prodPre=null, openM={}, openP={}, ordMode="list", ordF="";
-async function removeBgAction(){
-  /* Получаем текущее фото из превью или pendingPhoto */
-  const pv=$("#phprev"); if(!pv)return;
-  const img=pv.querySelector("img"); const src=pendingPhoto||(img?img.src:"");
-  if(!src){toast(t("p_photo_err"));return}
-  const btn=document.querySelector('[data-act="rmbg"]');
-  if(btn){btn.disabled=true;btn.textContent="⏳ "+t("p_rmbg_wait")}
-  try{
-    const r=await api("POST","/api/remove-bg",{image:src},120000);
-    if(r.status===200&&r.data&&r.data.url){
-      pendingPhoto=r.data.url;
-      pv.innerHTML=`<img class="ph big" src="${r.data.url}" alt="">`;
-      toast(t("p_rmbg_ok"))
-    }else if(r.status===501){toast(t("p_rmbg_nokey"))
-    }else{const det=r.data&&r.data.detail?": "+r.data.detail:"";toast(t("p_rmbg_err")+det)}
-  }catch(e){toast(t("p_rmbg_err"))
-  }finally{if(btn){btn.disabled=false;btn.textContent="✨ "+t("p_rmbg")}}
-}
 function compressImg(file,max,qual){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",qual))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
 function groupModels(list){
   const m=new Map();
@@ -2329,7 +2291,6 @@ document.addEventListener("click",e=>{
   if(a==="orddel"){S.orders=S.orders.filter(x=>x.id!==d.id);save();closeModal();render();return}
   if(a==="saveprodmore")return saveProd("",true);
   if(a==="rmphoto"){pendingPhoto="";const e=$("#phprev");if(e)e.innerHTML='<span class="ava">📷</span>';return}
-  if(a==="rmbg"){removeBgAction();return}
   if(a==="livescan"){liveScanStart();return}
   if(a==="lscanclose"){liveScanStop();return}
   if(a==="lsq"){const id=d.id,dir=+(d.d||0);const p=prod(id);const mx=p?Math.max(0,p.stock):999;lscanPick[id]=Math.max(0,Math.min(mx,(lscanPick[id]||0)+dir));const sp=$("#lsq-"+id);if(sp)sp.value=lscanPick[id];return}
@@ -2389,8 +2350,6 @@ document.addEventListener("click",e=>{
   if(a==="aboutapp"){aboutAppModal();return}
   if(a==="about_check"){aboutCheckUpdate();return}
   if(a==="do_update"){if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage("skipWaiting")}location.reload();return}
-  if(a==="admincfg"){adminConfigModal();return}
-  if(a==="cfg_save"){saveAdminConfig();return}
   if(a==="logoutm")return logoutModal();
   if(a==="delacct")return delacctModal();
   if(a==="logout"){if(SRV){closeModal();srvLogout();return}setUnlocked(false);lastGate="";cart={};tab="home";closeModal();render();return}
