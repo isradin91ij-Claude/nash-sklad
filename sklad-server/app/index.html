@@ -199,7 +199,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.73";
+const APP_VERSION="1.74";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -442,13 +442,13 @@ Object.assign(T.ru,{e_cphone:"Укажите номер телефона кли�
 Object.assign(T.ky,{e_cphone:"Карыз эскертүү үчүн кардардын телефон номерин жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
 Object.assign(T.kk,{e_cphone:"Қарызды еске салу үшін клиенттің телефон нөмірін жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
 Object.assign(T.ky,{a_reg:"Катталуу",a_forgot:"Паролду унуттуңузбу?",a_rec:"Купуя сөз (паролду калыбына келтирүү үчүн)",a_rec_n:"Милдеттүү эмес, бирок паролду унутсаңыз өзүңүз калыбына келтире аласыз. Сөздү эсиңизде сактаңыз.",a_rec_set:"коюлган, бош калтырыңыз",
- a_reg_n:"Бул телефондо бир гана ээси иштейт. Эгер бул жерден катталсаңыз, учурдагы аккаунт жана анын бардык маалыматы ушул телефондо алмаштырылат. Адегенде уюм маалыматын толтуруңуз.",a_reg_n2:"Эми кирүү үчүн логин жана пароль ойлоп табыңыз.",
+ a_reg_n:"Бул телефондо бир гана ээси иштейт. Эгер бул жерден катталсаңыз, учурдагы аккаунт жана анын бардык маалыматы ушул телефондо алмаштырылат.",a_reg_n2:"Логин жана пароль ойлоп табыңыз.",a_pw_lat:"Латын тамгалары жана цифралар",a_pw_lat_err:"Пароль латын тамгалары жана цифралар гана болушу керек",
  a_for_n:"Купуя сөздү киргизип, жаңы пароль коюңуз.",a_for_none:"Ээси үчүн купуя сөз коюлган эмес. Кирген түзмөктө «Башка», «Логин жана пароль» бөлүмүнөн купуя сөз же жаңы пароль коюңуз.",a_for_staff:"Кызматкер болсоңуз, ээсинен жаңы пароль коюп берүүсүн сурануңуз."});
 Object.assign(T.ru,{a_reg:"Регистрация",a_forgot:"Забыли пароль?",a_rec:"Секретное слово (для восстановления пароля)",a_rec_n:"Необязательно, но так вы сможете сами восстановить пароль, если забудете его. Запомните слово.",a_rec_set:"уже задано, оставьте пустым",
- a_reg_n:"На этом телефоне работает только один владелец. Если зарегистрируетесь здесь, текущий аккаунт и все его данные на этом телефоне будут заменены новыми. Сначала заполните данные организации.",a_reg_n2:"Теперь придумайте логин и пароль для входа.",
+ a_reg_n:"На этом телефоне работает только один владелец. Если зарегистрируетесь здесь, текущий аккаунт и все его данные на этом телефоне будут заменены новыми.",a_reg_n2:"Придумайте логин и пароль для входа.",a_pw_lat:"Латинские буквы и цифры",a_pw_lat_err:"Пароль должен содержать только латинские буквы и цифры",
  a_for_n:"Введите секретное слово и задайте новый пароль.",a_for_none:"Для владельца секретное слово не задано. Войдите на устройстве, где вы уже в системе, откройте «Ещё», «Логин и пароль» и задайте секретное слово или новый пароль.",a_for_staff:"Если вы сотрудник, попросите владельца задать вам новый пароль."});
 Object.assign(T.kk,{a_reg:"Тіркелу",a_forgot:"Құпиясөзді ұмыттыңыз ба?",a_rec:"Құпия сөз (құпиясөзді қалпына келтіру үшін)",a_rec_n:"Міндетті емес, бірақ құпиясөзді ұмытсаңыз өзіңіз қалпына келтіре аласыз. Сөзді есте сақтаңыз.",a_rec_set:"орнатылған, бос қалдырыңыз",
- a_reg_n:"Бұл телефонда бір ғана иесі жұмыс істейді. Егер мұнда тіркелсеңіз, ағымдағы аккаунт пен оның барлық деректері осы телефонда ауыстырылады. Алдымен ұйым мәліметтерін толтырыңыз.",a_reg_n2:"Енді кіру үшін логин мен құпиясөз ойлап табыңыз.",
+ a_reg_n:"Бұл телефонда бір ғана иесі жұмыс істейді. Егер мұнда тіркелсеңіз, ағымдағы аккаунт пен оның барлық деректері осы телефонда ауыстырылады.",a_reg_n2:"Кіру үшін логин мен құпиясөз ойлап табыңыз.",a_pw_lat:"Латын әріптері мен цифрлар",a_pw_lat_err:"Құпиясөз тек латын әріптері мен цифрлардан тұруы керек",
  a_for_n:"Құпия сөзді енгізіп, жаңа құпиясөз орнатыңыз.",a_for_none:"Иесі үшін құпия сөз орнатылмаған. Жүйеге кірген құрылғыда «Тағы», «Логин мен құпиясөз» бөлімінен құпия сөз немесе жаңа құпиясөз орнатыңыз.",a_for_staff:"Егер қызметкер болсаңыз, иесінен жаңа құпиясөз орнатуын сұраңыз."});
 
 Object.assign(T.ky,{tab_orders:"Заявкалар",ti_orders:"Заявкалар",m_ordr:"Заявкалар",m_ordr_s:"Буйрутма кабыл алуу жана жыйноо",
@@ -509,30 +509,20 @@ function welcomeScreen(){
 }
 let regData=null;
 function regModal(){
-  const d=regData||{city:"",market:"",row:"",spot:"",invite:""};
-  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t(SRV?"a_reg_n_srv":"a_reg_n"))}</div>${SRV?`<label>${esc(t("a_invite"))}<div style="display:flex;gap:8px"><input id="rg-invite" placeholder="${esc(t("a_invite_ph"))}" autocomplete="off" value="${esc(d.invite||"")}" style="flex:1"><a href="https://wa.me/996707407761?text=${encodeURIComponent(t("a_inv_wa"))}" target="_blank" class="btn ghost" style="white-space:nowrap;padding:8px 12px;font-size:13px;text-decoration:none;display:flex;align-items:center">${esc(t("a_inv_req"))}</a></div></label>`:""}<label>${esc(t("rg_city"))}<input id="rg-city" placeholder="${esc(t("rg_city_ph"))}" autocomplete="off" value="${esc(d.city)}"></label><label>${esc(t("rg_market"))}<input id="rg-market" autocomplete="off" value="${esc(d.market)}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="rg-row" autocomplete="off" value="${esc(d.row)}"></label><label>${esc(t("rg_spot"))}<input id="rg-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" autocomplete="off" value="${esc(d.spot)}">${spotList()}</label></div><button class="btn" data-act="regnext">${esc(t("tr_next"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button></div>`);
-}
-function regModal2(){
-  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t("a_reg_n2"))}</div>
-  <label>${esc(t("a_login"))}<input id="rg-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-  <label>${esc(t("a_pw"))}<input id="rg-pw" type="password" autocomplete="new-password"></label>
-  <label>${esc(t("a_pw2"))}<input id="rg-pw2" type="password" autocomplete="new-password"></label>
-  <label>${esc(t("a_rec"))}<input id="rg-rec" autocomplete="off"></label><div class="note">${esc(t("a_rec_n"))}</div>
-  <label>${esc(t("a_email"))}<input id="rg-email" type="email" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="${esc(t("a_email_ph"))}"></label>
-  <div class="note">${esc(t("a_email_n"))}</div>
-  <div class="err" id="err" role="alert" style="color:var(--bad);min-height:1.2em"></div>
-  <button class="btn" data-act="doregister">${esc(t("a_create"))}</button>
-  <button class="btn ghost" data-act="regback">${esc(t("tr_back"))}</button></div>`);
+  const d=regData||{city:"",market:"",row:"",spot:"",invite:"",shopName:"",phone:"",wa:""};
+  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t(SRV?"a_reg_n_srv":"a_reg_n"))}</div>${SRV?`<label>${esc(t("a_invite"))}<div style="display:flex;gap:8px"><input id="rg-invite" placeholder="${esc(t("a_invite_ph"))}" autocomplete="off" value="${esc(d.invite||"")}" style="flex:1"><a href="https://wa.me/996707407761?text=${encodeURIComponent(t("a_inv_wa"))}" target="_blank" class="btn ghost" style="white-space:nowrap;padding:8px 12px;font-size:13px;text-decoration:none;display:flex;align-items:center">${esc(t("a_inv_req"))}</a></div></label>`:""}<label>${esc(t("biz_name"))}<input id="rg-shop" autocomplete="off" value="${esc(d.shopName||"")}"></label><label>${esc(t("rg_city"))}<input id="rg-city" placeholder="${esc(t("rg_city_ph"))}" autocomplete="off" value="${esc(d.city)}"></label><label>${esc(t("rg_market"))}<input id="rg-market" autocomplete="off" value="${esc(d.market)}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="rg-row" autocomplete="off" value="${esc(d.row)}"></label><label>${esc(t("rg_spot"))}<input id="rg-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" autocomplete="off" value="${esc(d.spot)}">${spotList()}</label></div><label>${esc(t("biz_phone"))}<input id="rg-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456" value="${esc(d.phone||"")}"></label><label>WhatsApp<input id="rg-wa" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456" value="${esc(d.wa||"")}"></label><hr style="border:none;border-top:1px solid var(--brd);margin:4px 0"><div class="note">${esc(t("a_reg_n2"))}</div><label>${esc(t("a_login"))}<input id="rg-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>${esc(t("a_pw"))}<input id="rg-pw" type="password" autocomplete="new-password" placeholder="${esc(t("a_pw_lat"))}"></label><label>${esc(t("a_pw2"))}<input id="rg-pw2" type="password" autocomplete="new-password"></label><label>${esc(t("a_rec"))}<input id="rg-rec" autocomplete="off"></label><div class="note">${esc(t("a_rec_n"))}</div><label>${esc(t("a_email"))}<input id="rg-email" type="email" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="${esc(t("a_email_ph"))}"></label><div class="note">${esc(t("a_email_n"))}</div><div class="err" id="err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="doregister">${esc(t("a_create"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button></div>`);
 }
 async function doRegister(){
   const g=id=>(($(id)||{}).value||""), err=m=>{const e=$("#err");if(e)e.textContent=m};
   const login=g("#rg-login").trim(), pw=g("#rg-pw"), pw2=g("#rg-pw2"), email=g("#rg-email").trim();
   if(!login||!pw)return err(t("a_e_empty"));
   if(pw.length<4)return err(t("a_e_short"));
+  if(!/^[A-Za-z0-9]+$/.test(pw))return err(t("a_pw_lat_err"));
   if(pw!==pw2)return err(t("a_e_match"));
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err(t("a_email_bad"));
+  const shopName=g("#rg-shop").trim(), city=g("#rg-city").trim(), market=g("#rg-market").trim(), row=g("#rg-row").trim(), spot=g("#rg-spot").trim(), phone=g("#rg-phone").trim(), wa=g("#rg-wa").trim();
+  const invite=g("#rg-invite").trim();
   if(SRV){
-    const invite=(regData&&regData.invite)||"";
     let r;try{r=await api("POST","/api/register",{login,password:pw,email,invite})}catch(e){return err(t("srv_off"))}
     if(r.status===403)return err(t("a_invite_bad"));
     if(r.status===409)return err(t("srv_exists"));
@@ -540,7 +530,7 @@ async function doRegister(){
     setTok(r.data.token,"owner");role="owner";unlocked=true;
   }
   S=emptyState();
-  S.biz={name:"",phone:"",addr:"",city:regData.city,market:regData.market,row:regData.row,spot:regData.spot};
+  S.biz={name:shopName,phone:phone,wa:wa,addr:"",city:city,market:market,row:row,spot:spot};
   S.auth=await makeAuth(login,pw);
   {const rc=await makeRec(g("#rg-rec"));if(rc)S.auth.rec=rc}
   if(email)S.auth.email=email;
@@ -2353,12 +2343,7 @@ document.addEventListener("click",e=>{
   if(a==="chpw"){chpwModal();return}
   if(a==="dochpw"){doChpw();return}
   if(a==="regm")return regModal();
-  if(a==="regnext"){
-    const g=id=>(($(id)||{}).value||"").trim();
-    regData={city:g("#rg-city"),market:g("#rg-market"),row:g("#rg-row"),spot:g("#rg-spot"),invite:g("#rg-invite")};
-    regModal2();return;
-  }
-  if(a==="regback")return regModal();
+  if(a==="regnext"||a==="regback")return;
   if(a==="doregister"){doRegister();return}
   if(a==="forgotm")return forgotModal();
   if(a==="doforgot"){doForgot();return}
