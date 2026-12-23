@@ -203,7 +203,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.79";
+const APP_VERSION="1.80";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -225,7 +225,7 @@ ky:{
  h_new:"Жаңы сатуу",h_hist:"Тарых",total_l:"Жалпы сумма:",finish:"Сатууну аяктоо",no_stock:"Складда жетишпейт",cart_empty:"Товар тандаңыз",
  tot_line:"Бардыгы: {0} иш, {1}",n_items:"{0} товар",debt_pill:"карыз {0}",paid_pill:"төлөндү",no_rec:"Азырынча жазуу жок",
  o_sale:"Жаңы сатуу",o_buy:"Жаңы кирим",o_date:"Күнү",o_cust:"Кардар",o_sup:"Жеткирүүчү",o_addnew:"+ Жаңы кошуу…",o_newname:"Жаңы ат",o_cust_ph:"Кардардын аты",o_sup_ph:"Жеткирүүчүнүн аты",
- o_goods:"Товарлар",o_addline:"+ Товар кошуу",o_qty:"Саны",o_psell:"Сатуу",o_pbuy:"Кирим",o_sum:"Жалпы",o_paid:"Төлөнгөн сумма",o_debt:"Карыз болуп калат: {0}",o_over:"Төлөм суммадан көп болбошу керек.",o_full:"Толук төлөндү.",
+ o_goods:"Товарлар",o_addline:"+ Товар кошуу",o_qty:"Саны",o_psell:"Сатуу",o_pbuy:"Кирим",o_sum:"Жалпы",o_disc:"Арзандатуу",o_disc_sum:"Арзандатуудан кийин",o_paid:"Төлөнгөн сумма",o_debt:"Карыз болуп калат: {0}",o_over:"Төлөм суммадан көп болбошу керек.",o_full:"Толук төлөндү.",
  e_qty:"Ар бир товардын санын киргизиңиз.",e_price:"Баасын киргизиңиз.",e_short:"«{0}» жетишпейт: складда {1} {2}.",e_paid:"Төлөнгөн сумма 0 менен жалпы сумманын ортосунда болсун.",e_newname:"Жаңы адамдын атын жазыңыз.",
  e_pick_c:"Кардарды тандаңыз же толук төлөңүз.",e_pick_s:"Жеткирүүчүнү тандаңыз же толук төлөңүз.",sale_saved:"Сатуу сакталды",buy_saved:"Кирим сакталды",need_prod:"Адегенде товар кошуңуз",
  v_sale:"Сатуу · {0}",v_buy:"Кирим · {0}",v_paid:"Төлөндү: {0}",v_debt:" · карыз: {0}",v_profit:" · пайда: {0}",cancel:"Жокко чыгаруу",cancelled:"Жокко чыгарылды",e_sold:"«{0}» бул киримден кийин сатылып кеткен, жокко чыгарууга болбойт.",
@@ -275,7 +275,7 @@ ru:{
  h_new:"Новая продажа",h_hist:"История",total_l:"Итого:",finish:"Оформить продажу",no_stock:"Недостаточно на складе",cart_empty:"Выберите товар",
  tot_line:"Всего: {0} операций, {1}",n_items:"{0} поз.",debt_pill:"долг {0}",paid_pill:"оплачено",no_rec:"Записей пока нет",
  o_sale:"Новая продажа",o_buy:"Новый приход",o_date:"Дата",o_cust:"Клиент",o_sup:"Поставщик",o_addnew:"+ Добавить нового…",o_newname:"Новое имя",o_cust_ph:"Имя клиента",o_sup_ph:"Название поставщика",
- o_goods:"Товары",o_addline:"+ Добавить товар",o_qty:"Кол-во",o_psell:"Цена",o_pbuy:"Закуп",o_sum:"Итого",o_paid:"Оплачено",o_debt:"Останется долг: {0}",o_over:"Оплата не может быть больше суммы.",o_full:"Оплачено полностью.",
+ o_goods:"Товары",o_addline:"+ Добавить товар",o_qty:"Кол-во",o_psell:"Цена",o_pbuy:"Закуп",o_sum:"Итого",o_disc:"Скидка",o_disc_sum:"После скидки",o_paid:"Оплачено",o_debt:"Останется долг: {0}",o_over:"Оплата не может быть больше суммы.",o_full:"Оплачено полностью.",
  e_qty:"Укажите количество для каждого товара.",e_price:"Укажите цену.",e_short:"«{0}» не хватает: на складе {1} {2}.",e_paid:"Сумма оплаты должна быть от 0 до общей суммы.",e_newname:"Введите имя.",
  e_pick_c:"Выберите клиента или оплатите полностью.",e_pick_s:"Выберите поставщика или оплатите полностью.",sale_saved:"Продажа сохранена",buy_saved:"Приход сохранён",need_prod:"Сначала добавьте товар",
  v_sale:"Продажа · {0}",v_buy:"Приход · {0}",v_paid:"Оплачено: {0}",v_debt:" · долг: {0}",v_profit:" · прибыль: {0}",cancel:"Отменить операцию",cancelled:"Отменено",e_sold:"«{0}» уже продан из этого прихода, отмена невозможна.",
@@ -325,7 +325,7 @@ kk:{
  h_new:"Жаңа сату",h_hist:"Тарих",total_l:"Жалпы сома:",finish:"Сатуды аяқтау",no_stock:"Қоймада жеткіліксіз",cart_empty:"Тауар таңдаңыз",
  tot_line:"Барлығы: {0} операция, {1}",n_items:"{0} тауар",debt_pill:"қарыз {0}",paid_pill:"төленді",no_rec:"Әзірше жазба жоқ",
  o_sale:"Жаңа сату",o_buy:"Жаңа кіріс",o_date:"Күні",o_cust:"Клиент",o_sup:"Жеткізуші",o_addnew:"+ Жаңа қосу…",o_newname:"Жаңа ат",o_cust_ph:"Клиенттің аты",o_sup_ph:"Жеткізушінің аты",
- o_goods:"Тауарлар",o_addline:"+ Тауар қосу",o_qty:"Саны",o_psell:"Сату",o_pbuy:"Кіріс",o_sum:"Жалпы",o_paid:"Төленген сома",o_debt:"Қарыз болып қалады: {0}",o_over:"Төлем сомадан көп болмауы керек.",o_full:"Толық төленді.",
+ o_goods:"Тауарлар",o_addline:"+ Тауар қосу",o_qty:"Саны",o_psell:"Сату",o_pbuy:"Кіріс",o_sum:"Жалпы",o_disc:"Жеңілдік",o_disc_sum:"Жеңілдіктен кейін",o_paid:"Төленген сома",o_debt:"Қарыз болып қалады: {0}",o_over:"Төлем сомадан көп болмауы керек.",o_full:"Толық төленді.",
  e_qty:"Әр тауардың санын енгізіңіз.",e_price:"Бағасын енгізіңіз.",e_short:"«{0}» жеткіліксіз: қоймада {1} {2}.",e_paid:"Төленген сома 0 мен жалпы соманың арасында болсын.",e_newname:"Жаңа адамның атын жазыңыз.",
  e_pick_c:"Клиентті таңдаңыз немесе толық төлеңіз.",e_pick_s:"Жеткізушіні таңдаңыз немесе толық төлеңіз.",sale_saved:"Сату сақталды",buy_saved:"Кіріс сақталды",need_prod:"Алдымен тауар қосыңыз",
  v_sale:"Сату · {0}",v_buy:"Кіріс · {0}",v_paid:"Төленді: {0}",v_debt:" · қарыз: {0}",v_profit:" · пайда: {0}",cancel:"Операцияны болдырмау",cancelled:"Болдырмалды",e_sold:"«{0}» бұл кірістен кейін сатылып кеткен, болдырмауға болмайды.",
@@ -881,8 +881,11 @@ function addSale(o){
     p.stock=r2(p.stock-it.qty);
     return {pid:p.id,name:fullName(p),unit:p.unit,qty:it.qty,price:it.price,cost:p.buy};
   });
-  const total=r2(items.reduce((a,i)=>a+i.qty*i.price,0));
+  const subtotal=r2(items.reduce((a,i)=>a+i.qty*i.price,0));
+  const disc=o.discount?o.discount.amount:0;
+  const total=r2(subtotal-disc);
   const rec={id:uid(),date:o.date,ts:Date.now()+S.seq,customerId:o.partyId||"",ptype:o.ptype||"",items,total,paid:Math.min(o.paid,total)};
+  if(o.discount)rec.discount=o.discount;
   S.sales.push(rec);return rec;
 }
 function addPayment(partyId,amount,note,date){
@@ -1350,7 +1353,7 @@ function invoiceHtml(sale){
   return '<!DOCTYPE html><html lang="'+lang+'"><head><meta charset="utf-8"><title>'+esc(t("inv_title"))+' '+esc(sale.id)+'</title><style>@page{size:A4;margin:14mm}body{font:14px/1.45 Arial,Helvetica,sans-serif;color:#111;margin:0}h1{font-size:20px;margin:0 0 4px}.top{display:flex;justify-content:space-between;gap:20px;margin-bottom:16px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#f3f3f3}.r{text-align:right}.tot{margin-left:auto;width:260px}.tot div{display:flex;justify-content:space-between;padding:3px 0}.sig{display:flex;justify-content:space-between;margin-top:40px}.sig div{width:45%;border-top:1px solid #333;padding-top:4px}</style></head><body>'
   +'<div class="top"><div><h1>'+esc(bizName())+'</h1><div>'+esc(b.phone||"")+'</div><div>'+esc(bizLoc().join(", "))+'</div>'+bizContacts().map(x=>'<div>'+esc(x)+'</div>').join('')+'</div><div style="text-align:right"><h1>'+esc(t("inv_title"))+' '+esc(t("inv_no"))+' '+esc(sale.id.toUpperCase())+'</h1><div>'+esc(sale.date)+'</div><div>'+esc(t("inv_to"))+': <b>'+esc(who)+'</b></div></div></div>'
   +'<table><thead><tr><th>#</th><th>'+esc(t("inv_name"))+'</th><th class="r">'+esc(t("inv_qty"))+'</th><th class="r">'+esc(t("inv_price"))+'</th><th class="r">'+esc(t("inv_sum"))+'</th></tr></thead><tbody>'+rows+'</tbody></table>'
-  +'<div class="tot"><div><b>'+esc(t("inv_total"))+'</b><b>'+esc(money(sale.total))+'</b></div><div><span>'+esc(t("inv_paid"))+'</span><span>'+esc(money(sale.paid))+'</span></div>'+(debtV>0?'<div><span>'+esc(t("inv_debt"))+'</span><span>'+esc(money(debtV))+'</span></div>':'')+'</div>'
+  +'<div class="tot">'+(sale.discount?'<div><span>'+esc(t("inv_total"))+'</span><span>'+esc(money(r2(sale.total+sale.discount.amount)))+'</span></div><div><span>'+esc(t("o_disc"))+(sale.discount.mode==="%"?" "+sale.discount.value+"%":"")+'</span><span>-'+esc(money(sale.discount.amount))+'</span></div><div><b>'+esc(t("o_disc_sum"))+'</b><b>'+esc(money(sale.total))+'</b></div>':'<div><b>'+esc(t("inv_total"))+'</b><b>'+esc(money(sale.total))+'</b></div>')+'<div><span>'+esc(t("inv_paid"))+'</span><span>'+esc(money(sale.paid))+'</span></div>'+(debtV>0?'<div><span>'+esc(t("inv_debt"))+'</span><span>'+esc(money(debtV))+'</span></div>':'')+'</div>'
   +'<div class="sig"><div>'+esc(t("inv_sign1"))+'</div><div>'+esc(t("inv_sign2"))+'</div></div></body></html>';
 }
 async function saveInvoice(id){
@@ -1885,19 +1888,19 @@ function delProd(id){
 /* ---------- operation modal ---------- */
 function lowBuy(ids){
   const ps=ids.map(prod).filter(Boolean);if(!ps.length)return;
-  draft={ph:true,kind:"buy",date:dayStr(0),partyId:"",newName:"",items:ps.map(p=>({pid:p.id,qty:"",price:String(p.buy||"")})),paid:"",paidTouched:false};
+  draft={ph:true,kind:"buy",date:dayStr(0),partyId:"",newName:"",items:ps.map(p=>({pid:p.id,qty:"",price:String(p.buy||"")})),paid:"",paidTouched:false,discVal:"",discMode:"%"};
   opModal();
 }
 function newOp(kind){
   if(!S.products.length){toast(t("need_prod"));return}
   const first=S.products[0];
-  draft={ph:true,kind,date:dayStr(0),partyId:"",newName:"",items:[{pid:first.id,qty:"",price:String((kind==="sell"?pPrice(first,priceMode):first.buy)||"")}],paid:"",paidTouched:false};
+  draft={ph:true,kind,date:dayStr(0),partyId:"",newName:"",items:[{pid:first.id,qty:"",price:String((kind==="sell"?pPrice(first,priceMode):first.buy)||"")}],paid:"",paidTouched:false,discVal:"",discMode:"%"};
   opModal();
 }
 function checkout(){
   const ids=Object.keys(cart).filter(id=>prod(id)&&cart[id]>0);
   if(!ids.length){toast(t("cart_empty"));return}
-  draft={kind:"sell",date:dayStr(0),partyId:"",newName:"",items:ids.map(id=>({pid:id,qty:String(cart[id]),price:String(pPrice(prod(id),priceMode))})),paid:"",paidTouched:false};
+  draft={kind:"sell",date:dayStr(0),partyId:"",newName:"",items:ids.map(id=>({pid:id,qty:String(cart[id]),price:String(pPrice(prod(id),priceMode))})),paid:"",paidTouched:false,discVal:"",discMode:"%"};
   opModal();
 }
 function opModal(){
@@ -1912,6 +1915,8 @@ function opModal(){
     ${scanBar("draft")}
     ${runPicker()}
     <div class="total"><span>${esc(t("o_sum"))}</span><span id="tot">0</span></div>
+    ${sale?`<div style="display:flex;align-items:center;gap:8px"><label style="flex:1">${esc(t("o_disc"))}<input data-f="discVal" inputmode="decimal" id="discVal" placeholder="0" value="${esc(draft.discVal)}"></label><div class="seg" id="discSeg" data-v="${draft.discMode}" style="margin-top:18px"><button data-act="discmode" data-v="%" aria-pressed="${draft.discMode==="%"}"  style="min-width:40px">%</button><button data-act="discmode" data-v="sum" aria-pressed="${draft.discMode==="sum"}" style="min-width:40px">${S.cur||"сом"}</button></div></div>
+    <div class="total" id="discRow" style="display:none"><span>${esc(t("o_disc_sum"))}</span><span id="discTot">0</span></div>`:""}
     <label>${esc(t("o_paid"))}<input data-f="paid" inputmode="decimal" id="paid"></label>
     <div class="note" id="debtnote"></div>
     <div class="err" id="err"></div>
@@ -1927,13 +1932,22 @@ function linesHtml(){
   <button class="x" data-act="rmline" data-i="${i}" aria-label="${esc(t("del"))}">×</button></div>`).join("");
 }
 function draftTotal(){return r2(draft.items.reduce((a,i)=>a+num(i.qty)*num(i.price),0))}
+function draftDiscount(subtotal){
+  if(!draft||draft.kind!=="sell")return 0;
+  const v=num(draft.discVal);if(v<=0)return 0;
+  if(draft.discMode==="%")return r2(Math.min(subtotal,subtotal*v/100));
+  return r2(Math.min(subtotal,v));
+}
+function draftFinal(){const sub=draftTotal();return r2(sub-draftDiscount(sub))}
 function updTotals(){
   if(!draft)return;
-  const tt=draftTotal();
-  $("#tot").textContent=money(tt);
+  const sub=draftTotal(), disc=draftDiscount(sub), fin=r2(sub-disc);
+  $("#tot").textContent=money(sub);
+  const dr=$("#discRow"), dt=$("#discTot");
+  if(dr){if(disc>0){dr.style.display="";dt.textContent=money(fin)}else{dr.style.display="none"}}
   const pe=$("#paid");
-  if(!draft.paidTouched){draft.paid=String(tt);pe.value=tt?String(tt):""}
-  const d=r2(tt-num(draft.paid));
+  if(!draft.paidTouched){draft.paid=String(fin);pe.value=fin?String(fin):""}
+  const d=r2(fin-num(draft.paid));
   $("#debtnote").textContent=d>0?t("o_debt",money(d)):d<0?t("o_over"):t("o_full");
 }
 function saveOp(){
@@ -1943,7 +1957,7 @@ function saveOp(){
   if(items.some(i=>i.price<0||(sale&&i.price===0))){err.textContent=t("e_price");return}
   const need={};items.forEach(i=>need[i.pid]=(need[i.pid]||0)+i.qty);
   if(sale){for(const pid in need){const p=prod(pid);if(need[pid]>p.stock){err.textContent=t("e_short",fullName(p),fmt(p.stock),uName(p.unit));return}}}
-  const total=draftTotal(), paid=num(draft.paid);
+  const subtotal=draftTotal(), disc=draftDiscount(subtotal), total=r2(subtotal-disc), paid=num(draft.paid);
   if(paid<0||paid>total){err.textContent=t("e_paid");return}
   let pid=draft.partyId;
   if(pid==="__new"){
@@ -1954,7 +1968,7 @@ function saveOp(){
     const np=Object.assign({id:uid(),kind:sale?"c":"s",name:nm,phone:ph},sale?{ctype:draft.newType||"opt"}:{});S.parties.push(np);pid=np.id;
   }
   if(!pid&&paid<total){err.textContent=t(sale?"e_pick_c":"e_pick_s");return}
-  const o={date:draft.date||dayStr(0),partyId:pid,paid,items,ptype:sale?priceMode:""};
+  const o={date:draft.date||dayStr(0),partyId:pid,paid,items,ptype:sale?priceMode:"",discount:sale&&disc>0?{mode:draft.discMode,value:num(draft.discVal),amount:disc}:undefined};
   let rec=null;
   if(sale){rec=addSale(o);cart={}}else addPurchase(o);
   save();closeModal();render();
@@ -1966,7 +1980,9 @@ function viewOp(kind,id){
   openModal(t(sale?"v_sale":"v_buy",s.date),`<div class="form">
     <div class="note"><b>${esc(who)}</b></div>
     <div class="list">${s.items.map(i=>`<div class="item"><div><div class="t">${esc(i.name)}</div><div class="s">${fmt(i.qty)} ${esc(uName(i.unit||"pc"))} × ${fmt(sale?i.price:i.cost)}</div></div><div class="r">${money(i.qty*(sale?i.price:i.cost))}</div></div>`).join("")}</div>
-    <div class="total"><span>${esc(t("o_sum"))}</span><span>${money(s.total)}</span></div>
+    ${s.discount?`<div class="total"><span>${esc(t("o_sum"))}</span><span>${money(r2(s.total+s.discount.amount))}</span></div>
+    <div class="note" style="color:var(--good)">${esc(t("o_disc"))}: -${s.discount.mode==="%"?s.discount.value+"%":""}${s.discount.mode==="sum"||s.discount.mode==="%"?" ("+money(s.discount.amount)+")":""}</div>
+    <div class="total"><span>${esc(t("o_disc_sum"))}</span><span>${money(s.total)}</span></div>`:`<div class="total"><span>${esc(t("o_sum"))}</span><span>${money(s.total)}</span></div>`}
     <div class="note">${esc(t("v_paid",money(s.paid)))}${s.total>s.paid?esc(t("v_debt",money(s.total-s.paid))):""}${sale&&isOwner()?esc(t("v_profit",money(saleProfit(s)))):""}</div>
     <div class="err" id="err"></div>
     ${sale?`<button class="btn ghost" data-act="receipt" data-id="${id}">${esc(t("pr_btn"))}</button>`:""}
@@ -2311,6 +2327,7 @@ document.addEventListener("click",e=>{
   if(!isOwner()&&(a==="editprod"||a==="newprod"||a==="newop"&&d.k==="buy"||a==="delop"))return;
   if(a==="doauth"){doAuth(d.mode);return}
   if(a==="ctsel"){const box=el.parentNode;box.dataset.v=d.v;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"));return}
+  if(a==="discmode"&&draft){draft.discMode=d.v;const seg=$("#discSeg");if(seg){seg.dataset.v=d.v;seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"))}updTotals();return}
   if(a==="setctype"){const pp=party(d.id);if(pp){pp.ctype=d.v;save();partyModal(d.id);render();toast(t("ct_set"))}return}
   if(a==="order")return orderModal();
   if(a==="copytxt"){copyTxt(lastTxt[d.k]||"");return}
@@ -2455,6 +2472,7 @@ document.addEventListener("input",e=>{
   if(f==="qty")draft.items[i].qty=el.value;
   else if(f==="price")draft.items[i].price=el.value;
   else if(f==="paid"){draft.paid=el.value;draft.paidTouched=true}
+  else if(f==="discVal"){draft.discVal=el.value}
   else if(f==="date")draft.date=el.value;
   else if(f==="newname")draft.newName=el.value;
   else if(f==="newphone")draft.newPhone=el.value;
