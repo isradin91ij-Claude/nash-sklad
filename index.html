@@ -203,7 +203,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.78";
+const APP_VERSION="1.79";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -439,9 +439,9 @@ Object.assign(T.kk,{sz_std:"Стандарт",sz_own:"Өзім таңдаймы�
 Object.assign(T.ru,{lab_t:"Товар сохранён",lab_ask:"Сгенерированы QR-коды: {0} шт. Напечатать этикетки?",lab_print:"Напечатать этикетки",lab_later:"Позже",lab_share:"Поделиться"});
 Object.assign(T.ky,{lab_t:"Товар сакталды",lab_ask:"QR-коддор түзүлдү: {0} даана. Этикеткаларды басып чыгарасызбы?",lab_print:"Этикеткаларды басуу",lab_later:"Кийин",lab_share:"Бөлүшүү"});
 Object.assign(T.kk,{lab_t:"Тауар сақталды",lab_ask:"QR-кодтар жасалды: {0} дана. Жапсырмаларды басып шығарасыз ба?",lab_print:"Жапсырмаларды басу",lab_later:"Кейін",lab_share:"Бөлісу"});
-Object.assign(T.ru,{e_cphone:"Укажите номер телефона клиента, чтобы напоминать о долге",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
-Object.assign(T.ky,{e_cphone:"Карыз эскертүү үчүн кардардын телефон номерин жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
-Object.assign(T.kk,{e_cphone:"Қарызды еске салу үшін клиенттің телефон нөмірін жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
+Object.assign(T.ru,{e_cphone:"Укажите номер телефона клиента, чтобы напоминать о долге",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Позвонить"});
+Object.assign(T.ky,{e_cphone:"Карыз эскертүү үчүн кардардын телефон номерин жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Чалуу"});
+Object.assign(T.kk,{e_cphone:"Қарызды еске салу үшін клиенттің телефон нөмірін жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Қоңырау шалу"});
 Object.assign(T.ky,{a_reg:"Катталуу",a_forgot:"Паролду унуттуңузбу?",a_rec:"Купуя сөз (паролду калыбына келтирүү үчүн)",a_rec_n:"Милдеттүү эмес, бирок паролду унутсаңыз өзүңүз калыбына келтире аласыз. Сөздү эсиңизде сактаңыз.",a_rec_set:"коюлган, бош калтырыңыз",
  a_reg_n:"Бул телефондо бир гана ээси иштейт. Эгер бул жерден катталсаңыз, учурдагы аккаунт жана анын бардык маалыматы ушул телефондо алмаштырылат.",a_reg_n2:"Логин жана пароль ойлоп табыңыз.",a_pw_lat:"Латын тамгалары жана цифралар",a_pw_lat_err:"Пароль латын тамгалары жана цифралар гана болушу керек",
  a_for_n:"Купуя сөздү киргизип, жаңы пароль коюңуз.",a_for_none:"Ээси үчүн купуя сөз коюлган эмес. Кирген түзмөктө «Башка», «Логин жана пароль» бөлүмүнөн купуя сөз же жаңы пароль коюңуз.",a_for_staff:"Кызматкер болсоңуз, ээсинен жаңы пароль коюп берүүсүн сурануңуз."});
@@ -1905,7 +1905,7 @@ function opModal(){
   openModal(t(sale?"o_sale":"o_buy"),`<div class="form">
     <div class="two"><label>${esc(t("o_date"))}<input type="date" data-f="date" value="${esc(draft.date)}"></label>
     <label>${esc(t(sale?"o_cust":"o_sup"))}<select data-f="party"><option value="">${esc(sale?walkinLbl(priceMode):t("sup_none"))}</option>${opts(ps,draft.partyId,p=>esc(p.name))}<option value="__new">${esc(t("o_addnew"))}</option></select></label></div>
-    <div id="newwrap" style="display:none;flex-direction:column;gap:10px"><label>${esc(t("o_newname"))}<input data-f="newname" placeholder="${esc(t(sale?"o_cust_ph":"o_sup_ph"))}"></label><label>${esc(t(sale?"d_phone_c":"d_phone"))}<input data-f="newphone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${sale?`<label>Telegram<input data-f="newtg" autocapitalize="none" placeholder="@name / t.me/name"></label>`:""}${sale?`<label>${esc(t("ct_label"))}<select data-f="newtype"><option value="opt">${esc(t("ct_opt"))}</option><option value="ret">${esc(t("ct_ret"))}</option></select></label>`:""}</div>
+    <div id="newwrap" style="display:none;flex-direction:column;gap:10px"><label>${esc(t("o_newname"))}<input data-f="newname" placeholder="${esc(t(sale?"o_cust_ph":"o_sup_ph"))}"></label><label>${esc(t(sale?"d_phone_c":"d_phone"))}<input data-f="newphone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${sale?`<label>${esc(t("ct_label"))}<select data-f="newtype"><option value="opt">${esc(t("ct_opt"))}</option><option value="ret">${esc(t("ct_ret"))}</option></select></label>`:""}</div>
     <h3>${esc(t("o_goods"))}</h3>
     <div class="form" id="lines">${linesHtml()}</div>
     <button class="btn ghost sm" data-act="addline">${esc(t("o_addline"))}</button>
@@ -1951,7 +1951,7 @@ function saveOp(){
     if(!nm){err.textContent=t("e_newname");return}
     const ph=(draft.newPhone||"").trim();
     if(sale&&paid<total&&waPhone(ph).length<9){err.textContent=t("e_cphone");return}
-    const np=Object.assign({id:uid(),kind:sale?"c":"s",name:nm,phone:ph},sale?{tg:(draft.newTg||"").trim(),ctype:draft.newType||"opt"}:{});S.parties.push(np);pid=np.id;
+    const np=Object.assign({id:uid(),kind:sale?"c":"s",name:nm,phone:ph},sale?{ctype:draft.newType||"opt"}:{});S.parties.push(np);pid=np.id;
   }
   if(!pid&&paid<total){err.textContent=t(sale?"e_pick_c":"e_pick_s");return}
   const o={date:draft.date||dayStr(0),partyId:pid,paid,items,ptype:sale?priceMode:""};
@@ -1989,12 +1989,12 @@ function delOp(kind,id){
 /* ---------- parties ---------- */
 function newParty(){
   const c=debtTab==="c";
-  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${c?`<label>Telegram<input id="f-tg" autocapitalize="none" placeholder="@name / t.me/name"></label><div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
+  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${c?`<div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
 }
 function saveParty(){
   const name=$("#f-name").value.trim();if(!name){$("#err").textContent=t("e_pn");return}
   if(debtTab==="c"&&waPhone($("#f-phone").value).length<9){$("#err").textContent=t("e_cphone");return}
-  const ct=$("#f-ctype");S.parties.push(Object.assign({id:uid(),kind:debtTab,name,phone:$("#f-phone").value.trim()},debtTab==="c"?{tg:$("#f-tg").value.trim(),ctype:(ct&&ct.dataset.v)||"opt"}:{}));
+  const ct=$("#f-ctype");S.parties.push(Object.assign({id:uid(),kind:debtTab,name,phone:$("#f-phone").value.trim()},debtTab==="c"?{ctype:(ct&&ct.dataset.v)||"opt"}:{}));
   save();closeModal();render();toast(t("saved"));
 }
 function partyModal(id){
@@ -2008,12 +2008,13 @@ function partyModal(id){
   openModal(p.name,`<div class="form">
     <div class="tile c ${c?"c-purple":"c-blue"}"><div class="l">${esc(d>0?t(c?"d_owes":"d_we"):d<0?t("d_pre"):t("d_none"))}</div><div class="v">${money(Math.abs(d))}</div></div>
     <div class="note">${esc(p.phone||"")}</div>
-    ${c?`<div class="row">${waPhone(p.phone).length>=9?`<a class="btn ghost" href="${esc(waUrl(p.phone,""))}" target="_blank" rel="noopener">WhatsApp</a>`:""}${tgUrl(p.tg)?`<a class="btn ghost" href="${esc(tgUrl(p.tg))}" target="_blank" rel="noopener">Telegram</a>`:""}</div><div class="scan"><input id="f-ptg" autocapitalize="none" placeholder="Telegram: @name / t.me/name" value="${esc(p.tg||"")}"><button class="btn ghost sm" data-act="savetg" data-id="${id}">${esc(t("save"))}</button></div>`:""}
+    ${c&&waPhone(p.phone).length>=9?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,""))}" target="_blank" rel="noopener">${esc(t("ct_wa"))}</a><a class="btn ghost" href="${esc(tgUrl(p.phone))}" target="_blank" rel="noopener">${esc(t("ct_tg"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}" rel="noopener">${esc(t("ct_sms"))}</a><a class="btn ghost" href="tel:+${esc(waPhone(p.phone))}" rel="noopener">${esc(t("ct_call"))}</a></div>`:""}
     ${c?`<div class="seg"><button data-act="setctype" data-id="${id}" data-v="opt" aria-pressed="${(p.ctype||"opt")==="opt"}">${esc(t("ct_opt"))}</button><button data-act="setctype" data-id="${id}" data-v="ret" aria-pressed="${p.ctype==="ret"}">${esc(t("ct_ret"))}</button></div>`:""}
     <div class="two"><label>${esc(t(c?"d_pin":"d_pout"))}<input id="f-amt" inputmode="decimal" placeholder="${esc(t("d_amt"))}"></label><label>${esc(t("d_note"))}<input id="f-note" placeholder="${esc(t("d_note_ph"))}"></label></div>
     <div class="err" id="err"></div>
     <button class="btn" data-act="savepay" data-id="${id}">${esc(t(c?"d_btnin":"d_btnout"))}</button>
-    ${c&&d>0?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_btn"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}?&body=${encodeURIComponent(reminderText(p))}">${esc(t("rem_sms"))}</a><a class="btn ghost" href="${esc(tgUrl(p.tg)&&!tgUrl(p.tg).includes("/+")?tgUrl(p.tg)+"?text="+encodeURIComponent(reminderText(p)):"https://t.me/share/url?url=%20&text="+encodeURIComponent(reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_tg"))}</a><button class="btn ghost" data-act="copytxt" data-k="rem">${esc(t("rem_copy"))}</button></div>`:""}
+    ${c&&d>0?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_btn"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}?&body=${encodeURIComponent(reminderText(p))}">${esc(t("rem_sms"))}</a><a class="btn ghost" href="https://t.me/share/url?url=%20&text=${encodeURIComponent(reminderText(p))}" target="_blank" rel="noopener">${esc(t("rem_tg"))}</a><button class="btn ghost" data-act="copytxt" data-k="rem">${esc(t("rem_copy"))}</button></div>`:""}
+
     <h3>${esc(t("d_hist"))}</h3>
     <div class="list">${led.length?led.map(l=>`<div class="item"><div><div class="t">${esc(l.t)}</div><div class="s">${esc(l.date)}</div></div><div class="r ${l.sign>0?"bad":"good"}">${l.sign>0?"+":"−"}${money(l.amt)}${l.pay?` <button class="btn ghost sm" data-act="delpay" data-id="${l.id}" data-p="${id}" aria-label="${esc(t("del"))}">×</button>`:""}</div></div>`).join(""):`<div class="empty">${esc(t("d_hempty"))}</div>`}</div></div>`);
 }
@@ -2324,7 +2325,6 @@ document.addEventListener("click",e=>{
   if(a==="doexport"){doExport(d.k);return}
   if(a==="invoice"){saveInvoice(d.id);return}
   if(a==="bizm")return bizModal();
-  if(a==="savetg"){const p=party(d.id);if(p){p.tg=$("#f-ptg").value.trim();save();partyModal(d.id);toast(t("saved"))}return}
   if(a==="savebiz"){S.biz={inDir:!!(S.biz&&S.biz.inDir),wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:$("#b-city").value.trim(),market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};save();closeModal();toast(t("biz_saved"));return}
   if(a==="usersm")return usersModal();
   if(a==="addseller"){addSeller();return}
@@ -2458,7 +2458,6 @@ document.addEventListener("input",e=>{
   else if(f==="date")draft.date=el.value;
   else if(f==="newname")draft.newName=el.value;
   else if(f==="newphone")draft.newPhone=el.value;
-  else if(f==="newtg")draft.newTg=el.value;
   updTotals();
 });
 function setSaleMode(m){
