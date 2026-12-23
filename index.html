@@ -203,7 +203,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.77";
+const APP_VERSION="1.78";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -457,7 +457,7 @@ Object.assign(T.ky,{tab_orders:"Заявкалар",ti_orders:"Заявкала�
  ord_none:"Заявка жок",ord_lines:"{0} поз., {1} даана",ord_title:"Заявка №{0}",st_new:"Жаңы",st_pick:"Жыйналууда",st_ready:"Даяр",st_done:"Берилди",
  ord_start:"Жыйноону баштоо",ord_ready:"Баары жыйналды",ord_back:"Жыйноого кайтаруу",ord_issue:"Берүү жана сатуу катары жазуу",ord_paid:"Кардар төлөгөн",ord_issued:"Заявка берилди, сатуу жазылды",
  ord_picked:"Жыйналды {0} / {1}",ord_have:"складда {0}",ord_short:"жетишпейт {0}",ord_shortn:"товар жетишпейт: {0} поз.",ord_notall:"Бардык позицияларды жыйналды деп белгилеңиз",ord_copy:"Тизмени көчүрүү",ord_del:"Заявканы өчүрүү",
- mod_colors:"{0} түс",mod_total:"бардыгы {0}",mod_sel:"тандалды {0}",no_color:"түсү жок",mod_sizes:"{0} размер",
+ mod_colors:"{0} түс",mod_total:"бардыгы {0}",mod_sel:"тандалды {0}",no_color:"түсү жок",mod_sizes:"{0} размер",cover_set:"Мукаба сүрөт",cover_del:"Мукабаны алып салуу",
  p_photo_add:"Сүрөт",p_photo_del:"Сүрөттү алып салуу",p_photo_note:"Сүрөт моделдин ушул түсүнө тиешелүү жана бардык кызматкерлерге көрүнөт.",p_photo_err:"Сүрөт жүктөлгөн жок",p_more:"Сактоо жана түс кошуу",
  usr_role_k:"Складчы",usr_note:"Сатуучу сатуу жана товар көрөт. Складчы заявка кабыл алып, жыйнайт. Кирим баасын, пайданы, расходду жана жөндөөлөрдү көрө албайт."});
 
@@ -466,7 +466,7 @@ Object.assign(T.ru,{tab_orders:"Заявки",ti_orders:"Заявки",m_ordr:"�
  ord_none:"Заявок нет",ord_lines:"{0} поз., {1} шт.",ord_title:"Заявка №{0}",st_new:"Новая",st_pick:"Сборка",st_ready:"Готова",st_done:"Выдана",
  ord_start:"Начать сборку",ord_ready:"Всё собрано",ord_back:"Вернуть в сборку",ord_issue:"Выдать и оформить продажу",ord_paid:"Оплачено клиентом",ord_issued:"Заявка выдана, продажа оформлена",
  ord_picked:"Собрано {0} из {1}",ord_have:"на складе {0}",ord_short:"не хватает {0}",ord_shortn:"не хватает товара: {0} поз.",ord_notall:"Отметьте все позиции собранными",ord_copy:"Скопировать список",ord_del:"Удалить заявку",
- mod_colors:"{0} цв.",mod_total:"всего {0}",mod_sel:"выбрано {0}",no_color:"без цвета",mod_sizes:"{0} разм.",
+ mod_colors:"{0} цв.",mod_total:"всего {0}",mod_sel:"выбрано {0}",no_color:"без цвета",mod_sizes:"{0} разм.",cover_set:"Обложка",cover_del:"Убрать обложку",
  p_photo_add:"Фото",p_photo_del:"Убрать фото",p_photo_note:"Фото относится к этому цвету модели и видно всем сотрудникам.",p_photo_err:"Не удалось загрузить фото",p_more:"Сохранить и добавить цвет",
  usr_role_k:"Кладовщик",usr_note:"Продавец видит продажи и товары. Кладовщик принимает заявки и собирает их. Закупочные цены, прибыль, расходы и настройки им недоступны."});
 Object.assign(T.kk,{tab_orders:"Өтінімдер",ti_orders:"Өтінімдер",m_ordr:"Өтінімдер",m_ordr_s:"Тапсырыс қабылдау және жинау",
@@ -474,7 +474,7 @@ Object.assign(T.kk,{tab_orders:"Өтінімдер",ti_orders:"Өтінімде�
  ord_none:"Өтінім жоқ",ord_lines:"{0} поз., {1} дана",ord_title:"Өтінім №{0}",st_new:"Жаңа",st_pick:"Жиналуда",st_ready:"Дайын",st_done:"Берілді",
  ord_start:"Жинауды бастау",ord_ready:"Бәрі жиналды",ord_back:"Жинауға қайтару",ord_issue:"Беру және сатуды рәсімдеу",ord_paid:"Клиент төледі",ord_issued:"Өтінім берілді, сату рәсімделді",
  ord_picked:"Жиналды {0} / {1}",ord_have:"қоймада {0}",ord_short:"жетіспейді {0}",ord_shortn:"тауар жетіспейді: {0} поз.",ord_notall:"Барлық позицияларды жиналды деп белгілеңіз",ord_copy:"Тізімді көшіру",ord_del:"Өтінімді жою",
- mod_colors:"{0} түс",mod_total:"барлығы {0}",mod_sel:"таңдалды {0}",no_color:"түссіз",mod_sizes:"{0} өлшем",
+ mod_colors:"{0} түс",mod_total:"барлығы {0}",mod_sel:"таңдалды {0}",no_color:"түссіз",mod_sizes:"{0} өлшем",cover_set:"Мұқаба фото",cover_del:"Мұқабаны алып тастау",
  p_photo_add:"Фото",p_photo_del:"Фотоны алып тастау",p_photo_note:"Фото осы модельдің осы түсіне тиесілі және барлық қызметкерлерге көрінеді.",p_photo_err:"Фото жүктелмеді",p_more:"Сақтау және түс қосу",
  usr_role_k:"Қоймашы",usr_note:"Сатушы сату мен тауарларды көреді. Қоймашы өтінімдерді қабылдап, жинайды. Сатып алу бағасы, пайда, шығындар мен баптаулар оларға қолжетімсіз."});
 let unlocked=false,lastGate="",fails=0,lockUntil=0,role="owner";
@@ -841,6 +841,7 @@ function migrate(){
   if(!Array.isArray(S.sellers)){S.sellers=[];ch=true}
   if(!Array.isArray(S.orders)){S.orders=[];ch=true}
   if(!S.photos||typeof S.photos!=="object"){S.photos={};ch=true}
+  if(!S.coverPhotos||typeof S.coverPhotos!=="object"){S.coverPhotos={};ch=true}
   if(!S.biz){S.biz={name:"",phone:"",addr:""};ch=true}
   if(S.markupAmt==null){S.markupAmt=200;ch=true}
   if(S.markup==null){S.markup=42;ch=true;if(S.demo)S.products.forEach(p=>{p.retail=0})}
@@ -1082,10 +1083,13 @@ function vProducts(){
     const open=!!openP[g.k]||!!ql, first=g.colors[0].items[0];
     const totalItems=g.colors.reduce((a,c)=>a+c.items.length,0);
     const lowCount=g.colors.reduce((a,c)=>a+c.items.filter(p=>p.stock<=p.min).length,0);
-    const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span class="chev" style="margin-left:6px;display:inline-block">${open?"▾":"▸"}</span></span></button>`;
+    const coverPh=S.coverPhotos&&S.coverPhotos[g.k];
+    const coverThumb=coverPh?`<img class="ph" src="${coverPh}" alt="">`:thumb(first);
+    const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${coverThumb}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span class="chev" style="margin-left:6px;display:inline-block">${open?"▾":"▸"}</span></span></button>`;
     if(!open)return head;
     const body=g.colors.map(c=>c.items.map(p=>{const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;return `<button class="item sz" data-act="editprod" data-id="${p.id}"><span class="pr">${thumb(c.items[0],"sm")}<span><div class="t">${esc(c.color||t("no_color"))}${p.size?" · "+esc(p.size):""}</div><div class="s">${esc(art(p)||t("no_sku"))} · ${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?` <span class="pill warn">${esc(t("low_pill"))}</span>`:""}</span></button>`}).join("")).join("");
-    return head.replace('class="item"','class="item mhead"')+`<div class="mbody pbody" data-k="${esc(g.k)}"><div class="pin">${isOwner()?`<button class="btn ghost sm" style="margin-bottom:8px" data-act="fixst" data-k="${esc(g.k)}">✏️ ${esc(t("fix_btn"))}</button>`:""}${body}</div></div>`;
+    const coverBtns=isOwner()?`<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="fixst" data-k="${esc(g.k)}">✏️ ${esc(t("fix_btn"))}</button><label class="btn ghost sm" style="cursor:pointer">📸 ${esc(t("cover_set"))}<input type="file" accept="image/*" style="display:none" data-act="coverph" data-k="${esc(g.k)}"></label>${coverPh?`<button class="btn ghost sm" data-act="rmcover" data-k="${esc(g.k)}">❌ ${esc(t("cover_del"))}</button>`:""}</div>`:"";
+    return head.replace('class="item"','class="item mhead"')+`<div class="mbody pbody" data-k="${esc(g.k)}"><div class="pin">${coverBtns}${body}</div></div>`;
   }).join("");
   return header+`<div class="list">${rows}</div>`;
 }
@@ -2292,6 +2296,7 @@ document.addEventListener("click",e=>{
   if(a==="orddel"){S.orders=S.orders.filter(x=>x.id!==d.id);save();closeModal();render();return}
   if(a==="saveprodmore")return saveProd("",true);
   if(a==="rmphoto"){pendingPhoto="";pendingPhotoHQ="";const e=$("#phprev");if(e)e.innerHTML='<span class="ava">📷</span>';return}
+  if(a==="rmcover"){if(!S.coverPhotos)S.coverPhotos={};delete S.coverPhotos[d.k];save();render();toast(t("cover_del"));return}
   if(a==="livescan"){liveScanStart();return}
   if(a==="lscanclose"){liveScanStop();return}
   if(a==="lsq"){const id=d.id,dir=+(d.d||0);const p=prod(id);const mx=p?Math.max(0,p.stock):999;lscanPick[id]=Math.max(0,Math.min(mx,(lscanPick[id]||0)+dir));const sp=$("#lsq-"+id);if(sp)sp.value=lscanPick[id];return}
@@ -2501,6 +2506,19 @@ document.addEventListener("change",async e=>{
   try{pendingPhoto=await compressImg(f,300,0.62);pendingPhotoHQ=await compressImg(f,1200,0.92);const pv=$("#phprev");if(pv)pv.innerHTML=`<img class="ph big" src="${pendingPhoto}" alt="">`}catch(x){toast(t("p_photo_err"))}
   el.value="";
 });
+document.addEventListener("change",async e=>{
+  const el=e.target;if(!el||!el.dataset||el.dataset.act!=="coverph")return;
+  const f=el.files&&el.files[0];if(!f)return;
+  const k=el.dataset.k;if(!k)return;
+  try{
+    const thumb=await compressImg(f,300,0.62);
+    if(!S.coverPhotos)S.coverPhotos={};
+    S.coverPhotos[k]=thumb;save();render();toast(t("cover_set"));
+    const hq=await compressImg(f,1200,0.92);
+    hqPhotos["cover:"+k]=hq;
+  }catch(x){toast(t("p_photo_err"))}
+  el.value="";
+});
 
 document.addEventListener("focusin",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.qty!==undefined){try{el.select()}catch(x){}}});
 /* ---------- TOUR (подсказки) ---------- */
@@ -2679,6 +2697,15 @@ async function uploadPhotos(){
       const hq=hqPhotos[k];
       const uploadData=hq||v;
       try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.photos[k]===v){S.photos[k]=r.data.url;delete hqPhotos[k]}else return}catch(e){return}
+    }
+  }
+  if(!S.coverPhotos)return;
+  for(const k of Object.keys(S.coverPhotos)){
+    const v=S.coverPhotos[k];
+    if(typeof v==="string"&&v.startsWith("data:image")){
+      const hq=hqPhotos["cover:"+k];
+      const uploadData=hq||v;
+      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.coverPhotos[k]===v){S.coverPhotos[k]=r.data.url;delete hqPhotos["cover:"+k]}else return}catch(e){return}
     }
   }
 }

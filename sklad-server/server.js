@@ -644,14 +644,24 @@ const server = http.createServer(async (req, res) => {
         const url = photos[[x.name, x.sku, x.color].map(v => String(v || "").trim().toLowerCase()).join("|")] || "";
         return String(url).startsWith("/") ? url : "";
       };
+      const coverPhotos = (st.coverPhotos && typeof st.coverPhotos === "object") ? st.coverPhotos : {};
       const seen = new Map(); // модель = name+sku
-      for (const prod of st.products || []) {
-        if (!prod || !prod.name || prod.stock <= 0) continue; // нет на складе — не показываем
-        const mk = prod.name + "|" + (prod.sku || "");
+      let order = 0;
+      const prods = st.products || [];
+      for (let i = prods.length - 1; i >= 0; i--) {
+        const prod = prods[i];
+        if (!prod || !prod.name || prod.stock <= 0) continue;
+        const mk = [prod.name, prod.sku || ""].map(v => String(v || "").trim().toLowerCase()).join("|");
         let item = seen.get(mk);
         if (!item) {
-          item = { name: prod.name, sku: prod.sku || "", variants: [], price: prod.retail || prod.sell || 0, seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "" };
+          item = { name: prod.name, sku: prod.sku || "", variants: [], price: prod.retail || prod.sell || 0, seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "", _order: order++ };
+          if (prod.description) item.desc = prod.description;
+          if (prod.composition) item.composition = prod.composition;
+          if (prod.sizerange) item.sizerange = prod.sizerange;
           if (approved) item.wholesalePrice = prod.sell || 0;
+          /* обложка модели */
+          const coverUrl = coverPhotos[mk] || "";
+          if (coverUrl && String(coverUrl).startsWith("/")) item.photo = coverUrl;
           seen.set(mk, item);
         }
         if (prod.size && !item.sizes.split(", ").includes(prod.size)) item.sizes += (item.sizes ? ", " : "") + prod.size;
@@ -663,8 +673,13 @@ const server = http.createServer(async (req, res) => {
           (item.photos = item.photos || []).push(ph);
           if (!item.photo) item.photo = ph;
         }
+        if (!item.desc && prod.description) item.desc = prod.description;
+        if (!item.composition && prod.composition) item.composition = prod.composition;
+        if (!item.sizerange && prod.sizerange) item.sizerange = prod.sizerange;
       }
-      return send(res, 200, { products: [...seen.values()], approved, shop: { id: shop.id, name: shop.name, wa: links.wa, tg: links.tg } });
+      const result = [...seen.values()].sort((a, b) => a._order - b._order);
+      result.forEach(x => delete x._order);
+      return send(res, 200, { products: result, approved, shop: { id: shop.id, name: shop.name, wa: links.wa, tg: links.tg } });
     }
 
     /* общий список магазинов (только те, кто сам включил показ) */
