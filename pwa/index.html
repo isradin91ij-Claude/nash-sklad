@@ -1320,9 +1320,9 @@ Object.assign(T.ky,{"cat_menu": "Менин каталогум", "cat_menu_s": "
 Object.assign(T.kk,{"cat_menu": "Менің каталогым", "cat_menu_s": "Клиенттерге сілтеме және көтерме алушылар", "cat_off": "Сіздің тарифте каталог жоқ. Қосу үшін әкімшіге хабарласыңыз.", "cat_see": "Ашу", "cat_dir": "Дүкенімді ортақ тізімде көрсету", "cat_dir_n": "Басқа көтерме алушылар әкімші арқылы көтерме бағаларыңызға ақылы қол жеткізе алады.", "cat_ws": "Менің көтерме алушыларым", "cat_allow": "Рұқсат беру", "cat_open": "Рұқсат берілген", "cat_closed": "Рұқсат жоқ", "cat_shut": "Жабу", "cat_paid_wait": "Төлем күтілуде", "cat_turnon": "Каталогты қосу", "cat_turnoff": "Каталогты өшіру", "inv_cat": "Каталогы бар код", "inv_nocat": "Каталогсыз код"});
 /* WhatsApp / Telegram */
 Object.assign(T.ru,{opt_f:"(необязательно)"});Object.assign(T.ky,{opt_f:"(милдеттүү эмес)"});Object.assign(T.kk,{opt_f:"(міндетті емес)"});
-Object.assign(T.ru,{pwa_install:"Установить приложение",pwa_install_msg:"Установите Наш Склад на главный экран для быстрого доступа",pwa_install_ios:"Нажмите <b>⬆ Поделиться</b>, затем <b>«На экран Домой»</b>",pwa_install_btn:"Установить",pwa_later:"Позже",pwa_step1:"Нажмите кнопку <b>«Поделиться»</b> внизу экрана",pwa_step2:"Выберите <b>«На экран Домой»</b>"});
-Object.assign(T.ky,{pwa_install:"Колдонмону орнотуу",pwa_install_msg:"Наш Складды башкы экранга орнотуп, тез жетүү үчүн колдонуңуз",pwa_install_ios:"<b>⬆ Бөлүшүү</b> баскычын басыңыз, андан кийин <b>«Башкы экранга кошуу»</b>",pwa_install_btn:"Орнотуу",pwa_later:"Кийинчерээк",pwa_step1:"Экрандын астындагы <b>«Бөлүшүү»</b> баскычын басыңыз",pwa_step2:"<b>«Башкы экранга кошуу»</b> тандаңыз"});
-Object.assign(T.kk,{pwa_install:"Қолданбаны орнату",pwa_install_msg:"Наш Складты басты экранға орнатып, жылдам қол жеткізу үшін пайдаланыңыз",pwa_install_ios:"<b>⬆ Бөлісу</b> батырмасын басыңыз, содан кейін <b>«Басты экранға қосу»</b>",pwa_install_btn:"Орнату",pwa_later:"Кейінірек",pwa_step1:"Экранның астындағы <b>«Бөлісу»</b> батырмасын басыңыз",pwa_step2:"<b>«Басты экранға қосу»</b> таңдаңыз"});
+Object.assign(T.ru,{pwa_install:"Установить приложение",pwa_install_msg:"Установите Наш Склад на главный экран для быстрого доступа",pwa_install_ios:"Нажмите <b>⬆ Поделиться</b>, затем <b>«На экран Домой»</b>",pwa_install_btn:"Установить",pwa_later:"Позже",pwa_step1:"Нажмите <b>☰</b> внизу слева",pwa_step2:"Нажмите <b>«Поделиться»</b>",pwa_step3:"Нажмите <b>«Показать больше»</b>",pwa_step4:"Нажмите <b>«На экран Домой»</b>"});
+Object.assign(T.ky,{pwa_install:"Колдонмону орнотуу",pwa_install_msg:"Наш Складды башкы экранга орнотуп, тез жетүү үчүн колдонуңуз",pwa_install_ios:"<b>⬆ Бөлүшүү</b> баскычын басыңыз, андан кийин <b>«Башкы экранга кошуу»</b>",pwa_install_btn:"Орнотуу",pwa_later:"Кийинчерээк",pwa_step1:"Сол жактагы <b>☰</b> басыңыз",pwa_step2:"<b>«Бөлүшүү»</b> басыңыз",pwa_step3:"<b>«Дагы көрсөтүү»</b> басыңыз",pwa_step4:"<b>«Башкы экранга кошуу»</b> басыңыз"});
+Object.assign(T.kk,{pwa_install:"Қолданбаны орнату",pwa_install_msg:"Наш Складты басты экранға орнатып, жылдам қол жеткізу үшін пайдаланыңыз",pwa_install_ios:"<b>⬆ Бөлісу</b> батырмасын басыңыз, содан кейін <b>«Басты экранға қосу»</b>",pwa_install_btn:"Орнату",pwa_later:"Кейінірек",pwa_step1:"Сол жақтағы <b>☰</b> басыңыз",pwa_step2:"<b>«Бөлісу»</b> басыңыз",pwa_step3:"<b>«Көбірек көрсету»</b> басыңыз",pwa_step4:"<b>«Басты экранға қосу»</b> басыңыз"});
 /* --- PWA install prompt --- */
 let deferredInstallPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
@@ -1332,46 +1332,30 @@ function showInstallBanner(){
   try{if(localStorage.getItem("wh_pwa_dismiss"))return}catch(e){}
   const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
   const content=isIOS
-    ?`<div style="text-align:center;padding:16px 12px">
+    ?`<div style="text-align:center;padding:12px 10px">
 <style>
-@keyframes pwa-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes pwa-fade-step{0%,30%{opacity:1}35%,100%{opacity:.3}}
-@keyframes pwa-fade-step2{0%,35%{opacity:.3}40%,70%{opacity:1}75%,100%{opacity:.3}}
-@keyframes pwa-pulse{0%,100%{box-shadow:0 0 0 0 rgba(233,30,99,.4)}50%{box-shadow:0 0 0 10px rgba(233,30,99,0)}}
-.pwa-anim{display:flex;flex-direction:column;align-items:center;gap:18px;margin:16px 0}
-.pwa-step{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:14px 18px;width:100%;max-width:280px;position:relative;opacity:.3;transition:opacity .3s}
-.pwa-step.active{opacity:1}
-.pwa-step .pwa-num{width:32px;height:32px;border-radius:50%;background:var(--accent,#e91e63);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
-.pwa-step .pwa-icon{font-size:28px;animation:pwa-bounce 1.5s ease infinite}
-.pwa-step .pwa-txt{font-size:.92em;line-height:1.4;text-align:left}
-.pwa-step .pwa-txt b{color:var(--accent,#e91e63)}
-.pwa-phone{position:relative;width:200px;height:120px;margin:0 auto 8px;border-radius:16px;background:var(--card);border:2px solid var(--brd);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
-.pwa-bar{display:flex;gap:16px;align-items:center;justify-content:center;padding:6px 0}
-.pwa-bar-btn{width:28px;height:28px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:16px;position:relative}
-.pwa-bar-btn.glow{animation:pwa-pulse 1.8s ease infinite;border-color:var(--accent,#e91e63)}
-.pwa-arrow{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:18px;color:var(--accent,#e91e63);animation:pwa-bounce 1s ease infinite}
+@keyframes pwa-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pwa-pulse{0%,100%{box-shadow:0 0 0 0 rgba(233,30,99,.4)}50%{box-shadow:0 0 0 8px rgba(233,30,99,0)}}
+.pwa-steps{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.pwa-st{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 14px;opacity:.3;transition:opacity .3s}
+.pwa-st.active{opacity:1}
+.pwa-st .pn{width:26px;height:26px;border-radius:50%;background:var(--accent,#e91e63);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.pwa-st .pi{font-size:22px;flex-shrink:0;animation:pwa-bounce 1.5s ease infinite}
+.pwa-st .pt{font-size:.85em;line-height:1.3;text-align:left}
+.pwa-st .pt b{color:var(--accent,#e91e63)}
 </style>
-<div style="font-size:40px;margin-bottom:10px">📲</div>
-<h3 style="margin:0 0 8px">${t("pwa_install")}</h3>
-<p style="margin:0 0 14px;color:var(--muted);font-size:.9em">${t("pwa_install_msg")}</p>
-<div class="pwa-phone">
-<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted)">Safari</div>
-<div class="pwa-bar">
-<div class="pwa-bar-btn">◀</div>
-<div class="pwa-bar-btn">▶</div>
-<div class="pwa-bar-btn glow" id="pwa-share-icon">⬆<div class="pwa-arrow">☝</div></div>
-<div class="pwa-bar-btn">📖</div>
-<div class="pwa-bar-btn">⊞</div>
-</div>
-</div>
-<div class="pwa-anim" id="pwa-steps">
-<div class="pwa-step active" id="pwa-s1"><span class="pwa-num">1</span><span class="pwa-icon">⬆</span><span class="pwa-txt">${t("pwa_step1")}</span></div>
-<div class="pwa-step" id="pwa-s2"><span class="pwa-num">2</span><span class="pwa-icon">➕</span><span class="pwa-txt">${t("pwa_step2")}</span></div>
+<div style="font-size:32px;margin-bottom:6px">📲</div>
+<p style="margin:0 0 10px;color:var(--muted);font-size:.85em">${t("pwa_install_msg")}</p>
+<div class="pwa-steps" id="pwa-steps">
+<div class="pwa-st active" id="pwa-s1"><span class="pn">1</span><span class="pi">☰</span><span class="pt">${t("pwa_step1")}</span></div>
+<div class="pwa-st" id="pwa-s2"><span class="pn">2</span><span class="pi">⬆</span><span class="pt">${t("pwa_step2")}</span></div>
+<div class="pwa-st" id="pwa-s3"><span class="pn">3</span><span class="pi">⌄</span><span class="pt">${t("pwa_step3")}</span></div>
+<div class="pwa-st" id="pwa-s4"><span class="pn">4</span><span class="pi">➕</span><span class="pt">${t("pwa_step4")}</span></div>
 </div>
 <button class="btn ghost" data-act="pwa_dismiss" style="margin-top:4px">${t("pwa_later")}</button></div>`
     :`<div style="text-align:center;padding:16px 12px"><div style="font-size:40px;margin-bottom:10px">📲</div><h3 style="margin:0 0 8px">${t("pwa_install")}</h3><p style="margin:0 0 16px;color:var(--muted);font-size:.9em">${t("pwa_install_msg")}</p><button class="btn" data-act="pwa_do" style="width:100%;margin-bottom:10px">${t("pwa_install_btn")}</button><button class="btn ghost" data-act="pwa_dismiss">${t("pwa_later")}</button></div>`;
   openModal(t("pwa_install"),content);
-  if(isIOS){let ps=1;setInterval(()=>{const a=document.getElementById("pwa-s1"),b=document.getElementById("pwa-s2");if(!a||!b)return;ps=ps===1?2:1;a.classList.toggle("active",ps===1);b.classList.toggle("active",ps===2)},2500)}
+  if(isIOS){let ps=0;const ids=["pwa-s1","pwa-s2","pwa-s3","pwa-s4"];setInterval(()=>{ps=(ps+1)%4;ids.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.classList.toggle("active",i===ps)})},2500)}
 }
 function tgUrl(v){
   let s=String(v||"").trim().replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me)\//i,"").replace(/^@/,"");
