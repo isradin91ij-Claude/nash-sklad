@@ -203,7 +203,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.76";
+const APP_VERSION="1.77";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -1812,7 +1812,7 @@ function render(){
 const PRESETS={letters:["S","M","L","XL","XXL"],jeans:["28","30","32","34","36","38"],kids:["86","98","110","122","134","146"],num:["40","42","44","46","48","50"],r42:["42","44","46","48"],r48:["48","50","52","54"],r52:["52","54","56","58","60"]};
 function rowsHtml(){return runRows.map((r,i)=>`<div class="rrow"><input data-rf="size" data-i="${i}" value="${esc(r.size)}" placeholder="${esc(t("p_size"))}" aria-label="${esc(t("p_size"))}"><input data-rf="qty" data-i="${i}" inputmode="decimal" value="${esc(r.qty)}" placeholder="${esc(t("o_qty"))}" aria-label="${esc(t("o_qty"))}"><button class="x" data-act="rmrow" data-i="${i}" aria-label="${esc(t("del"))}">×</button></div>`).join("")}
 function prodModal(id){
-  const p=id?prod(id):null; runRows=[]; const pre=(!id&&prodPre)?prodPre:null; prodPre=null; const pp=p||pre; pendingPhoto=undefined; const phCur=p?photoOf(p):"";
+  const p=id?prod(id):null; runRows=[]; const pre=(!id&&prodPre)?prodPre:null; prodPre=null; const pp=p||pre; pendingPhoto=undefined; pendingPhotoHQ=undefined; const phCur=p?photoOf(p):"";
   openModal(p?t("p_edit"):t("p_new"),`<div class="form">
     ${p?`<div class="qrbox">${qrSvg(qrText(p))}<div><div class="code">${esc(p.code)}</div><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn ghost sm" data-act="copycode" data-code="${esc(p.code)}">${esc(t("copy_code"))}</button><button class="btn ghost sm" data-act="labone" data-id="${p.id}" data-do="share">${esc(t("lab_sha1"))}</button><button class="btn ghost sm" data-act="labone" data-id="${p.id}" data-do="print">${esc(t("lab_pr1"))}</button></div></div></div>`:""}
     ${(p||!S.products.length)?"":`<label>${esc(t("mod_pick"))}<select id="f-model"><option value="">${esc(t("mod_new"))}</option>${groupModels(S.products).sort((a,b)=>(a.sku||a.name).localeCompare(b.sku||b.name,"ru")).map(g=>`<option value="${esc(g.k)}">${esc((g.sku?g.sku+" · ":"")+g.name)}</option>`).join("")}</select></label>`}
@@ -1865,8 +1865,8 @@ function saveProd(id,more){
     }else{const dd=Object.assign({},data,{stock:Math.max(num($("#f-stock").value),0),buy,code});const ex=findExist(dd);if(ex){ex.stock+=dd.stock;if(buy)ex.buy=buy;ex.sell=data.sell;ex.retail=data.retail;if(data.sizerange)ex.sizerange=data.sizerange;if(data.composition)ex.composition=data.composition;if(data.description)ex.description=data.description;ex.updated=Date.now()}else createProduct(dd)}
     keyP=data;
   }
-  if(pendingPhoto!==undefined&&keyP){const k=colorKey(keyP);if(pendingPhoto)S.photos[k]=pendingPhoto;else delete S.photos[k]}
-  pendingPhoto=undefined;
+  if(pendingPhoto!==undefined&&keyP){const k=colorKey(keyP);if(pendingPhoto){S.photos[k]=pendingPhoto;if(pendingPhotoHQ)hqPhotos[k]=pendingPhotoHQ}else{delete S.photos[k];delete hqPhotos[k]}}
+  pendingPhoto=undefined;pendingPhotoHQ=undefined;
   if(more&&!id)prodPre={name:data.name,sku:data.sku,cat:data.cat,sell:data.sell,retail:data.retail,unit:data.unit,min:data.min,buy:buyV,sizerange:data.sizerange,composition:data.composition,description:data.description};
   if(!id)S.products.slice(n0).forEach(x=>labQueue.push(x.id));
   save();closeModal();render();toast(t("saved"));
@@ -2047,6 +2047,7 @@ const photoOf=p=>(S&&S.photos&&S.photos[colorKey(p)])||"";
 const thumb=(p,cls)=>{const ph=photoOf(p);return ph?`<img class="ph ${cls||""}" src="${ph}" alt="">`:`<span class="ava">${esc((p.name||"?").charAt(0).toUpperCase())}</span>`};
 let labQueue=[], pendingPhoto, prodPre=null, openM={}, openP={}, ordMode="list", ordF="";
 function compressImg(file,max,qual){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",qual))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
+const hqPhotos={};
 function groupModels(list){
   const m=new Map();
   list.forEach(p=>{const k=modelKey(p);if(!m.has(k))m.set(k,{k,name:p.name,sku:p.sku,colors:new Map()});const g=m.get(k),ck=(p.color||"").trim().toLowerCase();if(!g.colors.has(ck))g.colors.set(ck,{color:p.color||"",items:[]});g.colors.get(ck).items.push(p)});
@@ -2290,7 +2291,7 @@ document.addEventListener("click",e=>{
   if(a==="ordissue")return issueOrder(d.id);
   if(a==="orddel"){S.orders=S.orders.filter(x=>x.id!==d.id);save();closeModal();render();return}
   if(a==="saveprodmore")return saveProd("",true);
-  if(a==="rmphoto"){pendingPhoto="";const e=$("#phprev");if(e)e.innerHTML='<span class="ava">📷</span>';return}
+  if(a==="rmphoto"){pendingPhoto="";pendingPhotoHQ="";const e=$("#phprev");if(e)e.innerHTML='<span class="ava">📷</span>';return}
   if(a==="livescan"){liveScanStart();return}
   if(a==="lscanclose"){liveScanStop();return}
   if(a==="lsq"){const id=d.id,dir=+(d.d||0);const p=prod(id);const mx=p?Math.max(0,p.stock):999;lscanPick[id]=Math.max(0,Math.min(mx,(lscanPick[id]||0)+dir));const sp=$("#lsq-"+id);if(sp)sp.value=lscanPick[id];return}
@@ -2497,7 +2498,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el)return;
 document.addEventListener("change",async e=>{
   const el=e.target;if(!el||el.id!=="f-photo")return;
   const f=el.files&&el.files[0];if(!f)return;
-  try{pendingPhoto=await compressImg(f,300,0.62);const pv=$("#phprev");if(pv)pv.innerHTML=`<img class="ph big" src="${pendingPhoto}" alt="">`}catch(x){toast(t("p_photo_err"))}
+  try{pendingPhoto=await compressImg(f,300,0.62);pendingPhotoHQ=await compressImg(f,1200,0.92);const pv=$("#phprev");if(pv)pv.innerHTML=`<img class="ph big" src="${pendingPhoto}" alt="">`}catch(x){toast(t("p_photo_err"))}
   el.value="";
 });
 
@@ -2675,7 +2676,9 @@ async function uploadPhotos(){
   for(const k of Object.keys(S.photos)){
     const v=S.photos[k];
     if(typeof v==="string"&&v.startsWith("data:image")){
-      try{const r=await api("POST","/api/photo",{data:v},40000);if(r.status===200&&r.data&&r.data.url&&S.photos[k]===v)S.photos[k]=r.data.url;else return}catch(e){return}
+      const hq=hqPhotos[k];
+      const uploadData=hq||v;
+      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.photos[k]===v){S.photos[k]=r.data.url;delete hqPhotos[k]}else return}catch(e){return}
     }
   }
 }
