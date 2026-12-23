@@ -203,7 +203,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.80";
+const APP_VERSION="1.81";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -532,6 +532,7 @@ async function doRegister(){
   }
   S=emptyState();
   S.biz={name:shopName,phone:phone,wa:wa,addr:"",city:city,market:market,row:row,spot:spot};
+  const detCur=CITY_CUR(city);if(detCur)S.cur=detCur;
   S.auth=await makeAuth(login,pw);
   {const rc=await makeRec(g("#rg-rec"));if(rc)S.auth.rec=rc}
   if(email)S.auth.email=email;
@@ -809,7 +810,15 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const num=v=>{const n=parseFloat(String(v==null?"":v).replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0};
 const r2=n=>Math.round(n*100)/100;
 const fmt=n=>r2(n).toLocaleString("ru-RU");
-const money=n=>fmt(n)+" "+t("som");
+const money=n=>fmt(n)+" "+(S.cur||t("som"));
+const CITY_CUR=(()=>{const m={};const add=(cur,...cc)=>cc.forEach(c=>m[c.toLowerCase()]=cur);
+add("сом","бишкек","ош","жалал-абад","каракол","нарын","талас","баткен","токмок","кара-балта","узген","балыкчы","кызыл-кыя","сулюкта","майлуу-суу","таш-кумыр","кант","кара-суу","ноокат","базар-коргон","джалал абад","жалалабад");
+add("тенге","алматы","астана","шымкент","караганда","актобе","тараз","павлодар","усть-каменогорск","семей","атырау","костанай","петропавловск","актау","темиртау","туркестан","кызылорда","кокшетау","талдыкорган","экибастуз","рудный","жезказган");
+add("рубль","москва","санкт-петербург","новосибирск","екатеринбург","казань","нижний новгород","челябинск","красноярск","самара","уфа","ростов-на-дону","краснодар","омск","воронеж","пермь","волгоград","саратов","тюмень","тольятти","ижевск","барнаул","иркутск","хабаровск","владивосток","махачкала","томск","оренбург","кемерово","новокузнецк","рязань","набережные челны","астрахань","пенза","липецк","калининград","сочи","грозный");
+add("сум","ташкент","самарканд","бухара","наманган","андижан","нукус","фергана","навои","карши","коканд","ургенч","термез","джиззак","гулистан","маргилан");
+add("сомони","душанбе","худжанд","куляб","бохтар","курган-тюбе","истаравшан","исфара","канибадам","пенджикент","турсунзаде");
+add("манат","ашхабад","туркменабат","дашогуз","мары","балканабат");
+return c=>m[(c||"").trim().toLowerCase()]||""})();
 const pad=n=>String(n).padStart(2,"0");
 const uName=u=>t("u_"+u);
 const catName=c=>t("c_"+c);
@@ -2342,7 +2351,7 @@ document.addEventListener("click",e=>{
   if(a==="doexport"){doExport(d.k);return}
   if(a==="invoice"){saveInvoice(d.id);return}
   if(a==="bizm")return bizModal();
-  if(a==="savebiz"){S.biz={inDir:!!(S.biz&&S.biz.inDir),wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:$("#b-city").value.trim(),market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};save();closeModal();toast(t("biz_saved"));return}
+  if(a==="savebiz"){const newCity=$("#b-city").value.trim();S.biz={inDir:!!(S.biz&&S.biz.inDir),wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:newCity,market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};const dc=CITY_CUR(newCity);if(dc)S.cur=dc;save();closeModal();toast(t("biz_saved"));return}
   if(a==="usersm")return usersModal();
   if(a==="addseller"){addSeller();return}
   if(a==="delseller"){S.sellers.splice(+d.i,1);save();usersModal();return}
