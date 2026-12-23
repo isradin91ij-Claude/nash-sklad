@@ -1333,29 +1333,12 @@ function showInstallBanner(){
   const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
   const content=isIOS
     ?`<div style="text-align:center;padding:12px 10px">
-<style>
-@keyframes pwa-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes pwa-pulse{0%,100%{box-shadow:0 0 0 0 rgba(233,30,99,.4)}50%{box-shadow:0 0 0 8px rgba(233,30,99,0)}}
-.pwa-steps{display:flex;flex-direction:column;gap:10px;margin:12px 0}
-.pwa-st{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 14px;opacity:.3;transition:opacity .3s}
-.pwa-st.active{opacity:1}
-.pwa-st .pn{width:26px;height:26px;border-radius:50%;background:var(--accent,#e91e63);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
-.pwa-st .pi{font-size:22px;flex-shrink:0;animation:pwa-bounce 1.5s ease infinite}
-.pwa-st .pt{font-size:.85em;line-height:1.3;text-align:left}
-.pwa-st .pt b{color:var(--accent,#e91e63)}
-</style>
 <div style="font-size:32px;margin-bottom:6px">📲</div>
 <p style="margin:0 0 10px;color:var(--muted);font-size:.85em">${t("pwa_install_msg")}</p>
-<div class="pwa-steps" id="pwa-steps">
-<div class="pwa-st active" id="pwa-s1"><span class="pn">1</span><span class="pi">☰</span><span class="pt">${t("pwa_step1")}</span></div>
-<div class="pwa-st" id="pwa-s2"><span class="pn">2</span><span class="pi">⬆</span><span class="pt">${t("pwa_step2")}</span></div>
-<div class="pwa-st" id="pwa-s3"><span class="pn">3</span><span class="pi">⌄</span><span class="pt">${t("pwa_step3")}</span></div>
-<div class="pwa-st" id="pwa-s4"><span class="pn">4</span><span class="pi">➕</span><span class="pt">${t("pwa_step4")}</span></div>
-</div>
+<video src="/pwa/pwa-guide.mp4" autoplay loop muted playsinline style="width:100%;max-width:280px;border-radius:16px;border:2px solid var(--brd)"></video>
 <button class="btn ghost" data-act="pwa_dismiss" style="margin-top:4px">${t("pwa_later")}</button></div>`
     :`<div style="text-align:center;padding:16px 12px"><div style="font-size:40px;margin-bottom:10px">📲</div><h3 style="margin:0 0 8px">${t("pwa_install")}</h3><p style="margin:0 0 16px;color:var(--muted);font-size:.9em">${t("pwa_install_msg")}</p><button class="btn" data-act="pwa_do" style="width:100%;margin-bottom:10px">${t("pwa_install_btn")}</button><button class="btn ghost" data-act="pwa_dismiss">${t("pwa_later")}</button></div>`;
   openModal(t("pwa_install"),content);
-  if(isIOS){let ps=0;const ids=["pwa-s1","pwa-s2","pwa-s3","pwa-s4"];setInterval(()=>{ps=(ps+1)%4;ids.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.classList.toggle("active",i===ps)})},2500)}
 }
 function tgUrl(v){
   let s=String(v||"").trim().replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me)\//i,"").replace(/^@/,"");
