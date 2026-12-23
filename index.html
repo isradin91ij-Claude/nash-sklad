@@ -1368,12 +1368,10 @@ function showInstallBanner(){
 <div class="pwa-step active" id="pwa-s1"><span class="pwa-num">1</span><span class="pwa-icon">⬆</span><span class="pwa-txt">${t("pwa_step1")}</span></div>
 <div class="pwa-step" id="pwa-s2"><span class="pwa-num">2</span><span class="pwa-icon">➕</span><span class="pwa-txt">${t("pwa_step2")}</span></div>
 </div>
-<script>
-(function(){let s=1;setInterval(()=>{const a=document.getElementById("pwa-s1"),b=document.getElementById("pwa-s2");if(!a||!b)return;s=s===1?2:1;a.classList.toggle("active",s===1);b.classList.toggle("active",s===2)},2500)})();
-</script>
 <button class="btn ghost" data-act="pwa_dismiss" style="margin-top:4px">${t("pwa_later")}</button></div>`
     :`<div style="text-align:center;padding:16px 12px"><div style="font-size:40px;margin-bottom:10px">📲</div><h3 style="margin:0 0 8px">${t("pwa_install")}</h3><p style="margin:0 0 16px;color:var(--muted);font-size:.9em">${t("pwa_install_msg")}</p><button class="btn" data-act="pwa_do" style="width:100%;margin-bottom:10px">${t("pwa_install_btn")}</button><button class="btn ghost" data-act="pwa_dismiss">${t("pwa_later")}</button></div>`;
   openModal(t("pwa_install"),content);
+  if(isIOS){let ps=1;setInterval(()=>{const a=document.getElementById("pwa-s1"),b=document.getElementById("pwa-s2");if(!a||!b)return;ps=ps===1?2:1;a.classList.toggle("active",ps===1);b.classList.toggle("active",ps===2)},2500)}
 }
 function tgUrl(v){
   let s=String(v||"").trim().replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me)\//i,"").replace(/^@/,"");
