@@ -733,6 +733,31 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { approved: access === "ok", access, name: ws.name });
     }
 
+    /* --- Уведомления (колокольчик) --- */
+    if (p === "/api/notifications" && req.method === "GET") {
+      if (!a || a.role !== "owner") return send(res, 403, { error: "owner_only" });
+      const items = [];
+      // pending wholesalers for this shop
+      for (const w of wholesalers.list) {
+        if (w.shops[a.id] === "pending") {
+          items.push({ type: "ws_pending", id: w.id, name: w.name, city: w.city, phone: w.phone, ts: w.created || 0 });
+        }
+      }
+      // admin (id=1): also pending_paid wholesalers across all shops
+      if (a.id === 1) {
+        for (const w of wholesalers.list) {
+          for (const [sid, st] of Object.entries(w.shops)) {
+            if (st === "pending_paid") {
+              const shop = accById(+sid);
+              items.push({ type: "ws_paid", id: w.id, name: w.name, city: w.city, phone: w.phone, shopName: shop ? shop.login : sid, ts: w.created || 0 });
+            }
+          }
+        }
+      }
+      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      return send(res, 200, { items });
+    }
+
     /* владелец магазина: своя ссылка и свои оптовики */
     if (p === "/api/shop/catalog" && req.method === "GET") {
       if (!a || a.role !== "owner") return send(res, 403, { error: "owner_only" });

@@ -186,13 +186,22 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .tr-ft{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tr-n{font-size:14px;color:#7a6572}.tr-bt{display:flex;gap:8px}
 .helpbtn{border:2px solid var(--accent);background:#fff;color:var(--accent);width:34px;height:34px;border-radius:50%;font:700 18px inherit;cursor:pointer}
+.bellbtn{position:relative;border:0;background:none;font-size:22px;cursor:pointer;padding:4px;line-height:1}.bellbtn .dot{position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#ef4444;display:none}.bellbtn.has-notif .dot{display:block}
+.notif-panel{position:fixed;top:0;right:0;bottom:0;width:min(320px,85vw);background:var(--surface);box-shadow:-4px 0 20px rgba(0,0,0,.15);z-index:999;display:flex;flex-direction:column;animation:slideIn .2s ease}
+.notif-panel .n-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}.notif-panel .n-head h2{margin:0}
+.notif-panel .n-body{flex:1;overflow-y:auto;padding:8px 0}
+.notif-panel .n-item{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notif-panel .n-item:active{background:var(--bg)}
+.notif-panel .n-item .n-type{font:600 12px var(--body);color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.notif-panel .n-item .n-name{font:500 15px/1.3 var(--body)}.notif-panel .n-item .n-sub{font:400 13px var(--body);color:var(--muted);margin-top:2px}
+.notif-scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:998}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 </style>
 </head>
 <body>
 <div id="splashVideo"><video id="splashVid" muted playsinline webkit-playsinline preload="auto" poster="splash-first.jpg"><source src="splash.mp4" type="video/mp4"></video><img id="splashImg" src="splash-desktop.png" alt="Nash Sklad" style="display:none"></div>
 <header style="display:none">
   <h1 id="ttl">Онлайн Склад</h1>
-  <div class="hr"><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
+  <div class="hr"><button class="bellbtn" id="bellbtn" data-act="bell" aria-label="🔔" style="display:none">🔔<span class="dot"></span></button><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
 </header>
 <main id="view"></main>
 <nav id="nav"></nav>
@@ -203,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.83";
+const APP_VERSION="1.86";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -415,6 +424,7 @@ Object.assign(T.ky,{adm_menu:"Ишкерлер",adm_menu_s:"Колдонуучу
 Object.assign(T.ru,{adm_menu:"Предприниматели",adm_menu_s:"Управление пользователями и оплата",adm_title:"Предприниматели",adm_none:"Зарегистрированных предпринимателей нет",adm_block:"Заблокировать",adm_unblock:"Разблокировать",adm_del:"Удалить",adm_extend:"Продлить",adm_ext_days:"На сколько дней продлить?",adm_blocked:"Заблокирован",adm_active:"Активный",adm_expired:"Просрочен",adm_paid_until:"Оплата до:",adm_no_pay:"Оплата не установлена",adm_inv_code:"Код приглашения:",adm_reg_date:"Зарегистрирован:",adm_del_ok:"Пользователь удалён",adm_block_ok:"Заблокирован",adm_unblock_ok:"Разблокирован",adm_ext_ok:"Срок продлён",adm_del_q:"Удалить этого пользователя и все его данные?",adm_confirm:"Подтвердить",bl_banner:"Ваш аккаунт заблокирован. Обратитесь к администратору.",exp_banner:"Оплатите, чтобы продолжить. Обратитесь к администратору.",exp_warn:"Срок оплаты истекает через {0} дн.!",adm_set_date:"Указать дату",adm_set_date_ok:"Дата установлена",adm_pick_date:"До какого числа?",adm_err:"Ошибка! Попробуйте ещё раз",ws_menu:"Оптовики",ws_menu_s:"Управление заявками оптовиков",ws_title:"Оптовики",ws_none:"Заявок оптовиков нет",ws_approve:"Одобрить",ws_del:"Удалить",ws_approved:"Одобрен",ws_pending:"Ожидает",ws_name:"Имя:",ws_city:"Город:",ws_phone:"WhatsApp:",ws_date:"Зарегистрирован:",ws_approve_ok:"Оптовик одобрен",ws_del_ok:"Оптовик удалён",ws_del_q:"Удалить этого оптовика?"});
 Object.assign(T.kk,{adm_menu:"Кәсіпкерлер",adm_menu_s:"Пайдаланушыларды басқару және төлем",adm_title:"Кәсіпкерлер",adm_none:"Тіркелген кәсіпкерлер жоқ",adm_block:"Бұғаттау",adm_unblock:"Бұғаттан шығару",adm_del:"Жою",adm_extend:"Мерзімін ұзарту",adm_ext_days:"Неше күнге ұзарту?",adm_blocked:"Бұғатталған",adm_active:"Белсенді",adm_expired:"Мерзімі өткен",adm_paid_until:"Төлем мерзімі:",adm_no_pay:"Төлем белгіленбеген",adm_inv_code:"Шақыру коды:",adm_reg_date:"Тіркелген:",adm_del_ok:"Пайдаланушы жойылды",adm_block_ok:"Бұғатталды",adm_unblock_ok:"Бұғаттан шығарылды",adm_ext_ok:"Мерзім ұзартылды",adm_del_q:"Бұл пайдаланушы мен оның барлық деректерін жоясыз ба?",adm_confirm:"Растау",bl_banner:"Аккаунтыңыз бұғатталған. Әкімшіге хабарласыңыз.",exp_banner:"Жалғастыру үшін төлеңіз. Әкімшіге хабарласыңыз.",exp_warn:"Төлем мерзімі {0} күннен кейін аяқталады!",adm_set_date:"Күнін белгілеу",adm_set_date_ok:"Күні белгіленді",adm_pick_date:"Қай күнге дейін?",adm_err:"Қате! Қайта әрекеттеніңіз",ws_menu:"Көтерме сатып алушылар",ws_menu_s:"Көтерме өтінімдерді басқару",ws_title:"Көтерме сатып алушылар",ws_none:"Көтерме өтінімдер жоқ",ws_approve:"Мақұлдау",ws_del:"Жою",ws_approved:"Мақұлданған",ws_pending:"Күтуде",ws_name:"Аты:",ws_city:"Қала:",ws_phone:"WhatsApp:",ws_date:"Тіркелген:",ws_approve_ok:"Көтерме сатып алушы мақұлданды",ws_del_ok:"Көтерме сатып алушы жойылды",ws_del_q:"Бұл көтерме сатып алушыны жоясыз ба?"});
 Object.assign(T.ky,{cart_added:"Себетке кошулду",basket:"Себет",basket_empty:"Себет бош",cart_ok:"Даяр"});Object.assign(T.ru,{cart_added:"Добавлено в корзину",basket:"Корзина",basket_empty:"Корзина пуста",cart_ok:"Готово"});Object.assign(T.kk,{cart_added:"Себетке қосылды",basket:"Себет",basket_empty:"Себет бос",cart_ok:"Дайын"});
+Object.assign(T.ky,{notif_title:"Билдирмелер",notif_empty:"Жаңы билдирме жок",notif_ws:"Оптовик заявкасы",notif_paid:"Төлөм заявкасы",notif_from:"ден"});Object.assign(T.ru,{notif_title:"Уведомления",notif_empty:"Новых уведомлений нет",notif_ws:"Заявка оптовика",notif_paid:"Заявка на оплату",notif_from:"из"});Object.assign(T.kk,{notif_title:"Хабарламалар",notif_empty:"Жаңа хабарлама жоқ",notif_ws:"Көтерме өтінімі",notif_paid:"Төлем өтінімі",notif_from:"ден"});
 Object.assign(T.ky,{rg_city:"Шаар",rg_city_ph:"Мисалы, Бишкек",rg_market:"Базар",rg_row:"Өтмөк",rg_spot:"Сатуу орду",rg_spot_ph:"Контейнер 5, Дүкөн, Бутик…",rg_spots:"Контейнер |Дүкөн |Бутик |Павильон |Сатуу чекити ",cur_lbl:"Валюта",cur_ph:"Мисалы, сом, тенге, рубль"});Object.assign(T.ru,{rg_city:"Город",rg_city_ph:"Например, Бишкек",rg_market:"Рынок",rg_row:"Проход",rg_spot:"Место продажи",rg_spot_ph:"Контейнер 5, Магазин, Бутик…",rg_spots:"Контейнер |Магазин |Бутик |Павильон |Точка ",cur_lbl:"Валюта",cur_ph:"Например, сом, тенге, рубль"});Object.assign(T.kk,{rg_city:"Қала",rg_city_ph:"Мысалы, Алматы",rg_market:"Базар",rg_row:"Өткел",rg_spot:"Сату орны",rg_spot_ph:"Контейнер 5, Дүкен, Бутик…",rg_spots:"Контейнер |Дүкен |Бутик |Павильон |Сату нүктесі ",cur_lbl:"Валюта",cur_ph:"Мысалы, сом, теңге, рубль"});
 Object.assign(T.ky,{low_all:"Тизме боюнча киреше",low_add:"киреше кошуу"});Object.assign(T.ru,{low_all:"Приход по списку",low_add:"добавить приход"});Object.assign(T.kk,{low_all:"Тізім бойынша кіріс",low_add:"кіріс қосу"});
 Object.assign(T.ky,{lab_sha1:"Бөлүшүү",lab_pr1:"Басуу"});Object.assign(T.ru,{lab_sha1:"Поделиться",lab_pr1:"Напечатать"});Object.assign(T.kk,{lab_sha1:"Бөлісу",lab_pr1:"Басып шығару"});
@@ -1798,6 +1808,48 @@ function morphKeep(live,html,keep){
     return true;
   }catch(x){return false}
 }
+/* --- Notifications bell --- */
+let notifItems=[];
+let notifTimer=null;
+async function fetchNotifications(){
+  if(!SRV||!TOK||!isOwner())return;
+  try{
+    const r=await fetch(BASE+"/api/notifications",{headers:{"Authorization":"Bearer "+TOK}});
+    if(!r.ok)return;
+    const d=await r.json();
+    notifItems=d.items||[];
+    const bb=$("#bellbtn");
+    if(bb){bb.classList.toggle("has-notif",notifItems.length>0)}
+  }catch(e){}
+}
+function startNotifPoll(){
+  if(notifTimer)clearInterval(notifTimer);
+  fetchNotifications();
+  notifTimer=setInterval(fetchNotifications,60000);
+}
+function notifPanel(){
+  const scrim=document.createElement("div");
+  scrim.className="notif-scrim";scrim.dataset.act="nclose";
+  const panel=document.createElement("div");
+  panel.className="notif-panel";
+  let body="";
+  if(!notifItems.length){
+    body=`<div style="padding:40px 16px;text-align:center;color:var(--muted)">${esc(t("notif_empty"))}</div>`;
+  }else{
+    for(const n of notifItems){
+      const tp=n.type==="ws_pending"?t("notif_ws"):t("notif_paid");
+      body+=`<div class="n-item" data-act="${n.type==="ws_pending"?"ws":"wspaid"}" data-id="${n.id}"><div class="n-type">${esc(tp)}</div><div class="n-name">${esc(n.name||"—")}</div><div class="n-sub">${esc(n.city||"")}${n.phone?" · "+esc(n.phone):""}</div></div>`;
+    }
+  }
+  panel.innerHTML=`<div class="n-head"><h2>${esc(t("notif_title"))}</h2><button data-act="nclose" style="border:0;background:none;font-size:22px;cursor:pointer">✕</button></div><div class="n-body">${body}</div>`;
+  document.body.appendChild(scrim);
+  document.body.appendChild(panel);
+}
+function closeNotifPanel(){
+  const s=document.querySelector(".notif-scrim");if(s)s.remove();
+  const p=document.querySelector(".notif-panel");if(p)p.remove();
+}
+
 function render(){
   document.documentElement.lang=lang;
   $("#langbtn").textContent=lang==="ky"?"РУС":lang==="ru"?"ҚАЗ":"КЫР";
@@ -1820,6 +1872,7 @@ function render(){
   expOverlay();
   const st=v.scrollTop, back=SUBS.includes(tab)&&!isKeeper();
   $("#ttl").innerHTML=(back?`<button class="back" data-act="tab" data-t="more" aria-label="${esc(t("back"))}">‹</button>`:"")+esc(t("ti_"+tab));
+  const bb=$("#bellbtn");if(bb)bb.style.display=isOwner()?"":"none";
   const ae=document.activeElement,keepQ=(ae&&ae.id==="q"&&v.contains(ae))?ae:null;
   const html=bannerHtml+(tab==="home"?vHome():tab==="products"?vProducts():tab==="sell"?vSell():tab==="report"?vReport():tab==="more"?vMore():tab==="orders"?vOrders():tab==="buy"?vOps("buy"):tab==="labels"?vLabels():tab==="expenses"?vExpenses():tab==="returns"?vReturns():vDebts());
   if(!(keepQ&&morphKeep(v,html,keepQ)))v.innerHTML=html;
@@ -2302,6 +2355,9 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
   const a=el.dataset.act, d=el.dataset;
   if(a==="tour"){tourStart();return}
+  if(a==="bell"){notifPanel();return}
+  if(a==="nclose"){closeNotifPanel();return}
+  if(a==="ws"||a==="wspaid"){closeNotifPanel();tab="more";render();setTimeout(()=>{const w=document.querySelector('[data-act="tab"][data-t="wholesalers"]');if(w)w.click()},100);return}
   if(a==="scrim"){if(e.target===el)closeModal();return}
   if(a==="close")return closeModal();
   if(a==="qok"){q="";openM={};render();$("#view").scrollTop=0;toast(t("cart_added"));return}
@@ -2804,7 +2860,8 @@ function startPolling(){
   sseStream();
   /* fallback: polling каждые 60 сек на случай потери SSE */
   srvTimer=setInterval(()=>{if(document.visibilityState==="visible")srvPull(false)},60000);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")srvPull(false)});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){srvPull(false);fetchNotifications()}});
+  startNotifPoll();
   addEventListener("online",()=>{if(dirty)pushRemote();else srvPull(false)});
 }
 /* Password eye toggle — auto-wrap all password inputs */
