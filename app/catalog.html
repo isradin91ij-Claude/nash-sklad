@@ -431,7 +431,7 @@ function renderProducts() {
   empty.style.display = "none";
   grid.innerHTML = items.map((p, i) => {
     const img = p.photo
-      ? `<img class="card-img" src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`
+      ? `<img class="card-img" src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" crossorigin="anonymous" onload="adaptBg(this)">`
       : `<div class="card-img placeholder">📷</div>`;
     let prices;
     if (mode === "wholesale" && wsApproved) {
@@ -464,7 +464,7 @@ function openDetail(idx) {
   if (!photos.length && prod.photo) photos = [prod.photo];
   let html = "";
   if (photos.length) {
-    html += `<img class="detail-img" id="detailMainImg" src="${esc(photos[0])}" alt="${esc(prod.name)}">`;
+    html += `<img class="detail-img" id="detailMainImg" src="${esc(photos[0])}" alt="${esc(prod.name)}" crossorigin="anonymous" onload="adaptBg(this)">`;
     if (photos.length > 1) {
       html += '<div class="detail-photos">';
       photos.forEach((ph, i) => {
@@ -681,6 +681,19 @@ function fmtPrice(v) {
   // First time
   showWelcome();
 })();
+
+/* Adapt background to image edge color */
+function adaptBg(img) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 1;
+    const ctx = c.getContext("2d");
+    // sample top-left pixel
+    ctx.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    img.style.background = `rgb(${r},${g},${b})`;
+  } catch(e) {}
+}
 </script>
 </body>
 </html>
