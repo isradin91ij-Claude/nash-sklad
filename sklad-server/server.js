@@ -650,7 +650,7 @@ const server = http.createServer(async (req, res) => {
       const prods = st.products || [];
       for (let i = prods.length - 1; i >= 0; i--) {
         const prod = prods[i];
-        if (!prod || !prod.name || prod.stock <= 0) continue;
+        if (!prod || !prod.name) continue;
         const mk = [prod.name, prod.sku || ""].map(v => String(v || "").trim().toLowerCase()).join("|");
         let item = seen.get(mk);
         if (!item) {
@@ -666,7 +666,10 @@ const server = http.createServer(async (req, res) => {
         if (prod.size && !item.sizes.split(", ").includes(prod.size)) item.sizes += (item.sizes ? ", " : "") + prod.size;
         if (prod.color && !item.colors.split(", ").includes(prod.color)) item.colors += (item.colors ? ", " : "") + prod.color;
         const color = prod.color || "", size = String(prod.size || "");
-        if (!item.variants.some(v => v.color === color && v.size === size)) item.variants.push({ color, size });
+        const stock = Math.max(0, prod.stock || 0);
+        const ex = item.variants.find(v => v.color === color && v.size === size);
+        if (ex) { ex.stock = (ex.stock || 0) + stock; }
+        else item.variants.push({ color, size, stock });
         const ph = photoOf(prod);
         if (ph && !(item.photos || []).includes(ph)) {
           (item.photos = item.photos || []).push(ph);
