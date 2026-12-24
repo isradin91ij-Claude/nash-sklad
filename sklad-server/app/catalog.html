@@ -121,6 +121,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
 .step{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .step button{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:20px;cursor:pointer}
 .step input{width:56px;height:40px;text-align:center;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.step input::placeholder{color:#ccc}
 .pick{margin-top:16px}
 .pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .buy-btn{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:12px;padding:15px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:700 16px var(--font);text-decoration:none;cursor:pointer}
@@ -534,7 +535,7 @@ function updateCartBar() {
   bar.textContent = "🛒 Корзина: " + countOf(l) + " шт · " + fmtPrice(sumOf(l)) + " сом";
 }
 
-const stepper = (k, q) => `<span class="step"><button type="button" data-k="${esc(k)}" data-d="-1">−</button><input type="number" inputmode="numeric" min="0" data-k="${esc(k)}" value="${q || 0}"><button type="button" data-k="${esc(k)}" data-d="1">+</button></span>`;
+const stepper = (k, q) => `<span class="step"><button type="button" data-k="${esc(k)}" data-d="-1">−</button><input type="number" inputmode="numeric" min="0" data-k="${esc(k)}" value="${q || ''}" placeholder="0"><button type="button" data-k="${esc(k)}" data-d="1">+</button></span>`;
 
 function orderPicker(p) {
   openProd = p; draftQty = {};
@@ -582,7 +583,7 @@ function setQty(k, q) {
   q = Math.max(0, Math.min(9999, Math.floor(q) || 0));
   if (openProd) draftQty[k] = q;
   else { if (q) cart[k] = q; else delete cart[k]; saveCart(); openCart(); return; }
-  document.querySelectorAll("#detailContent input[data-k]").forEach(i => { if (i.dataset.k === k) i.value = q; });
+  document.querySelectorAll("#detailContent input[data-k]").forEach(i => { if (i.dataset.k === k) i.value = q || ""; });
 }
 
 document.getElementById("detailContent").addEventListener("click", e => {
@@ -605,7 +606,7 @@ document.getElementById("detailContent").addEventListener("click", e => {
     const msg = document.getElementById("addMsg");
     msg.textContent = "Добавлено в корзину: " + n + " шт";
     msg.style.color = "var(--muted)";
-    saveCart(); draftQty = {}; document.querySelectorAll("#detailContent input[data-k]").forEach(i => { i.value = 0; });
+    saveCart(); draftQty = {}; document.querySelectorAll("#detailContent input[data-k]").forEach(i => { i.value = ""; });
     return;
   }
   if (e.target.id === "clearCart") { cart = {}; saveCart(); return openCart(); }
