@@ -654,11 +654,10 @@ const server = http.createServer(async (req, res) => {
         const mk = [prod.name, prod.sku || ""].map(v => String(v || "").trim().toLowerCase()).join("|");
         let item = seen.get(mk);
         if (!item) {
-          item = { name: prod.name, sku: prod.sku || "", variants: [], price: prod.retail || prod.sell || 0, seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "", _order: order++ };
+          item = { name: prod.name, sku: prod.sku || "", variants: [], price: approved ? (prod.sell || 0) : (prod.retail || prod.sell || 0), seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "", _order: order++ };
           if (prod.description) item.desc = prod.description;
           if (prod.composition) item.composition = prod.composition;
           if (prod.sizerange) item.sizerange = prod.sizerange;
-          if (approved) item.wholesalePrice = prod.sell || 0;
           /* обложка модели */
           const coverUrl = coverPhotos[mk] || "";
           if (coverUrl && String(coverUrl).startsWith("/")) item.photo = coverUrl;

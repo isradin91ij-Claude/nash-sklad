@@ -429,9 +429,11 @@ function renderProducts() {
     const img = p.photo
       ? `<img class="card-img" src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`
       : `<div class="card-img placeholder">📷</div>`;
-    let prices = `<div class="price-retail">${fmtPrice(p.price)} сом</div>`;
-    if (mode === "wholesale" && wsApproved && p.wholesalePrice) {
-      prices += `<div class="price-wholesale"><span class="label">Опт (от 5 шт):</span> ${fmtPrice(p.wholesalePrice)} сом</div>`;
+    let prices;
+    if (mode === "wholesale" && wsApproved) {
+      prices = `<div class="price-wholesale" style="font:700 16px/1 var(--font);color:var(--good)">Опт: ${fmtPrice(p.price)} сом</div>`;
+    } else {
+      prices = `<div class="price-retail">${fmtPrice(p.price)} сом</div>`;
     }
     return `<div class="card" onclick="openDetail(${i})">
       ${img}
@@ -472,10 +474,11 @@ function openDetail(idx) {
   if (prod.composition) html += `<div class="detail-desc" style="color:#666;font-size:13px">Состав: ${esc(prod.composition)}</div>`;
   if (prod.sizerange) html += `<div class="detail-desc" style="color:#666;font-size:13px">Размерный ряд: ${esc(prod.sizerange)}</div>`;
   html += '<div class="detail-price-block">';
-  html += `<div class="detail-retail">${fmtPrice(prod.price)} сом</div>`;
-  if (mode === "wholesale" && wsApproved && prod.wholesalePrice) {
-    html += '<div class="detail-wholesale-row"><div><div class="detail-wholesale-label">Оптовая цена (от 5 шт. одной модели)</div>';
-    html += `<div class="detail-wholesale">${fmtPrice(prod.wholesalePrice)} сом</div></div></div>`;
+  if (mode === "wholesale" && wsApproved) {
+    html += `<div class="detail-wholesale" style="font:700 24px/1 var(--font);color:var(--good)">Опт: ${fmtPrice(prod.price)} сом</div>`;
+    html += '<div style="font-size:12px;color:var(--muted);margin-top:6px">Минимум 5 шт. от одной модели</div>';
+  } else {
+    html += `<div class="detail-retail">${fmtPrice(prod.price)} сом</div>`;
   }
   html += '</div>';
   html += '<div class="detail-info">';
@@ -510,7 +513,7 @@ try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch (e) {}
 const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} updateCartBar(); };
 const pKey = p => p.name + "|" + (p.sku || "");
 const vKey = (p, v) => JSON.stringify([pKey(p), v.color, v.size]);
-const unitPrice = p => (mode === "wholesale" && wsApproved && p.wholesalePrice) ? p.wholesalePrice : p.price;
+const unitPrice = p => p.price;
 const vLabel = v => [v.color, v.size].filter(Boolean).join(" · ") || "Без размера";
 
 /* строки корзины с актуальными ценами; то, чего больше нет на складе, не попадает */
@@ -590,9 +593,19 @@ document.getElementById("detailContent").addEventListener("click", e => {
   }
   if (e.target.id === "addBtn") {
     let n = 0;
-    for (const k in draftQty) if (draftQty[k]) { cart[k] = (cart[k] || 0) + draftQty[k]; n += draftQty[k]; }
-    document.getElementById("addMsg").textContent = n ? "Добавлено в корзину: " + n + " шт" : "Сначала укажите количество";
-    if (n) { saveCart(); draftQty = {}; document.querySelectorAll("#detailContent input[data-k]").forEach(i => { i.value = 0; }); }
+    for (const k in draftQty) if (draftQty[k]) n += draftQty[k];
+    if (!n) { document.getElementById("addMsg").textContent = "Сначала укажите количество"; return; }
+    if (mode === "wholesale" && wsApproved && n < 5) {
+      const msg = document.getElementById("addMsg");
+      msg.textContent = "Минимум 5 шт. от одной модели! Сейчас выбрано: " + n + " шт.";
+      msg.style.color = "var(--bad)";
+      return;
+    }
+    for (const k in draftQty) if (draftQty[k]) { cart[k] = (cart[k] || 0) + draftQty[k]; }
+    const msg = document.getElementById("addMsg");
+    msg.textContent = "Добавлено в корзину: " + n + " шт";
+    msg.style.color = "var(--muted)";
+    saveCart(); draftQty = {}; document.querySelectorAll("#detailContent input[data-k]").forEach(i => { i.value = 0; });
     return;
   }
   if (e.target.id === "clearCart") { cart = {}; saveCart(); return openCart(); }
