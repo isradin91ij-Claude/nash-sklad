@@ -503,6 +503,7 @@ const server = http.createServer(async (req, res) => {
           row: biz.row || "", spot: biz.spot || "",
           created: acc.created || 0,
           blocked: !!acc.blocked,
+          expired: acc.paidUntil ? acc.paidUntil < Date.now() : false,
           paidUntil: acc.paidUntil || 0,
           inviteUsed: acc.inviteUsed || "",
           catalog: hasCatalog(acc)
