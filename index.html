@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.90";
+const APP_VERSION="1.91";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -431,9 +431,9 @@ Object.assign(T.ky,{lab_sha1:"Бөлүшүү",lab_pr1:"Басуу"});Object.assi
 Object.assign(T.ky,{app_update:"Жаңы версия жеткиликтүү",app_update_btn:"Жаңыртуу"});
 Object.assign(T.ru,{app_update:"Доступна новая версия",app_update_btn:"Обновить"});
 Object.assign(T.kk,{app_update:"Жаңа нұсқа қолжетімді",app_update_btn:"Жаңарту"});
-Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган",about_check:"Жаңыртууну текшерүү",about_checking:"Текшерүүдө…"});
-Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия",about_check:"Проверить обновление",about_checking:"Проверяем…"});
-Object.assign(T.kk,{about_menu:"Бағдарлама туралы",about_menu_s:"Нұсқа және ақпарат",about_title:"Бағдарлама туралы",about_desc:"Қойма мен сауданы басқаруға арналған мобильді қосымша. Тауар есебі, сатылым, есептер және тағы басқа.",about_ver:"Нұсқа",about_upd:"Жаңарту",about_latest:"Соңғы нұсқа орнатылған",about_check:"Жаңартуды тексеру",about_checking:"Тексерілуде…"});
+Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган",about_check:"Жаңыртууну текшерүү",about_checking:"Текшерүүдө…",about_check_fail:"Текшерүү мүмкүн болбоду"});
+Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия",about_check:"Проверить обновление",about_checking:"Проверяем…",about_check_fail:"Не удалось проверить"});
+Object.assign(T.kk,{about_menu:"Бағдарлама туралы",about_menu_s:"Нұсқа және ақпарат",about_title:"Бағдарлама туралы",about_desc:"Қойма мен сауданы басқаруға арналған мобильді қосымша. Тауар есебі, сатылым, есептер және тағы басқа.",about_ver:"Нұсқа",about_upd:"Жаңарту",about_latest:"Соңғы нұсқа орнатылған",about_check:"Жаңартуды тексеру",about_checking:"Тексерілуде…",about_check_fail:"Тексеру мүмкін болмады"});
 Object.assign(T.ky,{trial_btn:"Сыноо режими",trial_loading:"Сыноо режими түзүлүүдө…",trial_err:"Ката! Кайра аракет кылыңыз"});
 Object.assign(T.ru,{trial_btn:"Пробный режим",trial_loading:"Создаём пробный аккаунт…",trial_err:"Ошибка! Попробуйте ещё раз"});
 Object.assign(T.kk,{trial_btn:"Сынақ режимі",trial_loading:"Сынақ аккаунт жасалуда…",trial_err:"Қате! Қайта әрекеттеніңіз"});
@@ -697,7 +697,8 @@ async function aboutCheckUpdate(){
   const area=$("#about-upd-area");if(!area)return;
   area.innerHTML=`<div style="font-size:13px;color:#6b7280">⏳ ${esc(t("about_checking"))}</div>`;
   try{
-    const r=await fetch(SRV+"/api/version",{cache:"no-store"});
+    const ac=new AbortController();const tid=setTimeout(()=>ac.abort(),5000);
+    const r=await fetch(SRV+"/api/version",{cache:"no-store",signal:ac.signal});clearTimeout(tid);
     const d=await r.json();
     if(d.version&&d.version!==APP_VERSION){
       area.innerHTML=`<div style="font-size:13px;color:#e91e63;margin-bottom:8px">${esc(t("app_update"))}: v${esc(d.version)}</div><button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`;
@@ -705,7 +706,7 @@ async function aboutCheckUpdate(){
       area.innerHTML=`<div style="font-size:13px;color:#22c55e">✓ ${esc(t("about_latest"))}</div>`;
     }
   }catch(e){
-    area.innerHTML=`<div style="font-size:13px;color:#ef4444">⚠ ${esc(t("about_checking"))}…</div>`;
+    area.innerHTML=`<div style="font-size:13px;color:#ef4444">⚠ ${esc(t("about_check_fail"))}</div>`;
   }
 }
 function forgotModal(){
@@ -2966,7 +2967,8 @@ async function doForceUpdate(){
 async function autoCheckVersion(){
   if(!SRV)return;
   try{
-    const r=await fetch(SRV+"/api/version",{cache:"no-store"});
+    const ac=new AbortController();const tid=setTimeout(()=>ac.abort(),5000);
+    const r=await fetch(SRV+"/api/version",{cache:"no-store",signal:ac.signal});clearTimeout(tid);
     const d=await r.json();
     if(d.version&&d.version!==APP_VERSION){showUpdateBanner()}
   }catch(e){}
