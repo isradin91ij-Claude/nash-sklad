@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.87";
+const APP_VERSION="1.88";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -1334,6 +1334,7 @@ Object.assign(T.ky,{"cat_menu": "Менин каталогум", "cat_menu_s": "
 Object.assign(T.kk,{"cat_menu": "Менің каталогым", "cat_menu_s": "Клиенттерге сілтеме және көтерме алушылар", "cat_off": "Сіздің тарифте каталог жоқ. Қосу үшін әкімшіге хабарласыңыз.", "cat_see": "Ашу", "cat_dir": "Дүкенімді ортақ тізімде көрсету", "cat_dir_n": "Басқа көтерме алушылар әкімші арқылы көтерме бағаларыңызға ақылы қол жеткізе алады.", "cat_ws": "Менің көтерме алушыларым", "cat_allow": "Рұқсат беру", "cat_open": "Рұқсат берілген", "cat_closed": "Рұқсат жоқ", "cat_shut": "Жабу", "cat_paid_wait": "Төлем күтілуде", "cat_turnon": "Каталогты қосу", "cat_turnoff": "Каталогты өшіру", "inv_cat": "Каталогы бар код", "inv_nocat": "Каталогсыз код"});
 /* WhatsApp / Telegram */
 Object.assign(T.ru,{opt_f:"(необязательно)"});Object.assign(T.ky,{opt_f:"(милдеттүү эмес)"});Object.assign(T.kk,{opt_f:"(міндетті емес)"});
+Object.assign(T.ky,{biz_logo:"Логотип",biz_logo_btn:"Логотип тандоо",biz_logo_del:"Өчүрүү"});Object.assign(T.ru,{biz_logo:"Логотип",biz_logo_btn:"Выбрать логотип",biz_logo_del:"Удалить"});Object.assign(T.kk,{biz_logo:"Логотип",biz_logo_btn:"Логотип таңдау",biz_logo_del:"Жою"});
 Object.assign(T.ru,{pwa_install:"Установить приложение",pwa_install_msg:"Установите Наш Склад на главный экран для быстрого доступа",pwa_install_ios:"Нажмите <b>⬆ Поделиться</b>, затем <b>«На экран Домой»</b>",pwa_install_btn:"Установить",pwa_later:"Позже",pwa_step1:"Нажмите <b>☰</b> внизу слева",pwa_step2:"Нажмите <b>«Поделиться»</b>",pwa_step3:"Нажмите <b>«Показать больше»</b>",pwa_step4:"Нажмите <b>«На экран Домой»</b>"});
 Object.assign(T.ky,{pwa_install:"Колдонмону орнотуу",pwa_install_msg:"Наш Складды башкы экранга орнотуп, тез жетүү үчүн колдонуңуз",pwa_install_ios:"<b>⬆ Бөлүшүү</b> баскычын басыңыз, андан кийин <b>«Башкы экранга кошуу»</b>",pwa_install_btn:"Орнотуу",pwa_later:"Кийинчерээк",pwa_step1:"Сол жактагы <b>☰</b> басыңыз",pwa_step2:"<b>«Бөлүшүү»</b> басыңыз",pwa_step3:"<b>«Дагы көрсөтүү»</b> басыңыз",pwa_step4:"<b>«Башкы экранга кошуу»</b> басыңыз"});
 Object.assign(T.kk,{pwa_install:"Қолданбаны орнату",pwa_install_msg:"Наш Складты басты экранға орнатып, жылдам қол жеткізу үшін пайдаланыңыз",pwa_install_ios:"<b>⬆ Бөлісу</b> батырмасын басыңыз, содан кейін <b>«Басты экранға қосу»</b>",pwa_install_btn:"Орнату",pwa_later:"Кейінірек",pwa_step1:"Сол жақтағы <b>☰</b> басыңыз",pwa_step2:"<b>«Бөлісу»</b> басыңыз",pwa_step3:"<b>«Көбірек көрсету»</b> басыңыз",pwa_step4:"<b>«Басты экранға қосу»</b> басыңыз"});
@@ -1389,7 +1390,8 @@ async function saveInvoice(id){
 }
 function bizModal(first){
   const b=S.biz||{};
-  openModal(t(first?"biz_t1":"biz_t"),`<div class="form">${first?`<div class="note">${esc(t("biz_t1_n"))}</div>`:""}<label>${esc(t("biz_name"))}<input id="b-name" value="${esc(b.name||"")}"></label><label>${esc(t("biz_phone"))}<input id="b-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.phone||"")}"></label><label>WhatsApp ${esc(t("opt_f"))}<input id="b-wa" autocapitalize="none" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.wa||"")}"></label><label>Telegram ${esc(t("opt_f"))}<input id="b-tg" autocapitalize="none" placeholder="@name / t.me/name" value="${esc(b.tg||"")}"></label><label>Email ${esc(t("opt_f"))}<input id="b-email" type="email" autocapitalize="none" value="${esc(b.email||"")}"></label><label>${esc(t("rg_city"))}<input id="b-city" placeholder="${esc(t("rg_city_ph"))}" value="${esc(b.city||"")}"></label><label>${esc(t("cur_lbl"))}<input id="b-cur" placeholder="${esc(t("cur_ph"))}" value="${esc(S.cur||"")}"></label><label>${esc(t("rg_market"))}<input id="b-market" value="${esc(b.market||"")}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="b-row" value="${esc(b.row||"")}"></label><label>${esc(t("rg_spot"))}<input id="b-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" value="${esc(b.spot||"")}">${spotList()}</label></div><button class="btn" data-act="savebiz">${esc(t("save"))}</button>${first?`<button class="btn ghost" data-act="close">${esc(t("tr_skip"))}</button>`:""}</div>`);
+  const logoPreview=b.logo?`<img src="${esc(b.logo)}" style="width:64px;height:64px;object-fit:contain;border-radius:12px;border:1px solid var(--brd)">`:`<div style="width:64px;height:64px;border-radius:12px;border:2px dashed var(--brd);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:24px">📷</div>`;
+  openModal(t(first?"biz_t1":"biz_t"),`<div class="form">${first?`<div class="note">${esc(t("biz_t1_n"))}</div>`:""}<label>${esc(t("biz_logo"))}</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div id="logo-prev">${logoPreview}</div><div style="display:flex;flex-direction:column;gap:6px"><label class="btn ghost sm" style="cursor:pointer;text-align:center;font-size:13px;padding:6px 14px">${esc(t("biz_logo_btn"))}<input type="file" id="b-logo-file" accept="image/*" style="display:none" data-act="logofile"></label>${b.logo?`<button class="btn ghost sm" data-act="logodel" style="font-size:13px;padding:6px 14px;color:var(--bad)">${esc(t("biz_logo_del"))}</button>`:""}</div></div><label>${esc(t("biz_name"))}<input id="b-name" value="${esc(b.name||"")}"></label><label>${esc(t("biz_phone"))}<input id="b-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.phone||"")}"></label><label>WhatsApp ${esc(t("opt_f"))}<input id="b-wa" autocapitalize="none" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.wa||"")}"></label><label>Telegram ${esc(t("opt_f"))}<input id="b-tg" autocapitalize="none" placeholder="@name / t.me/name" value="${esc(b.tg||"")}"></label><label>Email ${esc(t("opt_f"))}<input id="b-email" type="email" autocapitalize="none" value="${esc(b.email||"")}"></label><label>${esc(t("rg_city"))}<input id="b-city" placeholder="${esc(t("rg_city_ph"))}" value="${esc(b.city||"")}"></label><label>${esc(t("cur_lbl"))}<input id="b-cur" placeholder="${esc(t("cur_ph"))}" value="${esc(S.cur||"")}"></label><label>${esc(t("rg_market"))}<input id="b-market" value="${esc(b.market||"")}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="b-row" value="${esc(b.row||"")}"></label><label>${esc(t("rg_spot"))}<input id="b-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" value="${esc(b.spot||"")}">${spotList()}</label></div><button class="btn" data-act="savebiz">${esc(t("save"))}</button>${first?`<button class="btn ghost" data-act="close">${esc(t("tr_skip"))}</button>`:""}</div>`);
 }
 /* users */
 function usersModal(){
@@ -2139,6 +2141,7 @@ const thumb=(p,cls)=>{const ph=photoOf(p);return ph?`<img class="ph ${cls||""}" 
 let labQueue=[], pendingPhoto, pendingPhotoHQ, prodPre=null, openM={}, openP={}, ordMode="list", ordF="";
 function compressImg(file,max,qual){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",qual))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
 const hqPhotos={};
+let pendingLogoUrl="";
 function groupModels(list){
   const m=new Map();
   list.forEach(p=>{const k=modelKey(p);if(!m.has(k))m.set(k,{k,name:p.name,sku:p.sku,colors:new Map()});const g=m.get(k),ck=(p.color||"").trim().toLowerCase();if(!g.colors.has(ck))g.colors.set(ck,{color:p.color||"",items:[]});g.colors.get(ck).items.push(p)});
@@ -2415,7 +2418,9 @@ document.addEventListener("click",e=>{
   if(a==="doexport"){doExport(d.k);return}
   if(a==="invoice"){saveInvoice(d.id);return}
   if(a==="bizm")return bizModal();
-  if(a==="savebiz"){const newCity=$("#b-city").value.trim();const mc=$("#b-cur").value.trim();S.biz={inDir:!!(S.biz&&S.biz.inDir),wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:newCity,market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};const dc=CITY_CUR(newCity)||mc;if(dc)S.cur=dc;save();closeModal();toast(t("biz_saved"));return}
+  if(a==="logofile"){const fi=$("#b-logo-file");if(fi)fi.click();return}
+  if(a==="logodel"){pendingLogoUrl="__del__";const pv=$("#logo-prev");if(pv)pv.innerHTML='<div style="width:64px;height:64px;border-radius:12px;border:2px dashed var(--brd);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:24px">📷</div>';return}
+  if(a==="savebiz"){const newCity=$("#b-city").value.trim();const mc=$("#b-cur").value.trim();const prevLogo=(S.biz&&S.biz.logo)||"";const logoVal=pendingLogoUrl==="__del__"?"":pendingLogoUrl||prevLogo;S.biz={inDir:!!(S.biz&&S.biz.inDir),logo:logoVal,wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:newCity,market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};pendingLogoUrl="";const dc=CITY_CUR(newCity)||mc;if(dc)S.cur=dc;save();closeModal();toast(t("biz_saved"));return}
   if(a==="usersm")return usersModal();
   if(a==="addseller"){addSeller();return}
   if(a==="delseller"){S.sellers.splice(+d.i,1);save();usersModal();return}
@@ -2611,6 +2616,19 @@ document.addEventListener("change",async e=>{
   el.value="";
 });
 
+document.addEventListener("change",async e=>{
+  const el=e.target;if(!el||el.id!=="b-logo-file")return;
+  const f=el.files&&el.files[0];if(!f)return;
+  try{
+    const d=await compressImg(f,400,0.85);
+    const r=await fetch(BASE+"/api/photo",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.token},body:JSON.stringify({data:d})});
+    if(!r.ok)throw new Error("upload");
+    const j=await r.json();pendingLogoUrl=j.url;
+    const pv=$("#logo-prev");if(pv)pv.innerHTML=`<img src="${esc(j.url)}" style="width:64px;height:64px;object-fit:contain;border-radius:12px;border:1px solid var(--brd)">`;
+    toast("✓");
+  }catch(x){toast(t("p_photo_err"))}
+  el.value="";
+});
 document.addEventListener("focusin",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.qty!==undefined){try{el.select()}catch(x){}}});
 /* ---------- TOUR (подсказки) ---------- */
 Object.assign(T.ky,{tr_help:"Жардам",tr_next:"Кийинки",tr_back:"Артка",tr_skip:"Өткөрүп жиберүү",tr_done:"Түшүндүм",tr_of:"{0} / {1}"});

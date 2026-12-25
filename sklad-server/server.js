@@ -682,7 +682,7 @@ const server = http.createServer(async (req, res) => {
       }
       const result = [...seen.values()].sort((a, b) => a._order - b._order);
       result.forEach(x => delete x._order);
-      return send(res, 200, { products: result, approved, shop: { id: shop.id, name: shop.name, wa: links.wa, tg: links.tg } });
+      return send(res, 200, { products: result, approved, shop: { id: shop.id, name: shop.name, wa: links.wa, tg: links.tg, logo: (shop.biz && shop.biz.logo) || "" } });
     }
 
     /* общий список магазинов (только те, кто сам включил показ) */

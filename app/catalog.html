@@ -63,7 +63,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
 
 /* Header */
 .cat-header{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
-.cat-header .logo{font:800 22px/1 var(--font);letter-spacing:-0.5px}
+.cat-header .logo{font:800 22px/1 var(--font);letter-spacing:-0.5px;display:flex;align-items:center;gap:10px}
+.shop-logo{width:36px;height:36px;object-fit:contain;border-radius:8px;background:#fff}
 .cat-header .mode{font-size:12px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;font-weight:500}
 .cat-header .logout-btn{background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 12px;border-radius:8px;font:500 12px var(--font);cursor:pointer}
 
@@ -197,7 +198,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
 
 <!-- Main catalog -->
 <header class="cat-header">
-  <div class="logo">Nash Sklad</div>
+  <div class="logo"><img id="shopLogo" class="shop-logo" style="display:none" alt=""><span id="shopName">Nash Sklad</span></div>
   <div id="headerRight"></div>
 </header>
 
@@ -402,7 +403,11 @@ async function loadProducts() {
     allProducts = d.products || [];
     shopInfo = d.shop || {};
     if (d.approved !== undefined) wsApproved = d.approved;
-    if (d.shop) document.querySelector(".cat-header .logo").textContent = d.shop.name;
+    if (d.shop) {
+      document.getElementById("shopName").textContent = d.shop.name;
+      const logoEl = document.getElementById("shopLogo");
+      if (d.shop.logo) { logoEl.src = d.shop.logo; logoEl.style.display = ""; } else { logoEl.style.display = "none"; }
+    }
   } catch (e) {
     allProducts = [];
   }
