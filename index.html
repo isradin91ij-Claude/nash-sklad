@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.89";
+const APP_VERSION="1.90";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -1813,7 +1813,7 @@ let notifTimer=null;
 async function fetchNotifications(){
   if(!SRV||!TOK||!isOwner())return;
   try{
-    const r=await fetch(BASE+"/api/notifications",{headers:{"Authorization":"Bearer "+TOK}});
+    const r=await fetch(SRV+"/api/notifications",{headers:{"Authorization":"Bearer "+TOK}});
     if(!r.ok)return;
     const d=await r.json();
     notifItems=d.items||[];
@@ -2614,7 +2614,7 @@ document.addEventListener("change",async e=>{
   const f=el.files&&el.files[0];if(!f)return;
   try{
     const d=await compressImg(f,400,0.85);
-    const r=await fetch(BASE+"/api/photo",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.token},body:JSON.stringify({data:d})});
+    const r=await fetch(SRV+"/api/photo",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOK},body:JSON.stringify({data:d})});
     if(!r.ok)throw new Error("upload");
     const j=await r.json();pendingLogoUrl=j.url;
     const pv=$("#logo-prev");if(pv)pv.innerHTML=`<img src="${esc(j.url)}" style="width:64px;height:64px;object-fit:contain;border-radius:12px;border:1px solid var(--brd)">`;
