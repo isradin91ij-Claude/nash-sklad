@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.88";
+const APP_VERSION="1.89";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -689,7 +689,7 @@ function aboutAppModal(){
     <div style="font-size:14px;color:#6b7280;margin-bottom:16px;padding:0 16px">${esc(t("about_desc"))}</div>
     <div style="font-size:16px;font-weight:600;margin-bottom:8px">${esc(t("about_ver"))}: ${APP_VERSION}</div>
     <div id="about-upd-area" style="margin-top:12px">
-      ${window._swUpdate?`<button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`:`<button class="btn big" data-act="about_check" style="background:#7c3aed">${esc(t("about_check"))}</button>`}
+      <button class="btn big" data-act="about_check" style="background:#7c3aed">${esc(t("about_check"))}</button>
     </div>
   </div>`);
 }
@@ -697,22 +697,15 @@ async function aboutCheckUpdate(){
   const area=$("#about-upd-area");if(!area)return;
   area.innerHTML=`<div style="font-size:13px;color:#6b7280">⏳ ${esc(t("about_checking"))}</div>`;
   try{
-    const reg=await navigator.serviceWorker?.getRegistration();
-    if(reg){
-      let found=false;
-      const onUpd=()=>{found=true};
-      reg.addEventListener("updatefound",onUpd);
-      await Promise.race([reg.update().catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
-      if(!found)await new Promise(r=>setTimeout(r,500));
-      reg.removeEventListener("updatefound",onUpd);
-    }
-    if(window._swUpdate){
-      area.innerHTML=`<button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`;
+    const r=await fetch(SRV+"/api/version",{cache:"no-store"});
+    const d=await r.json();
+    if(d.version&&d.version!==APP_VERSION){
+      area.innerHTML=`<div style="font-size:13px;color:#e91e63;margin-bottom:8px">${esc(t("app_update"))}: v${esc(d.version)}</div><button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`;
     }else{
       area.innerHTML=`<div style="font-size:13px;color:#22c55e">✓ ${esc(t("about_latest"))}</div>`;
     }
   }catch(e){
-    area.innerHTML=`<div style="font-size:13px;color:#22c55e">✓ ${esc(t("about_latest"))}</div>`;
+    area.innerHTML=`<div style="font-size:13px;color:#ef4444">⚠ ${esc(t("about_checking"))}…</div>`;
   }
 }
 function forgotModal(){
@@ -2451,7 +2444,7 @@ document.addEventListener("click",e=>{
   if(a==="ws_del"){if(confirm(t("ws_del_q")))wsDel(d.wid);return}
   if(a==="aboutapp"){aboutAppModal();return}
   if(a==="about_check"){aboutCheckUpdate();return}
-  if(a==="do_update"){if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage("skipWaiting")}location.reload();return}
+  if(a==="do_update"){doForceUpdate();return}
   if(a==="logoutm")return logoutModal();
   if(a==="delacct")return delacctModal();
   if(a==="logout"){if(SRV){closeModal();srvLogout();return}setUnlocked(false);lastGate="";cart={};tab="home";closeModal();render();return}
@@ -2954,14 +2947,32 @@ function showUpdateBanner(){
   const b=document.createElement("div");
   b.id="updBanner";
   b.style.cssText="position:fixed;bottom:0;left:0;right:0;background:#e91e63;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;z-index:9999;font:600 15px var(--body)";
-  b.innerHTML=`<span>${t("app_update")}</span><button onclick="applyUpdate()" style="background:#fff;color:#e91e63;border:none;border-radius:8px;padding:8px 18px;font:600 14px var(--body);cursor:pointer">${t("app_update_btn")}</button>`;
+  b.innerHTML=`<span>${t("app_update")}</span><button onclick="doForceUpdate()" style="background:#fff;color:#e91e63;border:none;border-radius:8px;padding:8px 18px;font:600 14px var(--body);cursor:pointer">${t("app_update_btn")}</button>`;
   document.body.appendChild(b);
 }
 function applyUpdate(){
   if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}
   else location.reload();
 }
+async function doForceUpdate(){
+  try{
+    if("caches" in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+    const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg){await reg.update().catch(()=>{})}
+  }catch(e){}
+  location.reload();
+}
+/* Авто-проверка версии при запуске */
+async function autoCheckVersion(){
+  if(!SRV)return;
+  try{
+    const r=await fetch(SRV+"/api/version",{cache:"no-store"});
+    const d=await r.json();
+    if(d.version&&d.version!==APP_VERSION){showUpdateBanner()}
+  }catch(e){}
+}
 initSW();
+setTimeout(autoCheckVersion,3000);
 
 /* Окончание демо/пробного срока: Продлить или Отмена */
 const EXPT={

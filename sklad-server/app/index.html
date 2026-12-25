@@ -186,13 +186,22 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .tr-ft{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tr-n{font-size:14px;color:#7a6572}.tr-bt{display:flex;gap:8px}
 .helpbtn{border:2px solid var(--accent);background:#fff;color:var(--accent);width:34px;height:34px;border-radius:50%;font:700 18px inherit;cursor:pointer}
+.bellbtn{position:relative;border:0;background:none;font-size:22px;cursor:pointer;padding:4px;line-height:1}.bellbtn .dot{position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#ef4444;display:none}.bellbtn.has-notif .dot{display:block}
+.notif-panel{position:fixed;top:0;right:0;bottom:0;width:min(320px,85vw);background:var(--surface);box-shadow:-4px 0 20px rgba(0,0,0,.15);z-index:999;display:flex;flex-direction:column;animation:slideIn .2s ease}
+.notif-panel .n-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}.notif-panel .n-head h2{margin:0}
+.notif-panel .n-body{flex:1;overflow-y:auto;padding:8px 0}
+.notif-panel .n-item{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}.notif-panel .n-item:active{background:var(--bg)}
+.notif-panel .n-item .n-type{font:600 12px var(--body);color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.notif-panel .n-item .n-name{font:500 15px/1.3 var(--body)}.notif-panel .n-item .n-sub{font:400 13px var(--body);color:var(--muted);margin-top:2px}
+.notif-scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:998}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 </style>
 </head>
 <body>
 <div id="splashVideo"><video id="splashVid" muted playsinline webkit-playsinline preload="auto" poster="splash-first.jpg"><source src="splash.mp4" type="video/mp4"></video><img id="splashImg" src="splash-desktop.png" alt="Nash Sklad" style="display:none"></div>
 <header style="display:none">
   <h1 id="ttl">Онлайн Склад</h1>
-  <div class="hr"><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
+  <div class="hr"><button class="bellbtn" id="bellbtn" data-act="bell" aria-label="🔔" style="display:none">🔔<span class="dot"></span></button><button class="helpbtn" id="helpbtn" data-act="tour" aria-label="?">?</button><button class="lang" id="langbtn" data-act="lang" aria-label="Тил / Язык"></button><div id="sync"></div></div>
 </header>
 <main id="view"></main>
 <nav id="nav"></nav>
@@ -203,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.77";
+const APP_VERSION="1.89";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -225,7 +234,7 @@ ky:{
  h_new:"Жаңы сатуу",h_hist:"Тарых",total_l:"Жалпы сумма:",finish:"Сатууну аяктоо",no_stock:"Складда жетишпейт",cart_empty:"Товар тандаңыз",
  tot_line:"Бардыгы: {0} иш, {1}",n_items:"{0} товар",debt_pill:"карыз {0}",paid_pill:"төлөндү",no_rec:"Азырынча жазуу жок",
  o_sale:"Жаңы сатуу",o_buy:"Жаңы кирим",o_date:"Күнү",o_cust:"Кардар",o_sup:"Жеткирүүчү",o_addnew:"+ Жаңы кошуу…",o_newname:"Жаңы ат",o_cust_ph:"Кардардын аты",o_sup_ph:"Жеткирүүчүнүн аты",
- o_goods:"Товарлар",o_addline:"+ Товар кошуу",o_qty:"Саны",o_psell:"Сатуу",o_pbuy:"Кирим",o_sum:"Жалпы",o_paid:"Төлөнгөн сумма",o_debt:"Карыз болуп калат: {0}",o_over:"Төлөм суммадан көп болбошу керек.",o_full:"Толук төлөндү.",
+ o_goods:"Товарлар",o_addline:"+ Товар кошуу",o_qty:"Саны",o_psell:"Сатуу",o_pbuy:"Кирим",o_sum:"Жалпы",o_disc:"Арзандатуу",o_disc_sum:"Арзандатуудан кийин",o_paid:"Төлөнгөн сумма",o_debt:"Карыз болуп калат: {0}",o_over:"Төлөм суммадан көп болбошу керек.",o_full:"Толук төлөндү.",
  e_qty:"Ар бир товардын санын киргизиңиз.",e_price:"Баасын киргизиңиз.",e_short:"«{0}» жетишпейт: складда {1} {2}.",e_paid:"Төлөнгөн сумма 0 менен жалпы сумманын ортосунда болсун.",e_newname:"Жаңы адамдын атын жазыңыз.",
  e_pick_c:"Кардарды тандаңыз же толук төлөңүз.",e_pick_s:"Жеткирүүчүнү тандаңыз же толук төлөңүз.",sale_saved:"Сатуу сакталды",buy_saved:"Кирим сакталды",need_prod:"Адегенде товар кошуңуз",
  v_sale:"Сатуу · {0}",v_buy:"Кирим · {0}",v_paid:"Төлөндү: {0}",v_debt:" · карыз: {0}",v_profit:" · пайда: {0}",cancel:"Жокко чыгаруу",cancelled:"Жокко чыгарылды",e_sold:"«{0}» бул киримден кийин сатылып кеткен, жокко чыгарууга болбойт.",
@@ -275,7 +284,7 @@ ru:{
  h_new:"Новая продажа",h_hist:"История",total_l:"Итого:",finish:"Оформить продажу",no_stock:"Недостаточно на складе",cart_empty:"Выберите товар",
  tot_line:"Всего: {0} операций, {1}",n_items:"{0} поз.",debt_pill:"долг {0}",paid_pill:"оплачено",no_rec:"Записей пока нет",
  o_sale:"Новая продажа",o_buy:"Новый приход",o_date:"Дата",o_cust:"Клиент",o_sup:"Поставщик",o_addnew:"+ Добавить нового…",o_newname:"Новое имя",o_cust_ph:"Имя клиента",o_sup_ph:"Название поставщика",
- o_goods:"Товары",o_addline:"+ Добавить товар",o_qty:"Кол-во",o_psell:"Цена",o_pbuy:"Закуп",o_sum:"Итого",o_paid:"Оплачено",o_debt:"Останется долг: {0}",o_over:"Оплата не может быть больше суммы.",o_full:"Оплачено полностью.",
+ o_goods:"Товары",o_addline:"+ Добавить товар",o_qty:"Кол-во",o_psell:"Цена",o_pbuy:"Закуп",o_sum:"Итого",o_disc:"Скидка",o_disc_sum:"После скидки",o_paid:"Оплачено",o_debt:"Останется долг: {0}",o_over:"Оплата не может быть больше суммы.",o_full:"Оплачено полностью.",
  e_qty:"Укажите количество для каждого товара.",e_price:"Укажите цену.",e_short:"«{0}» не хватает: на складе {1} {2}.",e_paid:"Сумма оплаты должна быть от 0 до общей суммы.",e_newname:"Введите имя.",
  e_pick_c:"Выберите клиента или оплатите полностью.",e_pick_s:"Выберите поставщика или оплатите полностью.",sale_saved:"Продажа сохранена",buy_saved:"Приход сохранён",need_prod:"Сначала добавьте товар",
  v_sale:"Продажа · {0}",v_buy:"Приход · {0}",v_paid:"Оплачено: {0}",v_debt:" · долг: {0}",v_profit:" · прибыль: {0}",cancel:"Отменить операцию",cancelled:"Отменено",e_sold:"«{0}» уже продан из этого прихода, отмена невозможна.",
@@ -325,7 +334,7 @@ kk:{
  h_new:"Жаңа сату",h_hist:"Тарих",total_l:"Жалпы сома:",finish:"Сатуды аяқтау",no_stock:"Қоймада жеткіліксіз",cart_empty:"Тауар таңдаңыз",
  tot_line:"Барлығы: {0} операция, {1}",n_items:"{0} тауар",debt_pill:"қарыз {0}",paid_pill:"төленді",no_rec:"Әзірше жазба жоқ",
  o_sale:"Жаңа сату",o_buy:"Жаңа кіріс",o_date:"Күні",o_cust:"Клиент",o_sup:"Жеткізуші",o_addnew:"+ Жаңа қосу…",o_newname:"Жаңа ат",o_cust_ph:"Клиенттің аты",o_sup_ph:"Жеткізушінің аты",
- o_goods:"Тауарлар",o_addline:"+ Тауар қосу",o_qty:"Саны",o_psell:"Сату",o_pbuy:"Кіріс",o_sum:"Жалпы",o_paid:"Төленген сома",o_debt:"Қарыз болып қалады: {0}",o_over:"Төлем сомадан көп болмауы керек.",o_full:"Толық төленді.",
+ o_goods:"Тауарлар",o_addline:"+ Тауар қосу",o_qty:"Саны",o_psell:"Сату",o_pbuy:"Кіріс",o_sum:"Жалпы",o_disc:"Жеңілдік",o_disc_sum:"Жеңілдіктен кейін",o_paid:"Төленген сома",o_debt:"Қарыз болып қалады: {0}",o_over:"Төлем сомадан көп болмауы керек.",o_full:"Толық төленді.",
  e_qty:"Әр тауардың санын енгізіңіз.",e_price:"Бағасын енгізіңіз.",e_short:"«{0}» жеткіліксіз: қоймада {1} {2}.",e_paid:"Төленген сома 0 мен жалпы соманың арасында болсын.",e_newname:"Жаңа адамның атын жазыңыз.",
  e_pick_c:"Клиентті таңдаңыз немесе толық төлеңіз.",e_pick_s:"Жеткізушіні таңдаңыз немесе толық төлеңіз.",sale_saved:"Сату сақталды",buy_saved:"Кіріс сақталды",need_prod:"Алдымен тауар қосыңыз",
  v_sale:"Сату · {0}",v_buy:"Кіріс · {0}",v_paid:"Төленді: {0}",v_debt:" · қарыз: {0}",v_profit:" · пайда: {0}",cancel:"Операцияны болдырмау",cancelled:"Болдырмалды",e_sold:"«{0}» бұл кірістен кейін сатылып кеткен, болдырмауға болмайды.",
@@ -411,11 +420,12 @@ Object.assign(T.kk,{
 /*I18N9*/Object.assign(T.ky,{srv_newer:"Башка телефондон жаңыраак маалымат жүктөлдү",srv_off:"Сервер жеткиликсиз. Интернетти текшериңиз",srv_exists:"Бул логин бош эмес, башкасын тандаңыз",srv_for_n:"Логинди, купуя сөздү жана жаңы паролду жазыңыз.",srv_load:"Маалымат жүктөлүүдө…",a_reg_n_srv:"Ар бир ишкер серверде өзүнчө склад алат. Адегенде уюм маалыматын толтуруңуз.",rst_note2_srv:"Аккаунт жана анын бардык маалыматы серверден өчүрүлөт. Бул бардык телефондорго тиешелүү. Ырастоо үчүн паролду жазыңыз.",a_invite:"Чакыруу коду",a_invite_ph:"Ээсинен код алыңыз",a_invite_bad:"Чакыруу коду туура эмес",a_inv_title:"Чакыруу коддору",a_inv_new:"Жаңы код түзүү",a_inv_empty:"Коддор жок. Жаңысын түзүңүз.",a_inv_copy:"Көчүрүлдү",a_inv_del:"Өчүрүү",a_inv_menu:"Чакыруу коддору",a_inv_menu_s:"Жаңы колдонуучуларды катталуу коддору менен чакыруу",a_inv_req:"Код суроо",a_inv_wa:"Салам! Мен Наш Склад программасына катталгым келет. Мага чакыруу кодун жөнөтүп бериңизчи."});
 Object.assign(T.ru,{srv_newer:"Загружены более новые данные с другого телефона",srv_off:"Сервер недоступен. Проверьте интернет",srv_exists:"Такой логин уже занят, выберите другой",srv_for_n:"Введите логин, секретное слово и новый пароль.",srv_load:"Загрузка данных…",a_reg_n_srv:"Каждый предприниматель получает на сервере свой отдельный склад. Сначала заполните данные организации.",rst_note2_srv:"Аккаунт и все его данные будут удалены с сервера. Это касается всех телефонов. Для подтверждения введите пароль.",a_invite:"Код приглашения",a_invite_ph:"Получите код у владельца",a_invite_bad:"Неверный код приглашения",a_inv_title:"Коды приглашений",a_inv_new:"Создать новый код",a_inv_empty:"Кодов нет. Создайте новый.",a_inv_copy:"Скопировано",a_inv_del:"Удалить",a_inv_menu:"Коды приглашений",a_inv_menu_s:"Пригласите новых пользователей кодом регистрации",a_inv_req:"Запросить код",a_inv_wa:"Здравствуйте! Хочу зарегистрироваться в Наш Склад. Пришлите, пожалуйста, код приглашения."});
 Object.assign(T.kk,{srv_newer:"Басқа телефоннан жаңарақ деректер жүктелді",srv_off:"Сервер қолжетімсіз. Интернетті тексеріңіз",srv_exists:"Бұл логин бос емес, басқасын таңдаңыз",srv_for_n:"Логинді, құпия сөзді және жаңа парольді жазыңыз.",srv_load:"Деректер жүктелуде…",a_reg_n_srv:"Әр кәсіпкер серверде жеке қойма алады. Алдымен ұйым мәліметтерін толтырыңыз.",rst_note2_srv:"Аккаунт пен оның барлық деректері серверден жойылады. Бұл барлық телефондарға қатысты. Растау үшін құпия сөзді жазыңыз.",a_invite:"Шақыру коды",a_invite_ph:"Иесінен код алыңыз",a_invite_bad:"Шақыру коды дұрыс емес",a_inv_title:"Шақыру кодтары",a_inv_new:"Жаңа код жасау",a_inv_empty:"Кодтар жоқ. Жаңасын жасаңыз.",a_inv_copy:"Көшірілді",a_inv_del:"Жою",a_inv_menu:"Шақыру кодтары",a_inv_menu_s:"Жаңа пайдаланушыларды тіркеу кодымен шақырыңыз",a_inv_req:"Код сұрау",a_inv_wa:"Сәлеметсіз бе! Мен Наш Склад бағдарламасына тіркелгім келеді. Маған шақыру кодын жіберіңізші."});
-Object.assign(T.ky,{adm_menu:"Ишкерлер",adm_menu_s:"Колдонуучуларды башкаруу жана төлөм",adm_title:"Ишкерлер",adm_none:"Катталган ишкерлер жок",adm_block:"Бөгөттөө",adm_unblock:"Бөгөттөн чыгаруу",adm_del:"Өчүрүү",adm_extend:"Мөөнөт узартуу",adm_ext_days:"Канча күнгө узартуу?",adm_blocked:"Бөгөттөлгөн",adm_active:"Активдүү",adm_expired:"Мөөнөтү өткөн",adm_paid_until:"Төлөм мөөнөтү:",adm_no_pay:"Төлөм белгиленген эмес",adm_inv_code:"Чакыруу коду:",adm_reg_date:"Катталган:",adm_del_ok:"Колдонуучу өчүрүлдү",adm_block_ok:"Бөгөттөлдү",adm_unblock_ok:"Бөгөттөн чыгарылды",adm_ext_ok:"Мөөнөт узартылды",adm_del_q:"Бул колдонуучуну жана анын бардык маалыматын өчүрөсүзбү?",adm_confirm:"Ырастоо",bl_banner:"Аккаунтуңуз бөгөттөлгөн. Администраторго кайрылыңыз.",exp_banner:"Төлөңүз, улантуу үчүн. Администраторго кайрылыңыз.",exp_warn:"Төлөм мөөнөтү {0} күндөн кийин бүтөт!",adm_set_date:"Дата коюу",adm_set_date_ok:"Дата коюлду",adm_pick_date:"Качанга чейин?",adm_err:"Ката! Кайра аракет кылыңыз",ws_menu:"Оптовиктер",ws_menu_s:"Оптовик заявкаларды башкаруу",ws_title:"Оптовиктер",ws_none:"Оптовик заявкалар жок",ws_approve:"Ырастоо",ws_del:"Өчүрүү",ws_approved:"Ырасталган",ws_pending:"Күтүүдө",ws_name:"Аты:",ws_city:"Шаар:",ws_phone:"WhatsApp:",ws_date:"Катталган:",ws_approve_ok:"Оптовик ырасталды",ws_del_ok:"Оптовик өчүрүлдү",ws_del_q:"Бул оптовикти өчүрөсүзбү?"});
-Object.assign(T.ru,{adm_menu:"Предприниматели",adm_menu_s:"Управление пользователями и оплата",adm_title:"Предприниматели",adm_none:"Зарегистрированных предпринимателей нет",adm_block:"Заблокировать",adm_unblock:"Разблокировать",adm_del:"Удалить",adm_extend:"Продлить",adm_ext_days:"На сколько дней продлить?",adm_blocked:"Заблокирован",adm_active:"Активный",adm_expired:"Просрочен",adm_paid_until:"Оплата до:",adm_no_pay:"Оплата не установлена",adm_inv_code:"Код приглашения:",adm_reg_date:"Зарегистрирован:",adm_del_ok:"Пользователь удалён",adm_block_ok:"Заблокирован",adm_unblock_ok:"Разблокирован",adm_ext_ok:"Срок продлён",adm_del_q:"Удалить этого пользователя и все его данные?",adm_confirm:"Подтвердить",bl_banner:"Ваш аккаунт заблокирован. Обратитесь к администратору.",exp_banner:"Оплатите, чтобы продолжить. Обратитесь к администратору.",exp_warn:"Срок оплаты истекает через {0} дн.!",adm_set_date:"Указать дату",adm_set_date_ok:"Дата установлена",adm_pick_date:"До какого числа?",adm_err:"Ошибка! Попробуйте ещё раз",ws_menu:"Оптовики",ws_menu_s:"Управление заявками оптовиков",ws_title:"Оптовики",ws_none:"Заявок оптовиков нет",ws_approve:"Одобрить",ws_del:"Удалить",ws_approved:"Одобрен",ws_pending:"Ожидает",ws_name:"Имя:",ws_city:"Город:",ws_phone:"WhatsApp:",ws_date:"Зарегистрирован:",ws_approve_ok:"Оптовик одобрен",ws_del_ok:"Оптовик удалён",ws_del_q:"Удалить этого оптовика?"});
-Object.assign(T.kk,{adm_menu:"Кәсіпкерлер",adm_menu_s:"Пайдаланушыларды басқару және төлем",adm_title:"Кәсіпкерлер",adm_none:"Тіркелген кәсіпкерлер жоқ",adm_block:"Бұғаттау",adm_unblock:"Бұғаттан шығару",adm_del:"Жою",adm_extend:"Мерзімін ұзарту",adm_ext_days:"Неше күнге ұзарту?",adm_blocked:"Бұғатталған",adm_active:"Белсенді",adm_expired:"Мерзімі өткен",adm_paid_until:"Төлем мерзімі:",adm_no_pay:"Төлем белгіленбеген",adm_inv_code:"Шақыру коды:",adm_reg_date:"Тіркелген:",adm_del_ok:"Пайдаланушы жойылды",adm_block_ok:"Бұғатталды",adm_unblock_ok:"Бұғаттан шығарылды",adm_ext_ok:"Мерзім ұзартылды",adm_del_q:"Бұл пайдаланушы мен оның барлық деректерін жоясыз ба?",adm_confirm:"Растау",bl_banner:"Аккаунтыңыз бұғатталған. Әкімшіге хабарласыңыз.",exp_banner:"Жалғастыру үшін төлеңіз. Әкімшіге хабарласыңыз.",exp_warn:"Төлем мерзімі {0} күннен кейін аяқталады!",adm_set_date:"Күнін белгілеу",adm_set_date_ok:"Күні белгіленді",adm_pick_date:"Қай күнге дейін?",adm_err:"Қате! Қайта әрекеттеніңіз",ws_menu:"Көтерме сатып алушылар",ws_menu_s:"Көтерме өтінімдерді басқару",ws_title:"Көтерме сатып алушылар",ws_none:"Көтерме өтінімдер жоқ",ws_approve:"Мақұлдау",ws_del:"Жою",ws_approved:"Мақұлданған",ws_pending:"Күтуде",ws_name:"Аты:",ws_city:"Қала:",ws_phone:"WhatsApp:",ws_date:"Тіркелген:",ws_approve_ok:"Көтерме сатып алушы мақұлданды",ws_del_ok:"Көтерме сатып алушы жойылды",ws_del_q:"Бұл көтерме сатып алушыны жоясыз ба?"});
+Object.assign(T.ky,{adm_menu:"Ишкерлер",adm_menu_s:"Колдонуучуларды башкаруу жана төлөм",adm_title:"Ишкерлер",adm_none:"Катталган ишкерлер жок",adm_block:"Бөгөттөө",adm_unblock:"Бөгөттөн чыгаруу",adm_del:"Өчүрүү",adm_extend:"Мөөнөт узартуу",adm_ext_days:"Канча күнгө узартуу?",adm_blocked:"Бөгөттөлгөн",adm_active:"Активдүү",adm_expired:"Мөөнөтү өткөн",adm_paid_until:"Төлөм мөөнөтү:",adm_no_pay:"Төлөм белгиленген эмес",adm_inv_code:"Чакыруу коду:",adm_reg_date:"Катталган:",adm_del_ok:"Колдонуучу өчүрүлдү",adm_block_ok:"Бөгөттөлдү",adm_unblock_ok:"Бөгөттөн чыгарылды",adm_ext_ok:"Мөөнөт узартылды",adm_del_q:"Бул колдонуучуну жана анын бардык маалыматын өчүрөсүзбү?",adm_confirm:"Ырастоо",bl_banner:"Аккаунтуңуз бөгөттөлгөн. Администраторго кайрылыңыз.",exp_banner:"Төлөңүз, улантуу үчүн. Администраторго кайрылыңыз.",exp_warn:"Төлөм мөөнөтү {0} күндөн кийин бүтөт!",adm_set_date:"Дата коюу",adm_set_date_ok:"Дата коюлду",adm_pick_date:"Качанга чейин?",adm_err:"Ката! Кайра аракет кылыңыз",adm_total:"Бардыгы",ws_menu:"Оптовиктер",ws_menu_s:"Оптовик заявкаларды башкаруу",ws_title:"Оптовиктер",ws_none:"Оптовик заявкалар жок",ws_approve:"Ырастоо",ws_del:"Өчүрүү",ws_approved:"Ырасталган",ws_pending:"Күтүүдө",ws_name:"Аты:",ws_city:"Шаар:",ws_phone:"WhatsApp:",ws_date:"Катталган:",ws_approve_ok:"Оптовик ырасталды",ws_del_ok:"Оптовик өчүрүлдү",ws_del_q:"Бул оптовикти өчүрөсүзбү?"});
+Object.assign(T.ru,{adm_menu:"Предприниматели",adm_menu_s:"Управление пользователями и оплата",adm_title:"Предприниматели",adm_none:"Зарегистрированных предпринимателей нет",adm_block:"Заблокировать",adm_unblock:"Разблокировать",adm_del:"Удалить",adm_extend:"Продлить",adm_ext_days:"На сколько дней продлить?",adm_blocked:"Заблокирован",adm_active:"Активный",adm_expired:"Просрочен",adm_paid_until:"Оплата до:",adm_no_pay:"Оплата не установлена",adm_inv_code:"Код приглашения:",adm_reg_date:"Зарегистрирован:",adm_del_ok:"Пользователь удалён",adm_block_ok:"Заблокирован",adm_unblock_ok:"Разблокирован",adm_ext_ok:"Срок продлён",adm_del_q:"Удалить этого пользователя и все его данные?",adm_confirm:"Подтвердить",bl_banner:"Ваш аккаунт заблокирован. Обратитесь к администратору.",exp_banner:"Оплатите, чтобы продолжить. Обратитесь к администратору.",exp_warn:"Срок оплаты истекает через {0} дн.!",adm_set_date:"Указать дату",adm_set_date_ok:"Дата установлена",adm_pick_date:"До какого числа?",adm_err:"Ошибка! Попробуйте ещё раз",adm_total:"Всего",ws_menu:"Оптовики",ws_menu_s:"Управление заявками оптовиков",ws_title:"Оптовики",ws_none:"Заявок оптовиков нет",ws_approve:"Одобрить",ws_del:"Удалить",ws_approved:"Одобрен",ws_pending:"Ожидает",ws_name:"Имя:",ws_city:"Город:",ws_phone:"WhatsApp:",ws_date:"Зарегистрирован:",ws_approve_ok:"Оптовик одобрен",ws_del_ok:"Оптовик удалён",ws_del_q:"Удалить этого оптовика?"});
+Object.assign(T.kk,{adm_menu:"Кәсіпкерлер",adm_menu_s:"Пайдаланушыларды басқару және төлем",adm_title:"Кәсіпкерлер",adm_none:"Тіркелген кәсіпкерлер жоқ",adm_block:"Бұғаттау",adm_unblock:"Бұғаттан шығару",adm_del:"Жою",adm_extend:"Мерзімін ұзарту",adm_ext_days:"Неше күнге ұзарту?",adm_blocked:"Бұғатталған",adm_active:"Белсенді",adm_expired:"Мерзімі өткен",adm_paid_until:"Төлем мерзімі:",adm_no_pay:"Төлем белгіленбеген",adm_inv_code:"Шақыру коды:",adm_reg_date:"Тіркелген:",adm_del_ok:"Пайдаланушы жойылды",adm_block_ok:"Бұғатталды",adm_unblock_ok:"Бұғаттан шығарылды",adm_ext_ok:"Мерзім ұзартылды",adm_del_q:"Бұл пайдаланушы мен оның барлық деректерін жоясыз ба?",adm_confirm:"Растау",bl_banner:"Аккаунтыңыз бұғатталған. Әкімшіге хабарласыңыз.",exp_banner:"Жалғастыру үшін төлеңіз. Әкімшіге хабарласыңыз.",exp_warn:"Төлем мерзімі {0} күннен кейін аяқталады!",adm_set_date:"Күнін белгілеу",adm_set_date_ok:"Күні белгіленді",adm_pick_date:"Қай күнге дейін?",adm_err:"Қате! Қайта әрекеттеніңіз",adm_total:"Барлығы",ws_menu:"Көтерме сатып алушылар",ws_menu_s:"Көтерме өтінімдерді басқару",ws_title:"Көтерме сатып алушылар",ws_none:"Көтерме өтінімдер жоқ",ws_approve:"Мақұлдау",ws_del:"Жою",ws_approved:"Мақұлданған",ws_pending:"Күтуде",ws_name:"Аты:",ws_city:"Қала:",ws_phone:"WhatsApp:",ws_date:"Тіркелген:",ws_approve_ok:"Көтерме сатып алушы мақұлданды",ws_del_ok:"Көтерме сатып алушы жойылды",ws_del_q:"Бұл көтерме сатып алушыны жоясыз ба?"});
 Object.assign(T.ky,{cart_added:"Себетке кошулду",basket:"Себет",basket_empty:"Себет бош",cart_ok:"Даяр"});Object.assign(T.ru,{cart_added:"Добавлено в корзину",basket:"Корзина",basket_empty:"Корзина пуста",cart_ok:"Готово"});Object.assign(T.kk,{cart_added:"Себетке қосылды",basket:"Себет",basket_empty:"Себет бос",cart_ok:"Дайын"});
-Object.assign(T.ky,{rg_city:"Шаар",rg_city_ph:"Мисалы, Бишкек",rg_market:"Базар",rg_row:"Өтмөк",rg_spot:"Сатуу орду",rg_spot_ph:"Контейнер 5, Дүкөн, Бутик…",rg_spots:"Контейнер |Дүкөн |Бутик |Павильон |Сатуу чекити "});Object.assign(T.ru,{rg_city:"Город",rg_city_ph:"Например, Бишкек",rg_market:"Рынок",rg_row:"Проход",rg_spot:"Место продажи",rg_spot_ph:"Контейнер 5, Магазин, Бутик…",rg_spots:"Контейнер |Магазин |Бутик |Павильон |Точка "});Object.assign(T.kk,{rg_city:"Қала",rg_city_ph:"Мысалы, Алматы",rg_market:"Базар",rg_row:"Өткел",rg_spot:"Сату орны",rg_spot_ph:"Контейнер 5, Дүкен, Бутик…",rg_spots:"Контейнер |Дүкен |Бутик |Павильон |Сату нүктесі "});
+Object.assign(T.ky,{notif_title:"Билдирмелер",notif_empty:"Жаңы билдирме жок",notif_ws:"Оптовик заявкасы",notif_paid:"Төлөм заявкасы",notif_from:"ден"});Object.assign(T.ru,{notif_title:"Уведомления",notif_empty:"Новых уведомлений нет",notif_ws:"Заявка оптовика",notif_paid:"Заявка на оплату",notif_from:"из"});Object.assign(T.kk,{notif_title:"Хабарламалар",notif_empty:"Жаңа хабарлама жоқ",notif_ws:"Көтерме өтінімі",notif_paid:"Төлем өтінімі",notif_from:"ден"});
+Object.assign(T.ky,{rg_city:"Шаар",rg_city_ph:"Мисалы, Бишкек",rg_market:"Базар",rg_row:"Өтмөк",rg_spot:"Сатуу орду",rg_spot_ph:"Контейнер 5, Дүкөн, Бутик…",rg_spots:"Контейнер |Дүкөн |Бутик |Павильон |Сатуу чекити ",cur_lbl:"Валюта",cur_ph:"Мисалы, сом, тенге, рубль"});Object.assign(T.ru,{rg_city:"Город",rg_city_ph:"Например, Бишкек",rg_market:"Рынок",rg_row:"Проход",rg_spot:"Место продажи",rg_spot_ph:"Контейнер 5, Магазин, Бутик…",rg_spots:"Контейнер |Магазин |Бутик |Павильон |Точка ",cur_lbl:"Валюта",cur_ph:"Например, сом, тенге, рубль"});Object.assign(T.kk,{rg_city:"Қала",rg_city_ph:"Мысалы, Алматы",rg_market:"Базар",rg_row:"Өткел",rg_spot:"Сату орны",rg_spot_ph:"Контейнер 5, Дүкен, Бутик…",rg_spots:"Контейнер |Дүкен |Бутик |Павильон |Сату нүктесі ",cur_lbl:"Валюта",cur_ph:"Мысалы, сом, теңге, рубль"});
 Object.assign(T.ky,{low_all:"Тизме боюнча киреше",low_add:"киреше кошуу"});Object.assign(T.ru,{low_all:"Приход по списку",low_add:"добавить приход"});Object.assign(T.kk,{low_all:"Тізім бойынша кіріс",low_add:"кіріс қосу"});
 Object.assign(T.ky,{lab_sha1:"Бөлүшүү",lab_pr1:"Басуу"});Object.assign(T.ru,{lab_sha1:"Поделиться",lab_pr1:"Напечатать"});Object.assign(T.kk,{lab_sha1:"Бөлісу",lab_pr1:"Басып шығару"});
 Object.assign(T.ky,{app_update:"Жаңы версия жеткиликтүү",app_update_btn:"Жаңыртуу"});
@@ -439,9 +449,9 @@ Object.assign(T.kk,{sz_std:"Стандарт",sz_own:"Өзім таңдаймы�
 Object.assign(T.ru,{lab_t:"Товар сохранён",lab_ask:"Сгенерированы QR-коды: {0} шт. Напечатать этикетки?",lab_print:"Напечатать этикетки",lab_later:"Позже",lab_share:"Поделиться"});
 Object.assign(T.ky,{lab_t:"Товар сакталды",lab_ask:"QR-коддор түзүлдү: {0} даана. Этикеткаларды басып чыгарасызбы?",lab_print:"Этикеткаларды басуу",lab_later:"Кийин",lab_share:"Бөлүшүү"});
 Object.assign(T.kk,{lab_t:"Тауар сақталды",lab_ask:"QR-кодтар жасалды: {0} дана. Жапсырмаларды басып шығарасыз ба?",lab_print:"Жапсырмаларды басу",lab_later:"Кейін",lab_share:"Бөлісу"});
-Object.assign(T.ru,{e_cphone:"Укажите номер телефона клиента, чтобы напоминать о долге",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
-Object.assign(T.ky,{e_cphone:"Карыз эскертүү үчүн кардардын телефон номерин жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
-Object.assign(T.kk,{e_cphone:"Қарызды еске салу үшін клиенттің телефон нөмірін жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)"});
+Object.assign(T.ru,{e_cphone:"Укажите номер телефона клиента, чтобы напоминать о долге",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Позвонить"});
+Object.assign(T.ky,{e_cphone:"Карыз эскертүү үчүн кардардын телефон номерин жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Чалуу"});
+Object.assign(T.kk,{e_cphone:"Қарызды еске салу үшін клиенттің телефон нөмірін жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Қоңырау шалу"});
 Object.assign(T.ky,{a_reg:"Катталуу",a_forgot:"Паролду унуттуңузбу?",a_rec:"Купуя сөз (паролду калыбына келтирүү үчүн)",a_rec_n:"Милдеттүү эмес, бирок паролду унутсаңыз өзүңүз калыбына келтире аласыз. Сөздү эсиңизде сактаңыз.",a_rec_set:"коюлган, бош калтырыңыз",
  a_reg_n:"Бул телефондо бир гана ээси иштейт. Эгер бул жерден катталсаңыз, учурдагы аккаунт жана анын бардык маалыматы ушул телефондо алмаштырылат.",a_reg_n2:"Логин жана пароль ойлоп табыңыз.",a_pw_lat:"Латын тамгалары жана цифралар",a_pw_lat_err:"Пароль латын тамгалары жана цифралар гана болушу керек",
  a_for_n:"Купуя сөздү киргизип, жаңы пароль коюңуз.",a_for_none:"Ээси үчүн купуя сөз коюлган эмес. Кирген түзмөктө «Башка», «Логин жана пароль» бөлүмүнөн купуя сөз же жаңы пароль коюңуз.",a_for_staff:"Кызматкер болсоңуз, ээсинен жаңы пароль коюп берүүсүн сурануңуз."});
@@ -457,7 +467,7 @@ Object.assign(T.ky,{tab_orders:"Заявкалар",ti_orders:"Заявкала�
  ord_none:"Заявка жок",ord_lines:"{0} поз., {1} даана",ord_title:"Заявка №{0}",st_new:"Жаңы",st_pick:"Жыйналууда",st_ready:"Даяр",st_done:"Берилди",
  ord_start:"Жыйноону баштоо",ord_ready:"Баары жыйналды",ord_back:"Жыйноого кайтаруу",ord_issue:"Берүү жана сатуу катары жазуу",ord_paid:"Кардар төлөгөн",ord_issued:"Заявка берилди, сатуу жазылды",
  ord_picked:"Жыйналды {0} / {1}",ord_have:"складда {0}",ord_short:"жетишпейт {0}",ord_shortn:"товар жетишпейт: {0} поз.",ord_notall:"Бардык позицияларды жыйналды деп белгилеңиз",ord_copy:"Тизмени көчүрүү",ord_del:"Заявканы өчүрүү",
- mod_colors:"{0} түс",mod_total:"бардыгы {0}",mod_sel:"тандалды {0}",no_color:"түсү жок",mod_sizes:"{0} размер",
+ mod_colors:"{0} түс",mod_total:"бардыгы {0}",mod_sel:"тандалды {0}",no_color:"түсү жок",mod_sizes:"{0} размер",cover_set:"Мукаба сүрөт",cover_del:"Мукабаны алып салуу",
  p_photo_add:"Сүрөт",p_photo_del:"Сүрөттү алып салуу",p_photo_note:"Сүрөт моделдин ушул түсүнө тиешелүү жана бардык кызматкерлерге көрүнөт.",p_photo_err:"Сүрөт жүктөлгөн жок",p_more:"Сактоо жана түс кошуу",
  usr_role_k:"Складчы",usr_note:"Сатуучу сатуу жана товар көрөт. Складчы заявка кабыл алып, жыйнайт. Кирим баасын, пайданы, расходду жана жөндөөлөрдү көрө албайт."});
 
@@ -466,7 +476,7 @@ Object.assign(T.ru,{tab_orders:"Заявки",ti_orders:"Заявки",m_ordr:"�
  ord_none:"Заявок нет",ord_lines:"{0} поз., {1} шт.",ord_title:"Заявка №{0}",st_new:"Новая",st_pick:"Сборка",st_ready:"Готова",st_done:"Выдана",
  ord_start:"Начать сборку",ord_ready:"Всё собрано",ord_back:"Вернуть в сборку",ord_issue:"Выдать и оформить продажу",ord_paid:"Оплачено клиентом",ord_issued:"Заявка выдана, продажа оформлена",
  ord_picked:"Собрано {0} из {1}",ord_have:"на складе {0}",ord_short:"не хватает {0}",ord_shortn:"не хватает товара: {0} поз.",ord_notall:"Отметьте все позиции собранными",ord_copy:"Скопировать список",ord_del:"Удалить заявку",
- mod_colors:"{0} цв.",mod_total:"всего {0}",mod_sel:"выбрано {0}",no_color:"без цвета",mod_sizes:"{0} разм.",
+ mod_colors:"{0} цв.",mod_total:"всего {0}",mod_sel:"выбрано {0}",no_color:"без цвета",mod_sizes:"{0} разм.",cover_set:"Обложка",cover_del:"Убрать обложку",
  p_photo_add:"Фото",p_photo_del:"Убрать фото",p_photo_note:"Фото относится к этому цвету модели и видно всем сотрудникам.",p_photo_err:"Не удалось загрузить фото",p_more:"Сохранить и добавить цвет",
  usr_role_k:"Кладовщик",usr_note:"Продавец видит продажи и товары. Кладовщик принимает заявки и собирает их. Закупочные цены, прибыль, расходы и настройки им недоступны."});
 Object.assign(T.kk,{tab_orders:"Өтінімдер",ti_orders:"Өтінімдер",m_ordr:"Өтінімдер",m_ordr_s:"Тапсырыс қабылдау және жинау",
@@ -474,7 +484,7 @@ Object.assign(T.kk,{tab_orders:"Өтінімдер",ti_orders:"Өтінімде�
  ord_none:"Өтінім жоқ",ord_lines:"{0} поз., {1} дана",ord_title:"Өтінім №{0}",st_new:"Жаңа",st_pick:"Жиналуда",st_ready:"Дайын",st_done:"Берілді",
  ord_start:"Жинауды бастау",ord_ready:"Бәрі жиналды",ord_back:"Жинауға қайтару",ord_issue:"Беру және сатуды рәсімдеу",ord_paid:"Клиент төледі",ord_issued:"Өтінім берілді, сату рәсімделді",
  ord_picked:"Жиналды {0} / {1}",ord_have:"қоймада {0}",ord_short:"жетіспейді {0}",ord_shortn:"тауар жетіспейді: {0} поз.",ord_notall:"Барлық позицияларды жиналды деп белгілеңіз",ord_copy:"Тізімді көшіру",ord_del:"Өтінімді жою",
- mod_colors:"{0} түс",mod_total:"барлығы {0}",mod_sel:"таңдалды {0}",no_color:"түссіз",mod_sizes:"{0} өлшем",
+ mod_colors:"{0} түс",mod_total:"барлығы {0}",mod_sel:"таңдалды {0}",no_color:"түссіз",mod_sizes:"{0} өлшем",cover_set:"Мұқаба фото",cover_del:"Мұқабаны алып тастау",
  p_photo_add:"Фото",p_photo_del:"Фотоны алып тастау",p_photo_note:"Фото осы модельдің осы түсіне тиесілі және барлық қызметкерлерге көрінеді.",p_photo_err:"Фото жүктелмеді",p_more:"Сақтау және түс қосу",
  usr_role_k:"Қоймашы",usr_note:"Сатушы сату мен тауарларды көреді. Қоймашы өтінімдерді қабылдап, жинайды. Сатып алу бағасы, пайда, шығындар мен баптаулар оларға қолжетімсіз."});
 let unlocked=false,lastGate="",fails=0,lockUntil=0,role="owner";
@@ -511,7 +521,7 @@ function welcomeScreen(){
 let regData=null;
 function regModal(){
   const d=regData||{city:"",market:"",row:"",spot:"",invite:"",shopName:"",phone:"",wa:""};
-  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t(SRV?"a_reg_n_srv":"a_reg_n"))}</div>${SRV?`<label>${esc(t("a_invite"))}<div style="display:flex;gap:8px"><input id="rg-invite" placeholder="${esc(t("a_invite_ph"))}" autocomplete="off" value="${esc(d.invite||"")}" style="flex:1"><a href="https://wa.me/996707407761?text=${encodeURIComponent(t("a_inv_wa"))}" target="_blank" class="btn ghost" style="white-space:nowrap;padding:8px 12px;font-size:13px;text-decoration:none;display:flex;align-items:center">${esc(t("a_inv_req"))}</a></div></label>`:""}<label>${esc(t("biz_name"))}<input id="rg-shop" autocomplete="off" value="${esc(d.shopName||"")}"></label><label>${esc(t("rg_city"))}<input id="rg-city" placeholder="${esc(t("rg_city_ph"))}" autocomplete="off" value="${esc(d.city)}"></label><label>${esc(t("rg_market"))}<input id="rg-market" autocomplete="off" value="${esc(d.market)}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="rg-row" autocomplete="off" value="${esc(d.row)}"></label><label>${esc(t("rg_spot"))}<input id="rg-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" autocomplete="off" value="${esc(d.spot)}">${spotList()}</label></div><label>${esc(t("biz_phone"))}<input id="rg-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456" value="${esc(d.phone||"")}"></label><label>WhatsApp<input id="rg-wa" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456" value="${esc(d.wa||"")}"></label><hr style="border:none;border-top:1px solid var(--brd);margin:4px 0"><div class="note">${esc(t("a_reg_n2"))}</div><label>${esc(t("a_login"))}<input id="rg-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>${esc(t("a_pw"))}<input id="rg-pw" type="password" autocomplete="new-password" placeholder="${esc(t("a_pw_lat"))}"></label><label>${esc(t("a_pw2"))}<input id="rg-pw2" type="password" autocomplete="new-password"></label><label>${esc(t("a_rec"))}<input id="rg-rec" autocomplete="off"></label><div class="note">${esc(t("a_rec_n"))}</div><label>${esc(t("a_email"))}<input id="rg-email" type="email" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="${esc(t("a_email_ph"))}"></label><div class="note">${esc(t("a_email_n"))}</div><div class="err" id="err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="doregister">${esc(t("a_create"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button></div>`);
+  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t(SRV?"a_reg_n_srv":"a_reg_n"))}</div>${SRV?`<label>${esc(t("a_invite"))}<div style="display:flex;gap:8px"><input id="rg-invite" placeholder="${esc(t("a_invite_ph"))}" autocomplete="off" value="${esc(d.invite||"")}" style="flex:1"><a href="https://wa.me/996707407761?text=${encodeURIComponent(t("a_inv_wa"))}" target="_blank" class="btn ghost" style="white-space:nowrap;padding:8px 12px;font-size:13px;text-decoration:none;display:flex;align-items:center">${esc(t("a_inv_req"))}</a></div></label>`:""}<label>${esc(t("biz_name"))}<input id="rg-shop" autocomplete="off" value="${esc(d.shopName||"")}"></label><label>${esc(t("rg_city"))}<input id="rg-city" placeholder="${esc(t("rg_city_ph"))}" autocomplete="off" value="${esc(d.city)}"></label><label>${esc(t("cur_lbl"))}<input id="rg-cur" placeholder="${esc(t("cur_ph"))}" autocomplete="off" value="${esc(d.cur||"")}"></label><label>${esc(t("rg_market"))}<input id="rg-market" autocomplete="off" value="${esc(d.market)}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="rg-row" autocomplete="off" value="${esc(d.row)}"></label><label>${esc(t("rg_spot"))}<input id="rg-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" autocomplete="off" value="${esc(d.spot)}">${spotList()}</label></div><label>${esc(t("biz_phone"))}<input id="rg-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456" value="${esc(d.phone||"")}"></label><label>WhatsApp<input id="rg-wa" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456" value="${esc(d.wa||"")}"></label><hr style="border:none;border-top:1px solid var(--brd);margin:4px 0"><div class="note">${esc(t("a_reg_n2"))}</div><label>${esc(t("a_login"))}<input id="rg-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>${esc(t("a_pw"))}<input id="rg-pw" type="password" autocomplete="new-password" placeholder="${esc(t("a_pw_lat"))}"></label><label>${esc(t("a_pw2"))}<input id="rg-pw2" type="password" autocomplete="new-password"></label><label>${esc(t("a_rec"))}<input id="rg-rec" autocomplete="off"></label><div class="note">${esc(t("a_rec_n"))}</div><label>${esc(t("a_email"))}<input id="rg-email" type="email" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="${esc(t("a_email_ph"))}"></label><div class="note">${esc(t("a_email_n"))}</div><div class="err" id="err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="doregister">${esc(t("a_create"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button></div>`);
 }
 async function doRegister(){
   const g=id=>(($(id)||{}).value||""), err=m=>{const e=$("#err");if(e)e.textContent=m};
@@ -521,7 +531,7 @@ async function doRegister(){
   if(!/^[A-Za-z0-9]+$/.test(pw))return err(t("a_pw_lat_err"));
   if(pw!==pw2)return err(t("a_e_match"));
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err(t("a_email_bad"));
-  const shopName=g("#rg-shop").trim(), city=g("#rg-city").trim(), market=g("#rg-market").trim(), row=g("#rg-row").trim(), spot=g("#rg-spot").trim(), phone=g("#rg-phone").trim(), wa=g("#rg-wa").trim();
+  const shopName=g("#rg-shop").trim(), city=g("#rg-city").trim(), market=g("#rg-market").trim(), row=g("#rg-row").trim(), spot=g("#rg-spot").trim(), phone=g("#rg-phone").trim(), wa=g("#rg-wa").trim(), manualCur=g("#rg-cur").trim();
   const invite=g("#rg-invite").trim();
   if(SRV){
     let r;try{r=await api("POST","/api/register",{login,password:pw,email,invite})}catch(e){return err(t("srv_off"))}
@@ -532,6 +542,7 @@ async function doRegister(){
   }
   S=emptyState();
   S.biz={name:shopName,phone:phone,wa:wa,addr:"",city:city,market:market,row:row,spot:spot};
+  const detCur=CITY_CUR(city)||manualCur;if(detCur)S.cur=detCur;
   S.auth=await makeAuth(login,pw);
   {const rc=await makeRec(g("#rg-rec"));if(rc)S.auth.rec=rc}
   if(email)S.auth.email=email;
@@ -592,15 +603,18 @@ async function usersAdminModal(){
     const paid=u.paidUntil?`<span style="color:${paidColor};font-weight:600">${esc(t("adm_paid_until"))} ${paidDate}</span>`:`<span style="color:var(--muted)">${esc(t("adm_no_pay"))}</span>`;
     const reg=u.created?`${esc(t("adm_reg_date"))} ${new Date(u.created).toLocaleDateString()}`:"";
     const inv=u.inviteUsed?`${esc(t("adm_inv_code"))} ${esc(u.inviteUsed)}`:"";
-    const paidISO=u.paidUntil?new Date(u.paidUntil).toISOString().slice(0,10):"";
+    const phoneHtml=u.phone?`<div style="font-size:.85em;margin:2px 0">📞 <a href="tel:${esc(u.phone)}" style="color:var(--pri)">${esc(u.phone)}</a></div>`:"";
     return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
       <div style="font-weight:600;font-size:1.05em">${esc(nm)}</div>
       ${loc?`<div style="color:var(--muted);font-size:.85em">${esc(loc)}</div>`:""}
+      ${phoneHtml}
       <div style="margin:6px 0">${st}</div>
       <div style="font-size:.9em;margin:4px 0">${paid}</div>
-      <div style="margin:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <input type="date" id="pd-${u.id}" value="${paidISO}" style="font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;flex:1;min-width:140px">
-        <button class="btn ghost sm" style="color:#7c3aed;white-space:nowrap" data-act="adm_setdate" data-uid="${u.id}">${esc(t("adm_set_date"))}</button>
+      <div style="margin:6px 0">
+        <label style="display:inline-block;padding:4px 12px;border:1px solid #7c3aed;border-radius:8px;color:#7c3aed;font-size:.85em;cursor:pointer;white-space:nowrap">
+          ${esc(t("adm_set_date"))}
+          <input type="date" id="pd-${u.id}" data-uid="${u.id}" data-act="adm_datechange" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
+        </label>
       </div>
       ${reg?`<div style="font-size:.8em;color:var(--muted)">${reg}</div>`:""}
       ${inv?`<div style="font-size:.8em;color:var(--muted)">${inv}</div>`:""}
@@ -612,7 +626,8 @@ async function usersAdminModal(){
       </div>
     </div>`;
   }).join("");
-  openModal(t("adm_title"),`<div class="form">${list}<button class="btn ghost" data-act="close" style="margin-top:8px">${esc(t("close"))}</button></div>`);
+  const countHtml=`<div style="text-align:center;font-size:.9em;color:var(--muted);margin-bottom:8px">${t("adm_total")}: <b style="color:var(--text)">${users.length}</b></div>`;
+  openModal(t("adm_title"),`<div class="form">${countHtml}${list}<button class="btn ghost" data-act="close" style="margin-top:8px">${esc(t("close"))}</button></div>`);
 }
 async function admBlock(uid){
   if(!uid){toast(t("adm_err"));return}
@@ -674,7 +689,7 @@ function aboutAppModal(){
     <div style="font-size:14px;color:#6b7280;margin-bottom:16px;padding:0 16px">${esc(t("about_desc"))}</div>
     <div style="font-size:16px;font-weight:600;margin-bottom:8px">${esc(t("about_ver"))}: ${APP_VERSION}</div>
     <div id="about-upd-area" style="margin-top:12px">
-      ${window._swUpdate?`<button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`:`<button class="btn big" data-act="about_check" style="background:#7c3aed">${esc(t("about_check"))}</button>`}
+      <button class="btn big" data-act="about_check" style="background:#7c3aed">${esc(t("about_check"))}</button>
     </div>
   </div>`);
 }
@@ -682,22 +697,15 @@ async function aboutCheckUpdate(){
   const area=$("#about-upd-area");if(!area)return;
   area.innerHTML=`<div style="font-size:13px;color:#6b7280">⏳ ${esc(t("about_checking"))}</div>`;
   try{
-    const reg=await navigator.serviceWorker?.getRegistration();
-    if(reg){
-      let found=false;
-      const onUpd=()=>{found=true};
-      reg.addEventListener("updatefound",onUpd);
-      await Promise.race([reg.update().catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
-      if(!found)await new Promise(r=>setTimeout(r,500));
-      reg.removeEventListener("updatefound",onUpd);
-    }
-    if(window._swUpdate){
-      area.innerHTML=`<button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`;
+    const r=await fetch(SRV+"/api/version",{cache:"no-store"});
+    const d=await r.json();
+    if(d.version&&d.version!==APP_VERSION){
+      area.innerHTML=`<div style="font-size:13px;color:#e91e63;margin-bottom:8px">${esc(t("app_update"))}: v${esc(d.version)}</div><button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`;
     }else{
       area.innerHTML=`<div style="font-size:13px;color:#22c55e">✓ ${esc(t("about_latest"))}</div>`;
     }
   }catch(e){
-    area.innerHTML=`<div style="font-size:13px;color:#22c55e">✓ ${esc(t("about_latest"))}</div>`;
+    area.innerHTML=`<div style="font-size:13px;color:#ef4444">⚠ ${esc(t("about_checking"))}…</div>`;
   }
 }
 function forgotModal(){
@@ -809,7 +817,15 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const num=v=>{const n=parseFloat(String(v==null?"":v).replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0};
 const r2=n=>Math.round(n*100)/100;
 const fmt=n=>r2(n).toLocaleString("ru-RU");
-const money=n=>fmt(n)+" "+t("som");
+const money=n=>fmt(n)+" "+(S.cur||t("som"));
+const CITY_CUR=(()=>{const m={};const add=(cur,...cc)=>cc.forEach(c=>m[c.toLowerCase()]=cur);
+add("сом","бишкек","ош","жалал-абад","каракол","нарын","талас","баткен","токмок","кара-балта","узген","балыкчы","кызыл-кыя","сулюкта","майлуу-суу","таш-кумыр","кант","кара-суу","ноокат","базар-коргон","джалал абад","жалалабад");
+add("тенге","алматы","астана","шымкент","караганда","актобе","тараз","павлодар","усть-каменогорск","семей","атырау","костанай","петропавловск","актау","темиртау","туркестан","кызылорда","кокшетау","талдыкорган","экибастуз","рудный","жезказган");
+add("рубль","москва","санкт-петербург","новосибирск","екатеринбург","казань","нижний новгород","челябинск","красноярск","самара","уфа","ростов-на-дону","краснодар","омск","воронеж","пермь","волгоград","саратов","тюмень","тольятти","ижевск","барнаул","иркутск","хабаровск","владивосток","махачкала","томск","оренбург","кемерово","новокузнецк","рязань","набережные челны","астрахань","пенза","липецк","калининград","сочи","грозный");
+add("сум","ташкент","самарканд","бухара","наманган","андижан","нукус","фергана","навои","карши","коканд","ургенч","термез","джиззак","гулистан","маргилан");
+add("сомони","душанбе","худжанд","куляб","бохтар","курган-тюбе","истаравшан","исфара","канибадам","пенджикент","турсунзаде");
+add("манат","ашхабад","туркменабат","дашогуз","мары","балканабат");
+return c=>m[(c||"").trim().toLowerCase()]||""})();
 const pad=n=>String(n).padStart(2,"0");
 const uName=u=>t("u_"+u);
 const catName=c=>t("c_"+c);
@@ -841,6 +857,7 @@ function migrate(){
   if(!Array.isArray(S.sellers)){S.sellers=[];ch=true}
   if(!Array.isArray(S.orders)){S.orders=[];ch=true}
   if(!S.photos||typeof S.photos!=="object"){S.photos={};ch=true}
+  if(!S.coverPhotos||typeof S.coverPhotos!=="object"){S.coverPhotos={};ch=true}
   if(!S.biz){S.biz={name:"",phone:"",addr:""};ch=true}
   if(S.markupAmt==null){S.markupAmt=200;ch=true}
   if(S.markup==null){S.markup=42;ch=true;if(S.demo)S.products.forEach(p=>{p.retail=0})}
@@ -880,8 +897,11 @@ function addSale(o){
     p.stock=r2(p.stock-it.qty);
     return {pid:p.id,name:fullName(p),unit:p.unit,qty:it.qty,price:it.price,cost:p.buy};
   });
-  const total=r2(items.reduce((a,i)=>a+i.qty*i.price,0));
+  const subtotal=r2(items.reduce((a,i)=>a+i.qty*i.price,0));
+  const disc=o.discount?o.discount.amount:0;
+  const total=r2(subtotal-disc);
   const rec={id:uid(),date:o.date,ts:Date.now()+S.seq,customerId:o.partyId||"",ptype:o.ptype||"",items,total,paid:Math.min(o.paid,total)};
+  if(o.discount)rec.discount=o.discount;
   S.sales.push(rec);return rec;
 }
 function addPayment(partyId,amount,note,date){
@@ -1082,10 +1102,13 @@ function vProducts(){
     const open=!!openP[g.k]||!!ql, first=g.colors[0].items[0];
     const totalItems=g.colors.reduce((a,c)=>a+c.items.length,0);
     const lowCount=g.colors.reduce((a,c)=>a+c.items.filter(p=>p.stock<=p.min).length,0);
-    const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${thumb(first)}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span class="chev" style="margin-left:6px;display:inline-block">${open?"▾":"▸"}</span></span></button>`;
+    const coverPh=S.coverPhotos&&S.coverPhotos[g.k];
+    const coverThumb=coverPh?`<img class="ph" src="${coverPh}" alt="">`:thumb(first);
+    const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${coverThumb}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span class="chev" style="margin-left:6px;display:inline-block">${open?"▾":"▸"}</span></span></button>`;
     if(!open)return head;
     const body=g.colors.map(c=>c.items.map(p=>{const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;return `<button class="item sz" data-act="editprod" data-id="${p.id}"><span class="pr">${thumb(c.items[0],"sm")}<span><div class="t">${esc(c.color||t("no_color"))}${p.size?" · "+esc(p.size):""}</div><div class="s">${esc(art(p)||t("no_sku"))} · ${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?` <span class="pill warn">${esc(t("low_pill"))}</span>`:""}</span></button>`}).join("")).join("");
-    return head.replace('class="item"','class="item mhead"')+`<div class="mbody pbody" data-k="${esc(g.k)}"><div class="pin">${isOwner()?`<button class="btn ghost sm" style="margin-bottom:8px" data-act="fixst" data-k="${esc(g.k)}">✏️ ${esc(t("fix_btn"))}</button>`:""}${body}</div></div>`;
+    const coverBtns=isOwner()?`<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="fixst" data-k="${esc(g.k)}">✏️ ${esc(t("fix_btn"))}</button><label class="btn ghost sm" style="cursor:pointer">📸 ${esc(t("cover_set"))}<input type="file" accept="image/*" style="display:none" data-act="coverph" data-k="${esc(g.k)}"></label>${coverPh?`<button class="btn ghost sm" data-act="rmcover" data-k="${esc(g.k)}">❌ ${esc(t("cover_del"))}</button>`:""}</div>`:"";
+    return head.replace('class="item"','class="item mhead"')+`<div class="mbody pbody" data-k="${esc(g.k)}"><div class="pin">${coverBtns}${body}</div></div>`;
   }).join("");
   return header+`<div class="list">${rows}</div>`;
 }
@@ -1304,9 +1327,10 @@ Object.assign(T.ky,{"cat_menu": "Менин каталогум", "cat_menu_s": "
 Object.assign(T.kk,{"cat_menu": "Менің каталогым", "cat_menu_s": "Клиенттерге сілтеме және көтерме алушылар", "cat_off": "Сіздің тарифте каталог жоқ. Қосу үшін әкімшіге хабарласыңыз.", "cat_see": "Ашу", "cat_dir": "Дүкенімді ортақ тізімде көрсету", "cat_dir_n": "Басқа көтерме алушылар әкімші арқылы көтерме бағаларыңызға ақылы қол жеткізе алады.", "cat_ws": "Менің көтерме алушыларым", "cat_allow": "Рұқсат беру", "cat_open": "Рұқсат берілген", "cat_closed": "Рұқсат жоқ", "cat_shut": "Жабу", "cat_paid_wait": "Төлем күтілуде", "cat_turnon": "Каталогты қосу", "cat_turnoff": "Каталогты өшіру", "inv_cat": "Каталогы бар код", "inv_nocat": "Каталогсыз код"});
 /* WhatsApp / Telegram */
 Object.assign(T.ru,{opt_f:"(необязательно)"});Object.assign(T.ky,{opt_f:"(милдеттүү эмес)"});Object.assign(T.kk,{opt_f:"(міндетті емес)"});
-Object.assign(T.ru,{pwa_install:"Установить приложение",pwa_install_msg:"Установите Наш Склад на главный экран для быстрого доступа",pwa_install_ios:"Нажмите <b>⬆ Поделиться</b>, затем <b>«На экран Домой»</b>",pwa_install_btn:"Установить",pwa_later:"Позже"});
-Object.assign(T.ky,{pwa_install:"Колдонмону орнотуу",pwa_install_msg:"Наш Складды башкы экранга орнотуп, тез жетүү үчүн колдонуңуз",pwa_install_ios:"<b>⬆ Бөлүшүү</b> баскычын басыңыз, андан кийин <b>«Башкы экранга кошуу»</b>",pwa_install_btn:"Орнотуу",pwa_later:"Кийинчерээк"});
-Object.assign(T.kk,{pwa_install:"Қолданбаны орнату",pwa_install_msg:"Наш Складты басты экранға орнатып, жылдам қол жеткізу үшін пайдаланыңыз",pwa_install_ios:"<b>⬆ Бөлісу</b> батырмасын басыңыз, содан кейін <b>«Басты экранға қосу»</b>",pwa_install_btn:"Орнату",pwa_later:"Кейінірек"});
+Object.assign(T.ky,{biz_logo:"Логотип",biz_logo_btn:"Логотип тандоо",biz_logo_del:"Өчүрүү"});Object.assign(T.ru,{biz_logo:"Логотип",biz_logo_btn:"Выбрать логотип",biz_logo_del:"Удалить"});Object.assign(T.kk,{biz_logo:"Логотип",biz_logo_btn:"Логотип таңдау",biz_logo_del:"Жою"});
+Object.assign(T.ru,{pwa_install:"Установить приложение",pwa_install_msg:"Установите Наш Склад на главный экран для быстрого доступа",pwa_install_ios:"Нажмите <b>⬆ Поделиться</b>, затем <b>«На экран Домой»</b>",pwa_install_btn:"Установить",pwa_later:"Позже",pwa_step1:"Нажмите <b>☰</b> внизу слева",pwa_step2:"Нажмите <b>«Поделиться»</b>",pwa_step3:"Нажмите <b>«Показать больше»</b>",pwa_step4:"Нажмите <b>«На экран Домой»</b>"});
+Object.assign(T.ky,{pwa_install:"Колдонмону орнотуу",pwa_install_msg:"Наш Складды башкы экранга орнотуп, тез жетүү үчүн колдонуңуз",pwa_install_ios:"<b>⬆ Бөлүшүү</b> баскычын басыңыз, андан кийин <b>«Башкы экранга кошуу»</b>",pwa_install_btn:"Орнотуу",pwa_later:"Кийинчерээк",pwa_step1:"Сол жактагы <b>☰</b> басыңыз",pwa_step2:"<b>«Бөлүшүү»</b> басыңыз",pwa_step3:"<b>«Дагы көрсөтүү»</b> басыңыз",pwa_step4:"<b>«Башкы экранга кошуу»</b> басыңыз"});
+Object.assign(T.kk,{pwa_install:"Қолданбаны орнату",pwa_install_msg:"Наш Складты басты экранға орнатып, жылдам қол жеткізу үшін пайдаланыңыз",pwa_install_ios:"<b>⬆ Бөлісу</b> батырмасын басыңыз, содан кейін <b>«Басты экранға қосу»</b>",pwa_install_btn:"Орнату",pwa_later:"Кейінірек",pwa_step1:"Сол жақтағы <b>☰</b> басыңыз",pwa_step2:"<b>«Бөлісу»</b> басыңыз",pwa_step3:"<b>«Көбірек көрсету»</b> басыңыз",pwa_step4:"<b>«Басты экранға қосу»</b> басыңыз"});
 /* --- PWA install prompt --- */
 let deferredInstallPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
@@ -1316,7 +1340,11 @@ function showInstallBanner(){
   try{if(localStorage.getItem("wh_pwa_dismiss"))return}catch(e){}
   const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
   const content=isIOS
-    ?`<div style="text-align:center;padding:16px 12px"><div style="font-size:40px;margin-bottom:10px">📲</div><h3 style="margin:0 0 8px">${t("pwa_install")}</h3><p style="margin:0 0 14px;color:var(--muted);font-size:.9em">${t("pwa_install_msg")}</p><div style="background:var(--card);border-radius:12px;padding:14px;margin-bottom:16px;font-size:.95em;line-height:1.6">${t("pwa_install_ios")}</div><button class="btn ghost" data-act="pwa_dismiss">${t("pwa_later")}</button></div>`
+    ?`<div style="text-align:center;padding:12px 10px">
+<div style="font-size:32px;margin-bottom:6px">📲</div>
+<p style="margin:0 0 10px;color:var(--muted);font-size:.85em">${t("pwa_install_msg")}</p>
+<video src="/pwa/pwa-guide.mp4" autoplay loop muted playsinline style="width:100%;max-width:280px;border-radius:16px;border:2px solid var(--brd)"></video>
+<button class="btn ghost" data-act="pwa_dismiss" style="margin-top:4px">${t("pwa_later")}</button></div>`
     :`<div style="text-align:center;padding:16px 12px"><div style="font-size:40px;margin-bottom:10px">📲</div><h3 style="margin:0 0 8px">${t("pwa_install")}</h3><p style="margin:0 0 16px;color:var(--muted);font-size:.9em">${t("pwa_install_msg")}</p><button class="btn" data-act="pwa_do" style="width:100%;margin-bottom:10px">${t("pwa_install_btn")}</button><button class="btn ghost" data-act="pwa_dismiss">${t("pwa_later")}</button></div>`;
   openModal(t("pwa_install"),content);
 }
@@ -1346,7 +1374,7 @@ function invoiceHtml(sale){
   return '<!DOCTYPE html><html lang="'+lang+'"><head><meta charset="utf-8"><title>'+esc(t("inv_title"))+' '+esc(sale.id)+'</title><style>@page{size:A4;margin:14mm}body{font:14px/1.45 Arial,Helvetica,sans-serif;color:#111;margin:0}h1{font-size:20px;margin:0 0 4px}.top{display:flex;justify-content:space-between;gap:20px;margin-bottom:16px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#f3f3f3}.r{text-align:right}.tot{margin-left:auto;width:260px}.tot div{display:flex;justify-content:space-between;padding:3px 0}.sig{display:flex;justify-content:space-between;margin-top:40px}.sig div{width:45%;border-top:1px solid #333;padding-top:4px}</style></head><body>'
   +'<div class="top"><div><h1>'+esc(bizName())+'</h1><div>'+esc(b.phone||"")+'</div><div>'+esc(bizLoc().join(", "))+'</div>'+bizContacts().map(x=>'<div>'+esc(x)+'</div>').join('')+'</div><div style="text-align:right"><h1>'+esc(t("inv_title"))+' '+esc(t("inv_no"))+' '+esc(sale.id.toUpperCase())+'</h1><div>'+esc(sale.date)+'</div><div>'+esc(t("inv_to"))+': <b>'+esc(who)+'</b></div></div></div>'
   +'<table><thead><tr><th>#</th><th>'+esc(t("inv_name"))+'</th><th class="r">'+esc(t("inv_qty"))+'</th><th class="r">'+esc(t("inv_price"))+'</th><th class="r">'+esc(t("inv_sum"))+'</th></tr></thead><tbody>'+rows+'</tbody></table>'
-  +'<div class="tot"><div><b>'+esc(t("inv_total"))+'</b><b>'+esc(money(sale.total))+'</b></div><div><span>'+esc(t("inv_paid"))+'</span><span>'+esc(money(sale.paid))+'</span></div>'+(debtV>0?'<div><span>'+esc(t("inv_debt"))+'</span><span>'+esc(money(debtV))+'</span></div>':'')+'</div>'
+  +'<div class="tot">'+(sale.discount?'<div><span>'+esc(t("inv_total"))+'</span><span>'+esc(money(r2(sale.total+sale.discount.amount)))+'</span></div><div><span>'+esc(t("o_disc"))+(sale.discount.mode==="%"?" "+sale.discount.value+"%":"")+'</span><span>-'+esc(money(sale.discount.amount))+'</span></div><div><b>'+esc(t("o_disc_sum"))+'</b><b>'+esc(money(sale.total))+'</b></div>':'<div><b>'+esc(t("inv_total"))+'</b><b>'+esc(money(sale.total))+'</b></div>')+'<div><span>'+esc(t("inv_paid"))+'</span><span>'+esc(money(sale.paid))+'</span></div>'+(debtV>0?'<div><span>'+esc(t("inv_debt"))+'</span><span>'+esc(money(debtV))+'</span></div>':'')+'</div>'
   +'<div class="sig"><div>'+esc(t("inv_sign1"))+'</div><div>'+esc(t("inv_sign2"))+'</div></div></body></html>';
 }
 async function saveInvoice(id){
@@ -1355,7 +1383,8 @@ async function saveInvoice(id){
 }
 function bizModal(first){
   const b=S.biz||{};
-  openModal(t(first?"biz_t1":"biz_t"),`<div class="form">${first?`<div class="note">${esc(t("biz_t1_n"))}</div>`:""}<label>${esc(t("biz_name"))}<input id="b-name" value="${esc(b.name||"")}"></label><label>${esc(t("biz_phone"))}<input id="b-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.phone||"")}"></label><label>WhatsApp ${esc(t("opt_f"))}<input id="b-wa" autocapitalize="none" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.wa||"")}"></label><label>Telegram ${esc(t("opt_f"))}<input id="b-tg" autocapitalize="none" placeholder="@name / t.me/name" value="${esc(b.tg||"")}"></label><label>Email ${esc(t("opt_f"))}<input id="b-email" type="email" autocapitalize="none" value="${esc(b.email||"")}"></label><label>${esc(t("rg_city"))}<input id="b-city" placeholder="${esc(t("rg_city_ph"))}" value="${esc(b.city||"")}"></label><label>${esc(t("rg_market"))}<input id="b-market" value="${esc(b.market||"")}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="b-row" value="${esc(b.row||"")}"></label><label>${esc(t("rg_spot"))}<input id="b-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" value="${esc(b.spot||"")}">${spotList()}</label></div><button class="btn" data-act="savebiz">${esc(t("save"))}</button>${first?`<button class="btn ghost" data-act="close">${esc(t("tr_skip"))}</button>`:""}</div>`);
+  const logoPreview=b.logo?`<img src="${esc(b.logo)}" style="width:64px;height:64px;object-fit:contain;border-radius:12px;border:1px solid var(--brd)">`:`<div style="width:64px;height:64px;border-radius:12px;border:2px dashed var(--brd);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:24px">📷</div>`;
+  openModal(t(first?"biz_t1":"biz_t"),`<div class="form">${first?`<div class="note">${esc(t("biz_t1_n"))}</div>`:""}<label>${esc(t("biz_logo"))}</label><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div id="logo-prev">${logoPreview}</div><div style="display:flex;flex-direction:column;gap:6px"><label class="btn ghost sm" style="cursor:pointer;text-align:center;font-size:13px;padding:6px 14px">${esc(t("biz_logo_btn"))}<input type="file" id="b-logo-file" accept="image/*" style="display:none" data-act="logofile"></label>${b.logo?`<button class="btn ghost sm" data-act="logodel" style="font-size:13px;padding:6px 14px;color:var(--bad)">${esc(t("biz_logo_del"))}</button>`:""}</div></div><label>${esc(t("biz_name"))}<input id="b-name" value="${esc(b.name||"")}"></label><label>${esc(t("biz_phone"))}<input id="b-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.phone||"")}"></label><label>WhatsApp ${esc(t("opt_f"))}<input id="b-wa" autocapitalize="none" data-tel placeholder="+996 700 123 456 / +7…" value="${esc(b.wa||"")}"></label><label>Telegram ${esc(t("opt_f"))}<input id="b-tg" autocapitalize="none" placeholder="@name / t.me/name" value="${esc(b.tg||"")}"></label><label>Email ${esc(t("opt_f"))}<input id="b-email" type="email" autocapitalize="none" value="${esc(b.email||"")}"></label><label>${esc(t("rg_city"))}<input id="b-city" placeholder="${esc(t("rg_city_ph"))}" value="${esc(b.city||"")}"></label><label>${esc(t("cur_lbl"))}<input id="b-cur" placeholder="${esc(t("cur_ph"))}" value="${esc(S.cur||"")}"></label><label>${esc(t("rg_market"))}<input id="b-market" value="${esc(b.market||"")}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="b-row" value="${esc(b.row||"")}"></label><label>${esc(t("rg_spot"))}<input id="b-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" value="${esc(b.spot||"")}">${spotList()}</label></div><button class="btn" data-act="savebiz">${esc(t("save"))}</button>${first?`<button class="btn ghost" data-act="close">${esc(t("tr_skip"))}</button>`:""}</div>`);
 }
 /* users */
 function usersModal(){
@@ -1778,6 +1807,48 @@ function morphKeep(live,html,keep){
     return true;
   }catch(x){return false}
 }
+/* --- Notifications bell --- */
+let notifItems=[];
+let notifTimer=null;
+async function fetchNotifications(){
+  if(!SRV||!TOK||!isOwner())return;
+  try{
+    const r=await fetch(BASE+"/api/notifications",{headers:{"Authorization":"Bearer "+TOK}});
+    if(!r.ok)return;
+    const d=await r.json();
+    notifItems=d.items||[];
+    const bb=$("#bellbtn");
+    if(bb){bb.classList.toggle("has-notif",notifItems.length>0)}
+  }catch(e){}
+}
+function startNotifPoll(){
+  if(notifTimer)clearInterval(notifTimer);
+  fetchNotifications();
+  notifTimer=setInterval(fetchNotifications,60000);
+}
+function notifPanel(){
+  const scrim=document.createElement("div");
+  scrim.className="notif-scrim";scrim.dataset.act="nclose";
+  const panel=document.createElement("div");
+  panel.className="notif-panel";
+  let body="";
+  if(!notifItems.length){
+    body=`<div style="padding:40px 16px;text-align:center;color:var(--muted)">${esc(t("notif_empty"))}</div>`;
+  }else{
+    for(const n of notifItems){
+      const tp=n.type==="ws_pending"?t("notif_ws"):t("notif_paid");
+      body+=`<div class="n-item" data-act="${n.type==="ws_pending"?"ws":"wspaid"}" data-id="${n.id}"><div class="n-type">${esc(tp)}</div><div class="n-name">${esc(n.name||"—")}</div><div class="n-sub">${esc(n.city||"")}${n.phone?" · "+esc(n.phone):""}</div></div>`;
+    }
+  }
+  panel.innerHTML=`<div class="n-head"><h2>${esc(t("notif_title"))}</h2><button data-act="nclose" style="border:0;background:none;font-size:22px;cursor:pointer">✕</button></div><div class="n-body">${body}</div>`;
+  document.body.appendChild(scrim);
+  document.body.appendChild(panel);
+}
+function closeNotifPanel(){
+  const s=document.querySelector(".notif-scrim");if(s)s.remove();
+  const p=document.querySelector(".notif-panel");if(p)p.remove();
+}
+
 function render(){
   document.documentElement.lang=lang;
   $("#langbtn").textContent=lang==="ky"?"РУС":lang==="ru"?"ҚАЗ":"КЫР";
@@ -1800,6 +1871,7 @@ function render(){
   expOverlay();
   const st=v.scrollTop, back=SUBS.includes(tab)&&!isKeeper();
   $("#ttl").innerHTML=(back?`<button class="back" data-act="tab" data-t="more" aria-label="${esc(t("back"))}">‹</button>`:"")+esc(t("ti_"+tab));
+  const bb=$("#bellbtn");if(bb)bb.style.display=isOwner()?"":"none";
   const ae=document.activeElement,keepQ=(ae&&ae.id==="q"&&v.contains(ae))?ae:null;
   const html=bannerHtml+(tab==="home"?vHome():tab==="products"?vProducts():tab==="sell"?vSell():tab==="report"?vReport():tab==="more"?vMore():tab==="orders"?vOrders():tab==="buy"?vOps("buy"):tab==="labels"?vLabels():tab==="expenses"?vExpenses():tab==="returns"?vReturns():vDebts());
   if(!(keepQ&&morphKeep(v,html,keepQ)))v.innerHTML=html;
@@ -1881,19 +1953,19 @@ function delProd(id){
 /* ---------- operation modal ---------- */
 function lowBuy(ids){
   const ps=ids.map(prod).filter(Boolean);if(!ps.length)return;
-  draft={ph:true,kind:"buy",date:dayStr(0),partyId:"",newName:"",items:ps.map(p=>({pid:p.id,qty:"",price:String(p.buy||"")})),paid:"",paidTouched:false};
+  draft={ph:true,kind:"buy",date:dayStr(0),partyId:"",newName:"",items:ps.map(p=>({pid:p.id,qty:"",price:String(p.buy||"")})),paid:"",paidTouched:false,discVal:"",discMode:"%"};
   opModal();
 }
 function newOp(kind){
   if(!S.products.length){toast(t("need_prod"));return}
   const first=S.products[0];
-  draft={ph:true,kind,date:dayStr(0),partyId:"",newName:"",items:[{pid:first.id,qty:"",price:String((kind==="sell"?pPrice(first,priceMode):first.buy)||"")}],paid:"",paidTouched:false};
+  draft={ph:true,kind,date:dayStr(0),partyId:"",newName:"",items:[{pid:first.id,qty:"",price:String((kind==="sell"?pPrice(first,priceMode):first.buy)||"")}],paid:"",paidTouched:false,discVal:"",discMode:"%"};
   opModal();
 }
 function checkout(){
   const ids=Object.keys(cart).filter(id=>prod(id)&&cart[id]>0);
   if(!ids.length){toast(t("cart_empty"));return}
-  draft={kind:"sell",date:dayStr(0),partyId:"",newName:"",items:ids.map(id=>({pid:id,qty:String(cart[id]),price:String(pPrice(prod(id),priceMode))})),paid:"",paidTouched:false};
+  draft={kind:"sell",date:dayStr(0),partyId:"",newName:"",items:ids.map(id=>({pid:id,qty:String(cart[id]),price:String(pPrice(prod(id),priceMode))})),paid:"",paidTouched:false,discVal:"",discMode:"%"};
   opModal();
 }
 function opModal(){
@@ -1901,13 +1973,15 @@ function opModal(){
   openModal(t(sale?"o_sale":"o_buy"),`<div class="form">
     <div class="two"><label>${esc(t("o_date"))}<input type="date" data-f="date" value="${esc(draft.date)}"></label>
     <label>${esc(t(sale?"o_cust":"o_sup"))}<select data-f="party"><option value="">${esc(sale?walkinLbl(priceMode):t("sup_none"))}</option>${opts(ps,draft.partyId,p=>esc(p.name))}<option value="__new">${esc(t("o_addnew"))}</option></select></label></div>
-    <div id="newwrap" style="display:none;flex-direction:column;gap:10px"><label>${esc(t("o_newname"))}<input data-f="newname" placeholder="${esc(t(sale?"o_cust_ph":"o_sup_ph"))}"></label><label>${esc(t(sale?"d_phone_c":"d_phone"))}<input data-f="newphone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${sale?`<label>Telegram<input data-f="newtg" autocapitalize="none" placeholder="@name / t.me/name"></label>`:""}${sale?`<label>${esc(t("ct_label"))}<select data-f="newtype"><option value="opt">${esc(t("ct_opt"))}</option><option value="ret">${esc(t("ct_ret"))}</option></select></label>`:""}</div>
+    <div id="newwrap" style="display:none;flex-direction:column;gap:10px"><label>${esc(t("o_newname"))}<input data-f="newname" placeholder="${esc(t(sale?"o_cust_ph":"o_sup_ph"))}"></label><label>${esc(t(sale?"d_phone_c":"d_phone"))}<input data-f="newphone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${sale?`<label>${esc(t("ct_label"))}<select data-f="newtype"><option value="opt">${esc(t("ct_opt"))}</option><option value="ret">${esc(t("ct_ret"))}</option></select></label>`:""}</div>
     <h3>${esc(t("o_goods"))}</h3>
     <div class="form" id="lines">${linesHtml()}</div>
     <button class="btn ghost sm" data-act="addline">${esc(t("o_addline"))}</button>
     ${scanBar("draft")}
     ${runPicker()}
     <div class="total"><span>${esc(t("o_sum"))}</span><span id="tot">0</span></div>
+    ${sale?`<div style="display:flex;align-items:center;gap:8px"><label style="flex:1">${esc(t("o_disc"))}<input data-f="discVal" inputmode="decimal" id="discVal" placeholder="0" value="${esc(draft.discVal)}"></label><div class="seg" id="discSeg" data-v="${draft.discMode}" style="margin-top:18px"><button data-act="discmode" data-v="%" aria-pressed="${draft.discMode==="%"}"  style="min-width:40px">%</button><button data-act="discmode" data-v="sum" aria-pressed="${draft.discMode==="sum"}" style="min-width:40px">${S.cur||"сом"}</button></div></div>
+    <div class="total" id="discRow" style="display:none"><span>${esc(t("o_disc_sum"))}</span><span id="discTot">0</span></div>`:""}
     <label>${esc(t("o_paid"))}<input data-f="paid" inputmode="decimal" id="paid"></label>
     <div class="note" id="debtnote"></div>
     <div class="err" id="err"></div>
@@ -1923,13 +1997,22 @@ function linesHtml(){
   <button class="x" data-act="rmline" data-i="${i}" aria-label="${esc(t("del"))}">×</button></div>`).join("");
 }
 function draftTotal(){return r2(draft.items.reduce((a,i)=>a+num(i.qty)*num(i.price),0))}
+function draftDiscount(subtotal){
+  if(!draft||draft.kind!=="sell")return 0;
+  const v=num(draft.discVal);if(v<=0)return 0;
+  if(draft.discMode==="%")return r2(Math.min(subtotal,subtotal*v/100));
+  return r2(Math.min(subtotal,v));
+}
+function draftFinal(){const sub=draftTotal();return r2(sub-draftDiscount(sub))}
 function updTotals(){
   if(!draft)return;
-  const tt=draftTotal();
-  $("#tot").textContent=money(tt);
+  const sub=draftTotal(), disc=draftDiscount(sub), fin=r2(sub-disc);
+  $("#tot").textContent=money(sub);
+  const dr=$("#discRow"), dt=$("#discTot");
+  if(dr){if(disc>0){dr.style.display="";dt.textContent=money(fin)}else{dr.style.display="none"}}
   const pe=$("#paid");
-  if(!draft.paidTouched){draft.paid=String(tt);pe.value=tt?String(tt):""}
-  const d=r2(tt-num(draft.paid));
+  if(!draft.paidTouched){draft.paid=String(fin);pe.value=fin?String(fin):""}
+  const d=r2(fin-num(draft.paid));
   $("#debtnote").textContent=d>0?t("o_debt",money(d)):d<0?t("o_over"):t("o_full");
 }
 function saveOp(){
@@ -1939,7 +2022,7 @@ function saveOp(){
   if(items.some(i=>i.price<0||(sale&&i.price===0))){err.textContent=t("e_price");return}
   const need={};items.forEach(i=>need[i.pid]=(need[i.pid]||0)+i.qty);
   if(sale){for(const pid in need){const p=prod(pid);if(need[pid]>p.stock){err.textContent=t("e_short",fullName(p),fmt(p.stock),uName(p.unit));return}}}
-  const total=draftTotal(), paid=num(draft.paid);
+  const subtotal=draftTotal(), disc=draftDiscount(subtotal), total=r2(subtotal-disc), paid=num(draft.paid);
   if(paid<0||paid>total){err.textContent=t("e_paid");return}
   let pid=draft.partyId;
   if(pid==="__new"){
@@ -1947,10 +2030,10 @@ function saveOp(){
     if(!nm){err.textContent=t("e_newname");return}
     const ph=(draft.newPhone||"").trim();
     if(sale&&paid<total&&waPhone(ph).length<9){err.textContent=t("e_cphone");return}
-    const np=Object.assign({id:uid(),kind:sale?"c":"s",name:nm,phone:ph},sale?{tg:(draft.newTg||"").trim(),ctype:draft.newType||"opt"}:{});S.parties.push(np);pid=np.id;
+    const np=Object.assign({id:uid(),kind:sale?"c":"s",name:nm,phone:ph},sale?{ctype:draft.newType||"opt"}:{});S.parties.push(np);pid=np.id;
   }
   if(!pid&&paid<total){err.textContent=t(sale?"e_pick_c":"e_pick_s");return}
-  const o={date:draft.date||dayStr(0),partyId:pid,paid,items,ptype:sale?priceMode:""};
+  const o={date:draft.date||dayStr(0),partyId:pid,paid,items,ptype:sale?priceMode:"",discount:sale&&disc>0?{mode:draft.discMode,value:num(draft.discVal),amount:disc}:undefined};
   let rec=null;
   if(sale){rec=addSale(o);cart={}}else addPurchase(o);
   save();closeModal();render();
@@ -1962,7 +2045,9 @@ function viewOp(kind,id){
   openModal(t(sale?"v_sale":"v_buy",s.date),`<div class="form">
     <div class="note"><b>${esc(who)}</b></div>
     <div class="list">${s.items.map(i=>`<div class="item"><div><div class="t">${esc(i.name)}</div><div class="s">${fmt(i.qty)} ${esc(uName(i.unit||"pc"))} × ${fmt(sale?i.price:i.cost)}</div></div><div class="r">${money(i.qty*(sale?i.price:i.cost))}</div></div>`).join("")}</div>
-    <div class="total"><span>${esc(t("o_sum"))}</span><span>${money(s.total)}</span></div>
+    ${s.discount?`<div class="total"><span>${esc(t("o_sum"))}</span><span>${money(r2(s.total+s.discount.amount))}</span></div>
+    <div class="note" style="color:var(--good)">${esc(t("o_disc"))}: -${s.discount.mode==="%"?s.discount.value+"%":""}${s.discount.mode==="sum"||s.discount.mode==="%"?" ("+money(s.discount.amount)+")":""}</div>
+    <div class="total"><span>${esc(t("o_disc_sum"))}</span><span>${money(s.total)}</span></div>`:`<div class="total"><span>${esc(t("o_sum"))}</span><span>${money(s.total)}</span></div>`}
     <div class="note">${esc(t("v_paid",money(s.paid)))}${s.total>s.paid?esc(t("v_debt",money(s.total-s.paid))):""}${sale&&isOwner()?esc(t("v_profit",money(saleProfit(s)))):""}</div>
     <div class="err" id="err"></div>
     ${sale?`<button class="btn ghost" data-act="receipt" data-id="${id}">${esc(t("pr_btn"))}</button>`:""}
@@ -1985,12 +2070,12 @@ function delOp(kind,id){
 /* ---------- parties ---------- */
 function newParty(){
   const c=debtTab==="c";
-  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${c?`<label>Telegram<input id="f-tg" autocapitalize="none" placeholder="@name / t.me/name"></label><div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
+  openModal(t(c?"d_newc":"d_news"),`<div class="form"><label>${esc(t("d_name"))}<input id="f-name"></label><label>${esc(t(c?"d_phone_c":"d_phone"))}<input id="f-phone" inputmode="tel" data-tel placeholder="+996 700 123 456 / +7…"></label>${c?`<div><div class="note">${esc(t("ct_label"))}</div><div class="seg" id="f-ctype" data-v="opt"><button type="button" data-act="ctsel" data-v="opt" aria-pressed="true">${esc(t("ct_opt"))}</button><button type="button" data-act="ctsel" data-v="ret" aria-pressed="false">${esc(t("ct_ret"))}</button></div></div>`:""}<div class="err" id="err"></div><button class="btn" data-act="saveparty">${esc(t("save"))}</button></div>`);
 }
 function saveParty(){
   const name=$("#f-name").value.trim();if(!name){$("#err").textContent=t("e_pn");return}
   if(debtTab==="c"&&waPhone($("#f-phone").value).length<9){$("#err").textContent=t("e_cphone");return}
-  const ct=$("#f-ctype");S.parties.push(Object.assign({id:uid(),kind:debtTab,name,phone:$("#f-phone").value.trim()},debtTab==="c"?{tg:$("#f-tg").value.trim(),ctype:(ct&&ct.dataset.v)||"opt"}:{}));
+  const ct=$("#f-ctype");S.parties.push(Object.assign({id:uid(),kind:debtTab,name,phone:$("#f-phone").value.trim()},debtTab==="c"?{ctype:(ct&&ct.dataset.v)||"opt"}:{}));
   save();closeModal();render();toast(t("saved"));
 }
 function partyModal(id){
@@ -2004,12 +2089,13 @@ function partyModal(id){
   openModal(p.name,`<div class="form">
     <div class="tile c ${c?"c-purple":"c-blue"}"><div class="l">${esc(d>0?t(c?"d_owes":"d_we"):d<0?t("d_pre"):t("d_none"))}</div><div class="v">${money(Math.abs(d))}</div></div>
     <div class="note">${esc(p.phone||"")}</div>
-    ${c?`<div class="row">${waPhone(p.phone).length>=9?`<a class="btn ghost" href="${esc(waUrl(p.phone,""))}" target="_blank" rel="noopener">WhatsApp</a>`:""}${tgUrl(p.tg)?`<a class="btn ghost" href="${esc(tgUrl(p.tg))}" target="_blank" rel="noopener">Telegram</a>`:""}</div><div class="scan"><input id="f-ptg" autocapitalize="none" placeholder="Telegram: @name / t.me/name" value="${esc(p.tg||"")}"><button class="btn ghost sm" data-act="savetg" data-id="${id}">${esc(t("save"))}</button></div>`:""}
+    ${c&&waPhone(p.phone).length>=9?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,""))}" target="_blank" rel="noopener">${esc(t("ct_wa"))}</a><a class="btn ghost" href="${esc(tgUrl(p.phone))}" target="_blank" rel="noopener">${esc(t("ct_tg"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}" rel="noopener">${esc(t("ct_sms"))}</a><a class="btn ghost" href="tel:+${esc(waPhone(p.phone))}" rel="noopener">${esc(t("ct_call"))}</a></div>`:""}
     ${c?`<div class="seg"><button data-act="setctype" data-id="${id}" data-v="opt" aria-pressed="${(p.ctype||"opt")==="opt"}">${esc(t("ct_opt"))}</button><button data-act="setctype" data-id="${id}" data-v="ret" aria-pressed="${p.ctype==="ret"}">${esc(t("ct_ret"))}</button></div>`:""}
     <div class="two"><label>${esc(t(c?"d_pin":"d_pout"))}<input id="f-amt" inputmode="decimal" placeholder="${esc(t("d_amt"))}"></label><label>${esc(t("d_note"))}<input id="f-note" placeholder="${esc(t("d_note_ph"))}"></label></div>
     <div class="err" id="err"></div>
     <button class="btn" data-act="savepay" data-id="${id}">${esc(t(c?"d_btnin":"d_btnout"))}</button>
-    ${c&&d>0?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_btn"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}?&body=${encodeURIComponent(reminderText(p))}">${esc(t("rem_sms"))}</a><a class="btn ghost" href="${esc(tgUrl(p.tg)&&!tgUrl(p.tg).includes("/+")?tgUrl(p.tg)+"?text="+encodeURIComponent(reminderText(p)):"https://t.me/share/url?url=%20&text="+encodeURIComponent(reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_tg"))}</a><button class="btn ghost" data-act="copytxt" data-k="rem">${esc(t("rem_copy"))}</button></div>`:""}
+    ${c&&d>0?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,reminderText(p)))}" target="_blank" rel="noopener">${esc(t("rem_btn"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}?&body=${encodeURIComponent(reminderText(p))}">${esc(t("rem_sms"))}</a><a class="btn ghost" href="https://t.me/share/url?url=%20&text=${encodeURIComponent(reminderText(p))}" target="_blank" rel="noopener">${esc(t("rem_tg"))}</a><button class="btn ghost" data-act="copytxt" data-k="rem">${esc(t("rem_copy"))}</button></div>`:""}
+
     <h3>${esc(t("d_hist"))}</h3>
     <div class="list">${led.length?led.map(l=>`<div class="item"><div><div class="t">${esc(l.t)}</div><div class="s">${esc(l.date)}</div></div><div class="r ${l.sign>0?"bad":"good"}">${l.sign>0?"+":"−"}${money(l.amt)}${l.pay?` <button class="btn ghost sm" data-act="delpay" data-id="${l.id}" data-p="${id}" aria-label="${esc(t("del"))}">×</button>`:""}</div></div>`).join(""):`<div class="empty">${esc(t("d_hempty"))}</div>`}</div></div>`);
 }
@@ -2048,6 +2134,7 @@ const thumb=(p,cls)=>{const ph=photoOf(p);return ph?`<img class="ph ${cls||""}" 
 let labQueue=[], pendingPhoto, pendingPhotoHQ, prodPre=null, openM={}, openP={}, ordMode="list", ordF="";
 function compressImg(file,max,qual){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",qual))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
 const hqPhotos={};
+let pendingLogoUrl="";
 function groupModels(list){
   const m=new Map();
   list.forEach(p=>{const k=modelKey(p);if(!m.has(k))m.set(k,{k,name:p.name,sku:p.sku,colors:new Map()});const g=m.get(k),ck=(p.color||"").trim().toLowerCase();if(!g.colors.has(ck))g.colors.set(ck,{color:p.color||"",items:[]});g.colors.get(ck).items.push(p)});
@@ -2268,6 +2355,9 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
   const a=el.dataset.act, d=el.dataset;
   if(a==="tour"){tourStart();return}
+  if(a==="bell"){notifPanel();return}
+  if(a==="nclose"){closeNotifPanel();return}
+  if(a==="ws"||a==="wspaid"){closeNotifPanel();tab="more";render();setTimeout(()=>{const w=document.querySelector('[data-act="tab"][data-t="wholesalers"]');if(w)w.click()},100);return}
   if(a==="scrim"){if(e.target===el)closeModal();return}
   if(a==="close")return closeModal();
   if(a==="qok"){q="";openM={};render();$("#view").scrollTop=0;toast(t("cart_added"));return}
@@ -2292,6 +2382,7 @@ document.addEventListener("click",e=>{
   if(a==="orddel"){S.orders=S.orders.filter(x=>x.id!==d.id);save();closeModal();render();return}
   if(a==="saveprodmore")return saveProd("",true);
   if(a==="rmphoto"){pendingPhoto="";pendingPhotoHQ="";const e=$("#phprev");if(e)e.innerHTML='<span class="ava">📷</span>';return}
+  if(a==="rmcover"){if(!S.coverPhotos)S.coverPhotos={};delete S.coverPhotos[d.k];save();render();toast(t("cover_del"));return}
   if(a==="livescan"){liveScanStart();return}
   if(a==="lscanclose"){liveScanStop();return}
   if(a==="lsq"){const id=d.id,dir=+(d.d||0);const p=prod(id);const mx=p?Math.max(0,p.stock):999;lscanPick[id]=Math.max(0,Math.min(mx,(lscanPick[id]||0)+dir));const sp=$("#lsq-"+id);if(sp)sp.value=lscanPick[id];return}
@@ -2305,6 +2396,7 @@ document.addEventListener("click",e=>{
   if(!isOwner()&&(a==="editprod"||a==="newprod"||a==="newop"&&d.k==="buy"||a==="delop"))return;
   if(a==="doauth"){doAuth(d.mode);return}
   if(a==="ctsel"){const box=el.parentNode;box.dataset.v=d.v;box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"));return}
+  if(a==="discmode"&&draft){draft.discMode=d.v;const seg=$("#discSeg");if(seg){seg.dataset.v=d.v;seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===d.v?"true":"false"))}updTotals();return}
   if(a==="setctype"){const pp=party(d.id);if(pp){pp.ctype=d.v;save();partyModal(d.id);render();toast(t("ct_set"))}return}
   if(a==="order")return orderModal();
   if(a==="copytxt"){copyTxt(lastTxt[d.k]||"");return}
@@ -2319,8 +2411,9 @@ document.addEventListener("click",e=>{
   if(a==="doexport"){doExport(d.k);return}
   if(a==="invoice"){saveInvoice(d.id);return}
   if(a==="bizm")return bizModal();
-  if(a==="savetg"){const p=party(d.id);if(p){p.tg=$("#f-ptg").value.trim();save();partyModal(d.id);toast(t("saved"))}return}
-  if(a==="savebiz"){S.biz={inDir:!!(S.biz&&S.biz.inDir),wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:$("#b-city").value.trim(),market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};save();closeModal();toast(t("biz_saved"));return}
+  if(a==="logofile"){const fi=$("#b-logo-file");if(fi)fi.click();return}
+  if(a==="logodel"){pendingLogoUrl="__del__";const pv=$("#logo-prev");if(pv)pv.innerHTML='<div style="width:64px;height:64px;border-radius:12px;border:2px dashed var(--brd);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:24px">📷</div>';return}
+  if(a==="savebiz"){const newCity=$("#b-city").value.trim();const mc=$("#b-cur").value.trim();const prevLogo=(S.biz&&S.biz.logo)||"";const logoVal=pendingLogoUrl==="__del__"?"":pendingLogoUrl||prevLogo;S.biz={inDir:!!(S.biz&&S.biz.inDir),logo:logoVal,wa:$("#b-wa").value.trim(),tg:$("#b-tg").value.trim(),email:$("#b-email").value.trim(),name:$("#b-name").value.trim(),phone:$("#b-phone").value.trim(),addr:"",city:newCity,market:$("#b-market").value.trim(),row:$("#b-row").value.trim(),spot:$("#b-spot").value.trim()};pendingLogoUrl="";const dc=CITY_CUR(newCity)||mc;if(dc)S.cur=dc;save();closeModal();toast(t("biz_saved"));return}
   if(a==="usersm")return usersModal();
   if(a==="addseller"){addSeller();return}
   if(a==="delseller"){S.sellers.splice(+d.i,1);save();usersModal();return}
@@ -2345,12 +2438,13 @@ document.addEventListener("click",e=>{
   if(a==="adm_unblock"){admUnblock(d.uid);return}
   if(a==="adm_del"){if(confirm(t("adm_del_q")))admDel(d.uid);return}
   if(a==="adm_extend"){admExtend(d.uid);return}
+  if(a==="adm_datechange"){admSetDate(d.uid);return}
   if(a==="adm_setdate"){admSetDate(d.uid);return}
   if(a==="adminws"){wholesalersAdminModal();return}
   if(a==="ws_del"){if(confirm(t("ws_del_q")))wsDel(d.wid);return}
   if(a==="aboutapp"){aboutAppModal();return}
   if(a==="about_check"){aboutCheckUpdate();return}
-  if(a==="do_update"){if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage("skipWaiting")}location.reload();return}
+  if(a==="do_update"){doForceUpdate();return}
   if(a==="logoutm")return logoutModal();
   if(a==="delacct")return delacctModal();
   if(a==="logout"){if(SRV){closeModal();srvLogout();return}setUnlocked(false);lastGate="";cart={};tab="home";closeModal();render();return}
@@ -2450,10 +2544,10 @@ document.addEventListener("input",e=>{
   if(f==="qty")draft.items[i].qty=el.value;
   else if(f==="price")draft.items[i].price=el.value;
   else if(f==="paid"){draft.paid=el.value;draft.paidTouched=true}
+  else if(f==="discVal"){draft.discVal=el.value}
   else if(f==="date")draft.date=el.value;
   else if(f==="newname")draft.newName=el.value;
   else if(f==="newphone")draft.newPhone=el.value;
-  else if(f==="newtg")draft.newTg=el.value;
   updTotals();
 });
 function setSaleMode(m){
@@ -2501,7 +2595,33 @@ document.addEventListener("change",async e=>{
   try{pendingPhoto=await compressImg(f,300,0.62);pendingPhotoHQ=await compressImg(f,1200,0.92);const pv=$("#phprev");if(pv)pv.innerHTML=`<img class="ph big" src="${pendingPhoto}" alt="">`}catch(x){toast(t("p_photo_err"))}
   el.value="";
 });
+document.addEventListener("change",async e=>{
+  const el=e.target;if(!el||!el.dataset||el.dataset.act!=="coverph")return;
+  const f=el.files&&el.files[0];if(!f)return;
+  const k=el.dataset.k;if(!k)return;
+  try{
+    const thumb=await compressImg(f,300,0.62);
+    if(!S.coverPhotos)S.coverPhotos={};
+    S.coverPhotos[k]=thumb;save();render();toast(t("cover_set"));
+    const hq=await compressImg(f,1200,0.92);
+    hqPhotos["cover:"+k]=hq;
+  }catch(x){toast(t("p_photo_err"))}
+  el.value="";
+});
 
+document.addEventListener("change",async e=>{
+  const el=e.target;if(!el||el.id!=="b-logo-file")return;
+  const f=el.files&&el.files[0];if(!f)return;
+  try{
+    const d=await compressImg(f,400,0.85);
+    const r=await fetch(BASE+"/api/photo",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.token},body:JSON.stringify({data:d})});
+    if(!r.ok)throw new Error("upload");
+    const j=await r.json();pendingLogoUrl=j.url;
+    const pv=$("#logo-prev");if(pv)pv.innerHTML=`<img src="${esc(j.url)}" style="width:64px;height:64px;object-fit:contain;border-radius:12px;border:1px solid var(--brd)">`;
+    toast("✓");
+  }catch(x){toast(t("p_photo_err"))}
+  el.value="";
+});
 document.addEventListener("focusin",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.qty!==undefined){try{el.select()}catch(x){}}});
 /* ---------- TOUR (подсказки) ---------- */
 Object.assign(T.ky,{tr_help:"Жардам",tr_next:"Кийинки",tr_back:"Артка",tr_skip:"Өткөрүп жиберүү",tr_done:"Түшүндүм",tr_of:"{0} / {1}"});
@@ -2681,6 +2801,15 @@ async function uploadPhotos(){
       try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.photos[k]===v){S.photos[k]=r.data.url;delete hqPhotos[k]}else return}catch(e){return}
     }
   }
+  if(!S.coverPhotos)return;
+  for(const k of Object.keys(S.coverPhotos)){
+    const v=S.coverPhotos[k];
+    if(typeof v==="string"&&v.startsWith("data:image")){
+      const hq=hqPhotos["cover:"+k];
+      const uploadData=hq||v;
+      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.coverPhotos[k]===v){S.coverPhotos[k]=r.data.url;delete hqPhotos["cover:"+k]}else return}catch(e){return}
+    }
+  }
 }
 async function srvPush(){
   if(!TOK||!S)return;
@@ -2747,7 +2876,8 @@ function startPolling(){
   sseStream();
   /* fallback: polling каждые 60 сек на случай потери SSE */
   srvTimer=setInterval(()=>{if(document.visibilityState==="visible")srvPull(false)},60000);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")srvPull(false)});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){srvPull(false);fetchNotifications()}});
+  startNotifPoll();
   addEventListener("online",()=>{if(dirty)pushRemote();else srvPull(false)});
 }
 /* Password eye toggle — auto-wrap all password inputs */
@@ -2817,14 +2947,32 @@ function showUpdateBanner(){
   const b=document.createElement("div");
   b.id="updBanner";
   b.style.cssText="position:fixed;bottom:0;left:0;right:0;background:#e91e63;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;z-index:9999;font:600 15px var(--body)";
-  b.innerHTML=`<span>${t("app_update")}</span><button onclick="applyUpdate()" style="background:#fff;color:#e91e63;border:none;border-radius:8px;padding:8px 18px;font:600 14px var(--body);cursor:pointer">${t("app_update_btn")}</button>`;
+  b.innerHTML=`<span>${t("app_update")}</span><button onclick="doForceUpdate()" style="background:#fff;color:#e91e63;border:none;border-radius:8px;padding:8px 18px;font:600 14px var(--body);cursor:pointer">${t("app_update_btn")}</button>`;
   document.body.appendChild(b);
 }
 function applyUpdate(){
   if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}
   else location.reload();
 }
+async function doForceUpdate(){
+  try{
+    if("caches" in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+    const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg){await reg.update().catch(()=>{})}
+  }catch(e){}
+  location.reload();
+}
+/* Авто-проверка версии при запуске */
+async function autoCheckVersion(){
+  if(!SRV)return;
+  try{
+    const r=await fetch(SRV+"/api/version",{cache:"no-store"});
+    const d=await r.json();
+    if(d.version&&d.version!==APP_VERSION){showUpdateBanner()}
+  }catch(e){}
+}
 initSW();
+setTimeout(autoCheckVersion,3000);
 
 /* Окончание демо/пробного срока: Продлить или Отмена */
 const EXPT={

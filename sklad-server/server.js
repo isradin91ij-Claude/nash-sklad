@@ -13,6 +13,14 @@ const path = require("path");
 const PORT = parseInt(process.env.PORT || "3000", 10);
 const DATA = process.env.DATA || path.join(__dirname, "data");
 const APP = process.env.APP || path.join(__dirname, "app");
+
+/* --- Версия приложения (читается из index.html при старте) --- */
+let APP_VERSION = "0";
+try {
+  const idx = fs.readFileSync(path.join(APP, "index.html"), "utf8");
+  const m = idx.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+  if (m) APP_VERSION = m[1];
+} catch (e) { /* файл появится после первого деплоя */ }
 const BIZ = path.join(DATA, "biz");
 const ACCOUNTS_FILE = path.join(DATA, "accounts.json");
 const TOKENS_FILE = path.join(DATA, "tokens.json");
@@ -267,6 +275,17 @@ const server = http.createServer(async (req, res) => {
     const ip = clientIp(req);
 
     if (req.method === "OPTIONS") return send(res, 204, {});
+
+    /* --- Версия (без авторизации, перечитывает файл каждый раз) --- */
+    if (p === "/api/version" && req.method === "GET") {
+      let ver = APP_VERSION;
+      try {
+        const idx = fs.readFileSync(path.join(APP, "index.html"), "utf8");
+        const m = idx.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+        if (m) { ver = m[1]; APP_VERSION = ver; }
+      } catch (e) {}
+      return send(res, 200, { version: ver });
+    }
 
     /* --- API --- */
     if (p === "/api/register" && req.method === "POST") {
