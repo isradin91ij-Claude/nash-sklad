@@ -611,8 +611,10 @@ async function usersAdminModal(){
       <div style="margin:6px 0">${st}</div>
       <div style="font-size:.9em;margin:4px 0">${paid}</div>
       <div style="margin:6px 0">
-        <input type="date" id="pd-${u.id}" style="display:none">
-        <button class="btn ghost sm" style="color:#7c3aed;white-space:nowrap" data-act="adm_pickdate" data-uid="${u.id}">${esc(t("adm_set_date"))}</button>
+        <label style="display:inline-block;padding:4px 12px;border:1px solid #7c3aed;border-radius:8px;color:#7c3aed;font-size:.85em;cursor:pointer;white-space:nowrap">
+          ${esc(t("adm_set_date"))}
+          <input type="date" id="pd-${u.id}" data-uid="${u.id}" data-act="adm_datechange" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
+        </label>
       </div>
       ${reg?`<div style="font-size:.8em;color:var(--muted)">${reg}</div>`:""}
       ${inv?`<div style="font-size:.8em;color:var(--muted)">${inv}</div>`:""}
@@ -2438,7 +2440,7 @@ document.addEventListener("click",e=>{
   if(a==="adm_unblock"){admUnblock(d.uid);return}
   if(a==="adm_del"){if(confirm(t("adm_del_q")))admDel(d.uid);return}
   if(a==="adm_extend"){admExtend(d.uid);return}
-  if(a==="adm_pickdate"){const inp=document.getElementById("pd-"+d.uid);if(inp){inp.onchange=()=>{admSetDate(d.uid)};inp.showPicker?inp.showPicker():inp.click()}return}
+  if(a==="adm_datechange"){admSetDate(d.uid);return}
   if(a==="adm_setdate"){admSetDate(d.uid);return}
   if(a==="adminws"){wholesalersAdminModal();return}
   if(a==="ws_del"){if(confirm(t("ws_del_q")))wsDel(d.wid);return}
