@@ -282,7 +282,15 @@ function chooseWholesale() {
 }
 
 /* ===== Wholesaler Login ===== */
-function showLogin() {
+function showLogin(warning) {
+  const msg = document.getElementById("loginMsg");
+  if (warning) {
+    msg.textContent = warning;
+    msg.style.display = "block";
+    msg.style.color = "#f59e0b";
+  } else {
+    msg.style.display = "none";
+  }
   document.getElementById("loginOverlay").classList.add("show");
 }
 function cancelLogin() {
@@ -395,7 +403,7 @@ async function checkWsStatus() {
     if (d.error === "not_found") {
       localStorage.removeItem("cat_ws_token");
       wsToken = null;
-      showLogin();
+      showLogin("⚠️ Вход выполнен с другого устройства. Если это были не вы — войдите снова.");
       return;
     }
     mode = "wholesale";
