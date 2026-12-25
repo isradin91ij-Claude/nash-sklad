@@ -37,8 +37,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
 .choice-btn.wholesale{background:#fff;color:var(--accent);border:2px solid var(--accent)}
 
 /* Registration overlay */
-#regOverlay{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
-#regOverlay.show{display:flex}
+#loginOverlay,#regOverlay{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
+#loginOverlay.show,#regOverlay.show{display:flex}
 .reg-box{background:#fff;border-radius:20px;padding:28px 24px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
 .reg-box h2{font:700 18px/1.3 var(--font);margin-bottom:4px}
 .reg-box p{font-size:13px;color:var(--muted);margin-bottom:20px}
@@ -154,6 +154,26 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
   </div>
 </div>
 
+<!-- Wholesaler login -->
+<div id="loginOverlay">
+  <div class="reg-box">
+    <h2>Вход для оптовиков</h2>
+    <p>Введите номер телефона, указанный при регистрации</p>
+    <form id="loginForm" onsubmit="submitLogin(event)">
+      <label>Номер телефона
+        <input type="tel" id="loginPhone" required placeholder="+996 7XX XXX XXX">
+      </label>
+      <button type="submit" class="reg-submit" id="loginBtn">Войти</button>
+      <button type="button" class="reg-cancel" onclick="cancelLogin()">Отмена</button>
+      <div id="loginMsg" class="reg-msg" style="display:none"></div>
+    </form>
+    <div style="margin-top:16px;text-align:center">
+      <span style="color:var(--muted);font-size:13px">Нет аккаунта?</span>
+      <button type="button" onclick="switchToReg()" style="background:none;border:none;color:var(--accent);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline">Зарегистрироваться</button>
+    </div>
+  </div>
+</div>
+
 <!-- Wholesaler registration -->
 <div id="regOverlay">
   <div class="reg-box">
@@ -257,8 +277,56 @@ function chooseWholesale() {
   if (wsToken) {
     checkWsStatus();
   } else {
-    showReg();
+    showLogin();
   }
+}
+
+/* ===== Wholesaler Login ===== */
+function showLogin() {
+  document.getElementById("loginOverlay").classList.add("show");
+}
+function cancelLogin() {
+  document.getElementById("loginOverlay").classList.remove("show");
+  showChoice();
+}
+function switchToReg() {
+  document.getElementById("loginOverlay").classList.remove("show");
+  showReg();
+}
+
+async function submitLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  const msg = document.getElementById("loginMsg");
+  msg.style.display = "none";
+  try {
+    const phone = document.getElementById("loginPhone").value.trim();
+    const r = await fetch(API + "/api/catalog/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, shop: SHOP })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error === "not_found" ? "Номер не найден. Зарегистрируйтесь." : d.error || "Ошибка");
+    wsToken = d.token;
+    wsName = d.name || "";
+    localStorage.setItem("cat_ws_token", wsToken);
+    localStorage.setItem("cat_ws_name", wsName);
+    document.getElementById("loginOverlay").classList.remove("show");
+    if (d.approved) {
+      mode = "wholesale";
+      localStorage.setItem("cat_mode", mode);
+      startCatalog();
+    } else {
+      checkWsStatus();
+    }
+  } catch (err) {
+    msg.textContent = err.message;
+    msg.style.display = "block";
+    msg.style.color = "#ef4444";
+  }
+  btn.disabled = false;
 }
 
 /* ===== Wholesaler Registration ===== */

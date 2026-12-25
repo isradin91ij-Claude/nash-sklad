@@ -733,6 +733,18 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true, token, approved: false });
     }
 
+    /* вход оптовика по номеру телефона */
+    if (p === "/api/catalog/login" && req.method === "POST") {
+      const b = await readBodyObj();
+      const phone = String(b.phone || "").trim();
+      if (!phone) return send(res, 400, { error: "fields" });
+      const ws = wholesalers.list.find(w => w.phone === phone);
+      if (!ws) return send(res, 404, { error: "not_found" });
+      const shopId = +(b.shop || 1);
+      const access = ws.shops[shopId] || "";
+      return send(res, 200, { ok: true, token: ws.token, name: ws.name, approved: access === "ok" });
+    }
+
     /* уже зарегистрированный оптовик просит доступ к ещё одному магазину */
     if (p === "/api/catalog/request" && req.method === "POST") {
       const ws = wsByToken(req.headers["x-ws-token"]);
