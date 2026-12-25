@@ -740,6 +740,8 @@ const server = http.createServer(async (req, res) => {
       if (!phone) return send(res, 400, { error: "fields" });
       const ws = wholesalers.list.find(w => w.phone === phone);
       if (!ws) return send(res, 404, { error: "not_found" });
+      /* новый токен при каждом входе — старое устройство теряет доступ */
+      ws.token = newToken(); saveWholesalers();
       const shopId = +(b.shop || 1);
       const access = ws.shops[shopId] || "";
       return send(res, 200, { ok: true, token: ws.token, name: ws.name, approved: access === "ok" });

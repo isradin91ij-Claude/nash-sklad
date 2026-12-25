@@ -395,7 +395,7 @@ async function checkWsStatus() {
     if (d.error === "not_found") {
       localStorage.removeItem("cat_ws_token");
       wsToken = null;
-      showReg();
+      showLogin();
       return;
     }
     mode = "wholesale";
