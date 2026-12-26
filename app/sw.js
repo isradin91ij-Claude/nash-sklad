@@ -1,10 +1,10 @@
-const V="wh-v84";
+const V="wh-v85";
 const CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","splash-logo.png","splash-desktop.png"];
 self.addEventListener("install",e=>{e.waitUntil(
   caches.open(V).then(async c=>{
     await Promise.all(CORE.map(url=>c.add(url).catch(err=>console.warn("SW skip:",url,err))));
-  }).then(()=>self.skipWaiting())
-)});
+  })
+)});  /* новая версия ждёт, пока приложение само попросит (SKIP_WAITING) — без внезапных перезагрузок */
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("message",e=>{
   if(e.data==="skipWaiting"||e.data?.type==="SKIP_WAITING")self.skipWaiting();
