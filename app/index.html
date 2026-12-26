@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.91";
+const APP_VERSION="1.92";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -698,7 +698,7 @@ async function aboutCheckUpdate(){
   area.innerHTML=`<div style="font-size:13px;color:#6b7280">⏳ ${esc(t("about_checking"))}</div>`;
   try{
     const ac=new AbortController();const tid=setTimeout(()=>ac.abort(),5000);
-    const r=await fetch(SRV+"/api/version",{cache:"no-store",signal:ac.signal});clearTimeout(tid);
+    const r=await fetch("/api/version",{cache:"no-store",signal:ac.signal});clearTimeout(tid);
     const d=await r.json();
     if(d.version&&d.version!==APP_VERSION){
       area.innerHTML=`<div style="font-size:13px;color:#e91e63;margin-bottom:8px">${esc(t("app_update"))}: v${esc(d.version)}</div><button class="btn big" data-act="do_update" style="background:#7c3aed">${esc(t("about_upd"))}</button>`;
@@ -1814,7 +1814,7 @@ let notifTimer=null;
 async function fetchNotifications(){
   if(!SRV||!TOK||!isOwner())return;
   try{
-    const r=await fetch(SRV+"/api/notifications",{headers:{"Authorization":"Bearer "+TOK}});
+    const r=await fetch("/api/notifications",{headers:{"Authorization":"Bearer "+TOK}});
     if(!r.ok)return;
     const d=await r.json();
     notifItems=d.items||[];
@@ -2615,7 +2615,7 @@ document.addEventListener("change",async e=>{
   const f=el.files&&el.files[0];if(!f)return;
   try{
     const d=await compressImg(f,400,0.85);
-    const r=await fetch(SRV+"/api/photo",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOK},body:JSON.stringify({data:d})});
+    const r=await fetch("/api/photo",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOK},body:JSON.stringify({data:d})});
     if(!r.ok)throw new Error("upload");
     const j=await r.json();pendingLogoUrl=j.url;
     const pv=$("#logo-prev");if(pv)pv.innerHTML=`<img src="${esc(j.url)}" style="width:64px;height:64px;object-fit:contain;border-radius:12px;border:1px solid var(--brd)">`;
@@ -2968,7 +2968,7 @@ async function autoCheckVersion(){
   if(!SRV)return;
   try{
     const ac=new AbortController();const tid=setTimeout(()=>ac.abort(),5000);
-    const r=await fetch(SRV+"/api/version",{cache:"no-store",signal:ac.signal});clearTimeout(tid);
+    const r=await fetch("/api/version",{cache:"no-store",signal:ac.signal});clearTimeout(tid);
     const d=await r.json();
     if(d.version&&d.version!==APP_VERSION){showUpdateBanner()}
   }catch(e){}
