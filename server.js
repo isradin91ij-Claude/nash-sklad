@@ -349,11 +349,13 @@ const server = http.createServer(async (req, res) => {
 
     /* --- Пробный режим (15 дней) --- */
     if (p === "/api/trial" && req.method === "POST") {
+      const b = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8") || "{}");
+      const phone = String(b.phone || "").trim();
       const now = Date.now();
       const login = "trial_" + now.toString(36);
       const pw = crypto.randomBytes(6).toString("hex");
       const salt = makeSalt();
-      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: "", created: now, inviteUsed: "TRIAL", blocked: false, paidUntil: now + TRIAL_DAYS * 86400000, trial: true };
+      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: "", phone, created: now, inviteUsed: "TRIAL", blocked: false, paidUntil: now + TRIAL_DAYS * 86400000, trial: true };
       accounts.byLogin[login] = acc; saveAccounts();
       fs.mkdirSync(bizDir(acc.id), { recursive: true });
       const tok = issueToken(acc.id, "owner", acc.login);
@@ -558,7 +560,7 @@ const server = http.createServer(async (req, res) => {
         const biz = (st && st.biz) || {};
         users.push({
           id: acc.id, login: acc.login,
-          name: biz.name || "", phone: biz.phone || "",
+          name: biz.name || "", phone: biz.phone || acc.phone || "",
           city: biz.city || "", market: biz.market || "",
           row: biz.row || "", spot: biz.spot || "",
           created: acc.created || 0,

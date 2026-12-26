@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.96";
+const APP_VERSION="1.97";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -434,9 +434,9 @@ Object.assign(T.kk,{app_update:"Жаңа нұсқа қолжетімді",app_up
 Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган",about_check:"Жаңыртууну текшерүү",about_checking:"Текшерүүдө…",about_check_fail:"Текшерүү мүмкүн болбоду"});
 Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия",about_check:"Проверить обновление",about_checking:"Проверяем…",about_check_fail:"Не удалось проверить"});
 Object.assign(T.kk,{about_menu:"Бағдарлама туралы",about_menu_s:"Нұсқа және ақпарат",about_title:"Бағдарлама туралы",about_desc:"Қойма мен сауданы басқаруға арналған мобильді қосымша. Тауар есебі, сатылым, есептер және тағы басқа.",about_ver:"Нұсқа",about_upd:"Жаңарту",about_latest:"Соңғы нұсқа орнатылған",about_check:"Жаңартуды тексеру",about_checking:"Тексерілуде…",about_check_fail:"Тексеру мүмкін болмады"});
-Object.assign(T.ky,{trial_btn:"Сыноо режими",trial_loading:"Сыноо режими түзүлүүдө…",trial_err:"Ката! Кайра аракет кылыңыз"});
-Object.assign(T.ru,{trial_btn:"Пробный режим",trial_loading:"Создаём пробный аккаунт…",trial_err:"Ошибка! Попробуйте ещё раз"});
-Object.assign(T.kk,{trial_btn:"Сынақ режимі",trial_loading:"Сынақ аккаунт жасалуда…",trial_err:"Қате! Қайта әрекеттеніңіз"});
+Object.assign(T.ky,{trial_btn:"Сыноо режими",trial_loading:"Сыноо режими түзүлүүдө…",trial_err:"Ката! Кайра аракет кылыңыз",trial_phone:"Телефон номериңиз",trial_start:"Баштоо"});
+Object.assign(T.ru,{trial_btn:"Пробный режим",trial_loading:"Создаём пробный аккаунт…",trial_err:"Ошибка! Попробуйте ещё раз",trial_phone:"Ваш номер телефона",trial_start:"Начать"});
+Object.assign(T.kk,{trial_btn:"Сынақ режимі",trial_loading:"Сынақ аккаунт жасалуда…",trial_err:"Қате! Қайта әрекеттеніңіз",trial_phone:"Телефон нөміріңіз",trial_start:"Бастау"});
 /*I18N9b*/Object.assign(T.ru,{mod_pick:"Выбрать готовую модель",mod_new:"Новая модель (ввести вручную)"});
 Object.assign(T.ky,{mod_pick:"Даяр моделди тандоо",mod_new:"Жаңы модель (өзүм жазам)"});
 Object.assign(T.kk,{mod_pick:"Дайын модельді таңдау",mod_new:"Жаңа модель (өзім жазамын)"});
@@ -763,11 +763,17 @@ async function doAuth(mode){
   if(++fails>=5){lockUntil=Date.now()+10000;fails=0;return err(t("a_e_wait"))}
   err(t("a_e_bad"));
 }
+function trialModal(){
+  openModal(t("trial_btn"),`<div class="form"><label>${esc(t("trial_phone"))}<input id="tr-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456"></label><div class="err" id="tr-err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="dotrial">${esc(t("trial_start"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button></div>`);
+}
 async function startTrial(){
-  const err=m=>{const e=$("#a-err");if(e)e.textContent=m};
+  const err=m=>{const e=$("#tr-err");if(e)e.textContent=m};
   if(!SRV)return;
+  const phoneEl=$("#tr-phone");
+  const phone=(phoneEl?phoneEl.value:"").trim();
+  if(!phone)return err(t("trial_phone"));
   err(t("trial_loading"));
-  let r;try{r=await api("POST","/api/trial",{})}catch(e){return err(t("trial_err"))}
+  let r;try{r=await api("POST","/api/trial",{phone})}catch(e){return err(t("trial_err"))}
   if(r.status!==200||!r.data||!r.data.token)return err(t("trial_err"));
   setTok(r.data.token,"owner");role="owner";unlocked=true;
   srvAccId=r.data.id||0;try{localStorage.setItem("wh_sid",String(srvAccId))}catch(e){}
@@ -775,10 +781,10 @@ async function startTrial(){
   try{localStorage.setItem("wh_ever","1")}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}
   S=emptyState();seed();
-  S.biz={name:t("trial_btn"),phone:"",addr:""};
+  S.biz={name:t("trial_btn"),phone:phone,addr:""};
   S.updated=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  dirty=true;srvPush();
+  dirty=true;srvPush();closeModal();
   lastGate="";tab="home";render();
 }
 function chpwModal(){
@@ -2452,7 +2458,8 @@ document.addEventListener("click",e=>{
   if(a==="lang"){lastGate="";lang=lang==="ky"?"ru":lang==="ru"?"kk":"ky";try{localStorage.setItem("wh_lang",lang)}catch(x){}closeModal();render();return}
   if(a==="startempty"){S=emptyState();save();render();return}
   if(a==="startdemo"){seed();save();render();return}
-  if(a==="starttrial"){startTrial();return}
+  if(a==="starttrial"){trialModal();return}
+  if(a==="dotrial"){startTrial();return}
   if(a==="showlogin"){try{localStorage.setItem("wh_ever","1")}catch(e){}lastGate="";render();return}
   if(a==="goback"){try{localStorage.removeItem("wh_ever")}catch(e){}lastGate="";render();return}
   if(a==="pwa_do"){closeModal();if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(r=>{if(r.outcome==="accepted"){try{localStorage.setItem("wh_pwa_dismiss","1")}catch(e){}}deferredInstallPrompt=null})}return}
