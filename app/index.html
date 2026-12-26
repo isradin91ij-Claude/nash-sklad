@@ -1776,7 +1776,7 @@ function lscanFound(raw){
       const st=Math.max(0,v.stock);
       html+=`<div class="lscan-sz"><span class="szlbl">${esc(v.size||"—")}</span><span class="szstock">(${st})</span>`;
       if(st>0){
-        html+=`<div class="lscan-qty"><button data-act="lsq" data-id="${v.id}" data-d="-1">−</button><input type="number" id="lsq-${v.id}" value="0" min="0" max="${st}" data-act="lsqi" data-id="${v.id}" inputmode="numeric"><button data-act="lsq" data-id="${v.id}" data-d="1">+</button></div>`;
+        html+=`<div class="lscan-qty"><button data-act="lsq" data-id="${v.id}" data-d="-1">−</button><input type="number" id="lsq-${v.id}" value="0" min="0" max="${st}" data-act="lsqi" data-id="${v.id}" inputmode="numeric" onfocus="this.select()"><button data-act="lsq" data-id="${v.id}" data-d="1">+</button></div>`;
       }else{
         html+=`<span style="color:var(--bad);font-size:11px;margin-left:4px">${esc(t("sc_no_stock"))}</span>`;
       }
