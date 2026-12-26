@@ -13,6 +13,14 @@ const path = require("path");
 const PORT = parseInt(process.env.PORT || "3000", 10);
 const DATA = process.env.DATA || path.join(__dirname, "data");
 const APP = process.env.APP || path.join(__dirname, "app");
+
+/* --- Версия приложения (читается из index.html при старте) --- */
+let APP_VERSION = "0";
+try {
+  const idx = fs.readFileSync(path.join(APP, "index.html"), "utf8");
+  const m = idx.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+  if (m) APP_VERSION = m[1];
+} catch (e) { /* файл появится после первого деплоя */ }
 const BIZ = path.join(DATA, "biz");
 const ACCOUNTS_FILE = path.join(DATA, "accounts.json");
 const TOKENS_FILE = path.join(DATA, "tokens.json");
@@ -268,6 +276,17 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "OPTIONS") return send(res, 204, {});
 
+    /* --- Версия (без авторизации, перечитывает файл каждый раз) --- */
+    if (p === "/api/version" && req.method === "GET") {
+      let ver = APP_VERSION;
+      try {
+        const idx = fs.readFileSync(path.join(APP, "index.html"), "utf8");
+        const m = idx.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+        if (m) { ver = m[1]; APP_VERSION = ver; }
+      } catch (e) {}
+      return send(res, 200, { version: ver });
+    }
+
     /* --- API --- */
     if (p === "/api/register" && req.method === "POST") {
       const b = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8") || "{}");
@@ -485,137 +504,6 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { url: "/photos/" + a.id + "/" + name });
     }
 
-    /* --- Убрать фон (Leonardo.AI API — преемник remove.bg) --- */
-    if (p === "/api/remove-bg" && req.method === "POST") {
-      if (!a) return send(res, 401, { error: "auth" });
-      const cfg = getConfig();
-      const apiKey = cfg.removeBgKey || process.env.REMOVE_BG_KEY || "";
-      if (!apiKey) return send(res, 501, { error: "no_api_key" });
-
-      const raw = (await readBody(req, MAX_PHOTO + 1024)).toString("utf8");
-      let b; try { b = JSON.parse(raw || "{}"); } catch (e) { return send(res, 400, { error: "bad" }); }
-      const imgSrc = String(b.image || "");
-      if (!imgSrc) return send(res, 400, { error: "no_image" });
-
-      try {
-        /* Получаем base64 фото */
-        let imgB64, mimeType = "image/jpeg";
-        if (imgSrc.startsWith("data:")) {
-          const m = imgSrc.match(/^data:(image\/\w+);base64,(.+)$/);
-          if (!m) return send(res, 400, { error: "format" });
-          mimeType = m[1];
-          imgB64 = m[2];
-        } else if (imgSrc.startsWith("/photos/")) {
-          const parts = imgSrc.split("/").filter(Boolean);
-          if (parts.length !== 3) return send(res, 400, { error: "bad_path" });
-          const fpath = path.join(BIZ, parts[1], "photos", parts[2]);
-          const realPath = path.resolve(fpath);
-          if (!realPath.startsWith(path.resolve(BIZ))) return send(res, 400, { error: "bad_path" });
-          if (!fs.existsSync(realPath)) return send(res, 404, { error: "not_found" });
-          imgB64 = fs.readFileSync(realPath).toString("base64");
-          const ext = path.extname(realPath).toLowerCase();
-          if (ext === ".png") mimeType = "image/png";
-          else if (ext === ".webp") mimeType = "image/webp";
-        } else {
-          return send(res, 400, { error: "format" });
-        }
-
-        /* Вызов Gemini API для удаления фона */
-        const https = require("https");
-        const geminiModel = "gemini-2.5-flash-image";
-        const geminiUrl = "/v1beta/models/" + geminiModel + ":generateContent";
-        const bodyJson = JSON.stringify({
-          contents: [{
-            parts: [
-              { text: "Remove the background from this product photo. Place the product on a clean pure white background. Make it look like a professional product photo for an online store catalog. Keep the product exactly as it is, do not change the product itself. Output only the edited image." },
-              { inlineData: { mimeType, data: imgB64 } }
-            ]
-          }],
-          generationConfig: {
-            responseModalities: ["TEXT", "IMAGE"]
-          }
-        });
-
-        const geminiRes = await new Promise((resolve, reject) => {
-          const r2 = https.request({
-            hostname: "generativelanguage.googleapis.com",
-            path: geminiUrl,
-            method: "POST",
-            headers: {
-              "x-goog-api-key": apiKey,
-              "Content-Type": "application/json",
-              "Content-Length": Buffer.byteLength(bodyJson)
-            },
-            timeout: 120000
-          }, (resp) => {
-            const chunks = [];
-            resp.on("data", c => chunks.push(c));
-            resp.on("end", () => {
-              const full = Buffer.concat(chunks).toString("utf8");
-              let parsed;
-              try { parsed = JSON.parse(full); } catch (e) { return reject(new Error("bad json: " + full.slice(0, 300))); }
-              if (resp.statusCode === 200 || resp.statusCode === 201) {
-                resolve(parsed);
-              } else {
-                const errMsg = parsed.error ? (parsed.error.message || JSON.stringify(parsed.error).slice(0, 300)) : full.slice(0, 300);
-                reject(new Error("gemini " + resp.statusCode + ": " + errMsg));
-              }
-            });
-          });
-          r2.on("timeout", () => { r2.destroy(); reject(new Error("timeout 120s")); });
-          r2.on("error", reject);
-          r2.write(bodyJson);
-          r2.end();
-        });
-
-        /* Извлекаем изображение из ответа Gemini */
-        console.log("gemini response candidates:", JSON.stringify(geminiRes).slice(0, 500));
-        let resultB64, resultMime = "image/png";
-        if (geminiRes.candidates && geminiRes.candidates.length) {
-          const parts = geminiRes.candidates[0].content?.parts || [];
-          for (const part of parts) {
-            if (part.inlineData && part.inlineData.data) {
-              resultB64 = part.inlineData.data;
-              resultMime = part.inlineData.mimeType || "image/png";
-              break;
-            }
-          }
-        }
-        if (!resultB64) {
-          const resStr = JSON.stringify(geminiRes).slice(0, 800);
-          console.error("gemini response (no image found):", resStr);
-          throw new Error("no result image — resp: " + resStr);
-        }
-
-        const resultBuf = Buffer.from(resultB64, "base64");
-        const ext = resultMime.includes("png") ? ".png" : resultMime.includes("webp") ? ".webp" : ".jpg";
-        const name = crypto.randomBytes(16).toString("hex") + ext;
-        fs.writeFileSync(path.join(photoDir(a.id), name), resultBuf);
-        const url = "/photos/" + a.id + "/" + name;
-        return send(res, 200, { url });
-      } catch (e) {
-        console.error("remove-bg error:", e.message || e);
-        return send(res, 500, { error: "api_fail", detail: String(e.message || "").slice(0, 100) });
-      }
-    }
-
-    /* --- Админ: настройки API-ключей (только account id=1) --- */
-    if (p === "/api/admin/config" && req.method === "GET") {
-      const isAdm = a && a.id === 1 && a.role === "owner";
-      if (!isAdm) return send(res, 403, { error: "admin_only" });
-      const cfg = getConfig();
-      return send(res, 200, { removeBgKey: cfg.removeBgKey ? "***" + cfg.removeBgKey.slice(-4) : "" });
-    }
-    if (p === "/api/admin/config" && req.method === "POST") {
-      const isAdm = a && a.id === 1 && a.role === "owner";
-      if (!isAdm) return send(res, 403, { error: "admin_only" });
-      const raw = (await readBody(req, 4096)).toString("utf8");
-      let b; try { b = JSON.parse(raw || "{}"); } catch (e) { return send(res, 400, { error: "bad" }); }
-      const cfg = getConfig();
-      if (typeof b.removeBgKey === "string") cfg.removeBgKey = b.removeBgKey.trim();
-      saveConfig(cfg);
-      return send(res, 200, { ok: true });
-    }
 
     /* --- Админ: управление предпринимателями (только account id=1) --- */
     const isAdmin = a && a.id === 1 && a.role === "owner";
@@ -634,6 +522,7 @@ const server = http.createServer(async (req, res) => {
           row: biz.row || "", spot: biz.spot || "",
           created: acc.created || 0,
           blocked: !!acc.blocked,
+          expired: acc.paidUntil ? acc.paidUntil < Date.now() : false,
           paidUntil: acc.paidUntil || 0,
           inviteUsed: acc.inviteUsed || "",
           catalog: hasCatalog(acc)
@@ -775,27 +664,44 @@ const server = http.createServer(async (req, res) => {
         const url = photos[[x.name, x.sku, x.color].map(v => String(v || "").trim().toLowerCase()).join("|")] || "";
         return String(url).startsWith("/") ? url : "";
       };
+      const coverPhotos = (st.coverPhotos && typeof st.coverPhotos === "object") ? st.coverPhotos : {};
       const seen = new Map(); // модель = name+sku
-      for (const prod of st.products || []) {
-        if (!prod || !prod.name || prod.stock <= 0) continue; // нет на складе — не показываем
-        const mk = prod.name + "|" + (prod.sku || "");
+      let order = 0;
+      const prods = st.products || [];
+      for (let i = prods.length - 1; i >= 0; i--) {
+        const prod = prods[i];
+        if (!prod || !prod.name) continue;
+        const mk = [prod.name, prod.sku || ""].map(v => String(v || "").trim().toLowerCase()).join("|");
         let item = seen.get(mk);
         if (!item) {
-          item = { name: prod.name, sku: prod.sku || "", variants: [], price: prod.retail || prod.sell || 0, seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "" };
-          if (approved) item.wholesalePrice = prod.sell || 0;
+          item = { name: prod.name, sku: prod.sku || "", variants: [], price: approved ? (prod.sell || 0) : (prod.retail || prod.sell || 0), seller: shop.name, wa: links.wa, tg: links.tg, sizes: "", colors: "", _order: order++ };
+          if (prod.description) item.desc = prod.description;
+          if (prod.composition) item.composition = prod.composition;
+          if (prod.sizerange) item.sizerange = prod.sizerange;
+          /* обложка модели */
+          const coverUrl = coverPhotos[mk] || "";
+          if (coverUrl && String(coverUrl).startsWith("/")) item.photo = coverUrl;
           seen.set(mk, item);
         }
         if (prod.size && !item.sizes.split(", ").includes(prod.size)) item.sizes += (item.sizes ? ", " : "") + prod.size;
         if (prod.color && !item.colors.split(", ").includes(prod.color)) item.colors += (item.colors ? ", " : "") + prod.color;
         const color = prod.color || "", size = String(prod.size || "");
-        if (!item.variants.some(v => v.color === color && v.size === size)) item.variants.push({ color, size });
+        const stock = Math.max(0, prod.stock || 0);
+        const ex = item.variants.find(v => v.color === color && v.size === size);
+        if (ex) { ex.stock = (ex.stock || 0) + stock; }
+        else item.variants.push({ color, size, stock });
         const ph = photoOf(prod);
         if (ph && !(item.photos || []).includes(ph)) {
           (item.photos = item.photos || []).push(ph);
           if (!item.photo) item.photo = ph;
         }
+        if (!item.desc && prod.description) item.desc = prod.description;
+        if (!item.composition && prod.composition) item.composition = prod.composition;
+        if (!item.sizerange && prod.sizerange) item.sizerange = prod.sizerange;
       }
-      return send(res, 200, { products: [...seen.values()], approved, shop: { id: shop.id, name: shop.name, wa: links.wa, tg: links.tg } });
+      const result = [...seen.values()].sort((a, b) => a._order - b._order);
+      result.forEach(x => delete x._order);
+      return send(res, 200, { products: result, approved, shop: { id: shop.id, name: shop.name, wa: links.wa, tg: links.tg, logo: (shop.biz && shop.biz.logo) || "" } });
     }
 
     /* общий список магазинов (только те, кто сам включил показ) */
@@ -827,6 +733,20 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true, token, approved: false });
     }
 
+    /* вход оптовика по номеру телефона */
+    if (p === "/api/catalog/login" && req.method === "POST") {
+      const b = await readBodyObj();
+      const phone = String(b.phone || "").trim();
+      if (!phone) return send(res, 400, { error: "fields" });
+      const ws = wholesalers.list.find(w => w.phone === phone);
+      if (!ws) return send(res, 404, { error: "not_found" });
+      /* новый токен при каждом входе — старое устройство теряет доступ */
+      ws.token = newToken(); saveWholesalers();
+      const shopId = +(b.shop || 1);
+      const access = ws.shops[shopId] || "";
+      return send(res, 200, { ok: true, token: ws.token, name: ws.name, approved: access === "ok" });
+    }
+
     /* уже зарегистрированный оптовик просит доступ к ещё одному магазину */
     if (p === "/api/catalog/request" && req.method === "POST") {
       const ws = wsByToken(req.headers["x-ws-token"]);
@@ -845,6 +765,31 @@ const server = http.createServer(async (req, res) => {
       if (!ws) return send(res, 404, { error: "not_found" });
       const access = ws.shops[+(u.searchParams.get("shop") || 1)] || "";
       return send(res, 200, { approved: access === "ok", access, name: ws.name });
+    }
+
+    /* --- Уведомления (колокольчик) --- */
+    if (p === "/api/notifications" && req.method === "GET") {
+      if (!a || a.role !== "owner") return send(res, 403, { error: "owner_only" });
+      const items = [];
+      // pending wholesalers for this shop
+      for (const w of wholesalers.list) {
+        if (w.shops[a.id] === "pending") {
+          items.push({ type: "ws_pending", id: w.id, name: w.name, city: w.city, phone: w.phone, ts: w.created || 0 });
+        }
+      }
+      // admin (id=1): also pending_paid wholesalers across all shops
+      if (a.id === 1) {
+        for (const w of wholesalers.list) {
+          for (const [sid, st] of Object.entries(w.shops)) {
+            if (st === "pending_paid") {
+              const shop = accById(+sid);
+              items.push({ type: "ws_paid", id: w.id, name: w.name, city: w.city, phone: w.phone, shopName: shop ? shop.login : sid, ts: w.created || 0 });
+            }
+          }
+        }
+      }
+      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      return send(res, 200, { items });
     }
 
     /* владелец магазина: своя ссылка и свои оптовики */
