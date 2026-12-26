@@ -90,6 +90,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:
 .price-wholesale .label{font-weight:400;color:var(--muted);font-size:11px}
 .card-seller{margin-top:6px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-min{font-size:11px;color:var(--muted);margin-top:2px}
+.card-swatches{display:flex;gap:4px;padding:6px 12px 0;flex-wrap:wrap}
+.card-sw{width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.12);flex-shrink:0}
+.card-sw.multi{background:conic-gradient(#e53e3e,#ecc94b,#48bb78,#4299e1,#9f7aea,#e53e3e);opacity:.8}
 
 /* Empty state */
 .empty{text-align:center;padding:60px 20px;color:var(--muted)}
@@ -489,6 +492,59 @@ async function loadProducts() {
   }
 }
 
+const COLOR_MAP = {
+  "белый":"#fff","белая":"#fff","ак":"#fff","white":"#fff",
+  "черный":"#1a1a2e","черная":"#1a1a2e","чёрный":"#1a1a2e","чёрная":"#1a1a2e","кара":"#1a1a2e","black":"#1a1a2e",
+  "красный":"#e53e3e","красная":"#e53e3e","кызыл":"#e53e3e","red":"#e53e3e",
+  "синий":"#3182ce","синяя":"#3182ce","көк":"#3182ce","blue":"#3182ce",
+  "голубой":"#63b3ed","голубая":"#63b3ed",
+  "зеленый":"#38a169","зеленая":"#38a169","зелёный":"#38a169","зелёная":"#38a169","жашыл":"#38a169","green":"#38a169",
+  "желтый":"#ecc94b","желтая":"#ecc94b","жёлтый":"#ecc94b","жёлтая":"#ecc94b","сары":"#ecc94b","yellow":"#ecc94b",
+  "розовый":"#ed64a6","розовая":"#ed64a6","кызгылт":"#ed64a6","pink":"#ed64a6",
+  "фиолетовый":"#805ad5","фиолетовая":"#805ad5","purple":"#805ad5",
+  "оранжевый":"#dd6b20","оранжевая":"#dd6b20","orange":"#dd6b20",
+  "серый":"#a0aec0","серая":"#a0aec0","gray":"#a0aec0","grey":"#a0aec0",
+  "бежевый":"#d4b896","бежевая":"#d4b896","beige":"#d4b896",
+  "коричневый":"#8b6914","коричневая":"#8b6914","brown":"#8b6914",
+  "бордовый":"#9b2c2c","бордовая":"#9b2c2c","бордо":"#9b2c2c",
+  "хаки":"#6b7a2e","khaki":"#6b7a2e",
+  "бирюзовый":"#38b2ac","бирюзовая":"#38b2ac",
+  "персиковый":"#fbb6a0","персиковая":"#fbb6a0",
+  "молочный":"#fdf5e6","молочная":"#fdf5e6","сүт":"#fdf5e6",
+  "пудровый":"#e8c4c4","пудровая":"#e8c4c4","пудра":"#e8c4c4",
+  "мятный":"#98d8c8","мятная":"#98d8c8",
+  "лавандовый":"#b794f4","лавандовая":"#b794f4",
+  "горчичный":"#c49b1a","горчичная":"#c49b1a",
+  "малиновый":"#c71585","малиновая":"#c71585",
+  "бронзовый":"#cd7f32","золотой":"#d4af37","золотая":"#d4af37",
+  "тёмно-синий":"#1a365d","темно-синий":"#1a365d","navy":"#1a365d",
+  "электрик":"#0070ff"
+};
+function colorToCSS(name) {
+  if (!name) return null;
+  const n = name.trim().toLowerCase();
+  if (COLOR_MAP[n]) return COLOR_MAP[n];
+  for (const [k, v] of Object.entries(COLOR_MAP)) if (n.includes(k)) return v;
+  return null;
+}
+function colorSwatches(p) {
+  const seen = new Map();
+  for (const v of (p.variants || [])) {
+    if (v.color && !seen.has(v.color)) seen.set(v.color, colorToCSS(v.color));
+  }
+  if (seen.size < 2) return "";
+  let h = '<div class="card-swatches">';
+  for (const [name, css] of seen) {
+    if (css) {
+      h += `<div class="card-sw" title="${esc(name)}" style="background:${css}"></div>`;
+    } else {
+      h += `<div class="card-sw multi" title="${esc(name)}"></div>`;
+    }
+  }
+  h += '</div>';
+  return h;
+}
+
 function filterProducts() {
   renderProducts();
 }
@@ -522,6 +578,7 @@ function renderProducts() {
     }
     return `<div class="card" onclick="openDetail(${i})">
       ${img}
+      ${colorSwatches(p)}
       <div class="card-body">
         <div class="card-name">${esc(p.name)}</div>
         ${p.desc?`<div style="font-size:12px;color:#666;margin:2px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.desc)}</div>`:""}
