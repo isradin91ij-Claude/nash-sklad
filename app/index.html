@@ -949,7 +949,7 @@ function srvReadOnly(){return SRV&&srvAccId!==1&&(srvBlocked||srvExpired)}
 function save(){
   if(srvReadOnly()){toast(t(srvBlocked?"bl_banner":"exp_banner"));return}
   S.updated=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn("localStorage full:",e);toast("⚠ Память устройства переполнена")}
   dirty=true;
   if(db||(SRV&&TOK)){setSync("saving");clearTimeout(saveTimer);saveTimer=setTimeout(pushRemote,500)}else setSync("local");
 }
@@ -2799,7 +2799,7 @@ async function uploadPhotos(){
     if(typeof v==="string"&&v.startsWith("data:image")){
       const hq=hqPhotos[k];
       const uploadData=hq||v;
-      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.photos[k]===v){S.photos[k]=r.data.url;delete hqPhotos[k]}else return}catch(e){return}
+      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.photos[k]===v){S.photos[k]=r.data.url;delete hqPhotos[k]}}catch(e){console.warn("photo upload fail:",k,e)}
     }
   }
   if(!S.coverPhotos)return;
@@ -2808,7 +2808,7 @@ async function uploadPhotos(){
     if(typeof v==="string"&&v.startsWith("data:image")){
       const hq=hqPhotos["cover:"+k];
       const uploadData=hq||v;
-      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.coverPhotos[k]===v){S.coverPhotos[k]=r.data.url;delete hqPhotos["cover:"+k]}else return}catch(e){return}
+      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.coverPhotos[k]===v){S.coverPhotos[k]=r.data.url;delete hqPhotos["cover:"+k]}}catch(e){console.warn("cover upload fail:",k,e)}
     }
   }
 }
@@ -2820,7 +2820,7 @@ async function srvPush(){
     await uploadPhotos();
     const r=await api("PUT","/api/state",{state:S},40000);
     if(r.status===200){cacheLocal();setSync(dirty?"saving":"cloud")}
-    else if(r.status===409&&r.data&&r.data.state){S=r.data.state;migrate();cacheLocal();if(!modalState)render();setSync("cloud");toast(t("srv_newer"))}
+    else if(r.status===409&&r.data&&r.data.state){const localPhotos=S.photos?Object.assign({},S.photos):{};const localCovers=S.coverPhotos?Object.assign({},S.coverPhotos):{};S=r.data.state;if(!S.photos)S.photos={};if(!S.coverPhotos)S.coverPhotos={};for(const k in localPhotos){if(localPhotos[k]&&!S.photos[k])S.photos[k]=localPhotos[k]}for(const k in localCovers){if(localCovers[k]&&!S.coverPhotos[k])S.coverPhotos[k]=localCovers[k]}migrate();cacheLocal();if(!modalState)render();setSync("cloud");dirty=true}
     else if(r.status===401){saving=false;srvLoggedOut();return}
     else if(r.status===403&&r.data){
       if(r.data.error==="blocked"){srvBlocked=true;render();toast(t("bl_banner"))}
