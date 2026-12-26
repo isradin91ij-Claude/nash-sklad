@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.92";
+const APP_VERSION="1.93";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -2914,19 +2914,26 @@ async function boot(){
 }
 
 /* SW registration & update notification */
-let swReg=null;
+let swReg=null,updWanted=false,userTouched=false;
+/* человек уже работает с приложением? (тогда не перезагружаем его посреди дела) */
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{userTouched=true},{capture:true,passive:true,once:true}));
+/* новая версия готова: сразу ставим, если приложение только открыли или свёрнуто; иначе — кнопка «Обновить» */
+function onUpdateReady(){
+  if(!userTouched||document.visibilityState==="hidden")applyUpdate();
+  else showUpdateBanner();
+}
 function initSW(){
   if(!("serviceWorker" in navigator))return;
   navigator.serviceWorker.register("sw.js").then(reg=>{
     swReg=reg;
     /* если уже есть waiting SW — сразу показать баннер */
-    if(reg.waiting){showUpdateBanner();return}
+    if(reg.waiting){onUpdateReady();return}
     reg.addEventListener("updatefound",()=>{
       const nw=reg.installing;
       if(!nw)return;
       nw.addEventListener("statechange",()=>{
         if(nw.state==="installed"&&navigator.serviceWorker.controller){
-          showUpdateBanner();
+          onUpdateReady();
         }
       });
     });
@@ -2936,11 +2943,14 @@ function initSW(){
   /* при возврате в приложение (из фона, переключение вкладки) — проверить */
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"&&swReg){swReg.update().catch(()=>{})}
+    /* человек свернул приложение — самое безопасное время поставить обновление */
+    if(document.visibilityState==="hidden"&&swReg&&swReg.waiting)applyUpdate();
   });
   /* при восстановлении сети */
   window.addEventListener("online",()=>{if(swReg)swReg.update().catch(()=>{})});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    location.reload();
+    /* перезагружаем только если обновление запросили мы (не при первой установке) */
+    if(updWanted)location.reload();
   });
 }
 function showUpdateBanner(){
@@ -2952,6 +2962,7 @@ function showUpdateBanner(){
   document.body.appendChild(b);
 }
 function applyUpdate(){
+  updWanted=true;
   if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}
   else location.reload();
 }
@@ -2970,7 +2981,7 @@ async function autoCheckVersion(){
     const ac=new AbortController();const tid=setTimeout(()=>ac.abort(),5000);
     const r=await fetch("/api/version",{cache:"no-store",signal:ac.signal});clearTimeout(tid);
     const d=await r.json();
-    if(d.version&&d.version!==APP_VERSION){showUpdateBanner()}
+    if(d.version&&d.version!==APP_VERSION){if(!userTouched)doForceUpdate();else showUpdateBanner()}
   }catch(e){}
 }
 initSW();
