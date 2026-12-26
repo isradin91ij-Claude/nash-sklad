@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.95";
+const APP_VERSION="1.96";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -2919,7 +2919,7 @@ let swReg=null,updWanted=false,userTouched=false;
 ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{userTouched=true},{capture:true,passive:true,once:true}));
 /* новая версия готова: сразу ставим, если приложение только открыли или свёрнуто; иначе — кнопка «Обновить» */
 function onUpdateReady(){
-  if(!userTouched||document.visibilityState==="hidden")applyUpdate();
+  if(!userTouched)applyUpdate();
   else showUpdateBanner();
 }
 function initSW(){
@@ -2943,8 +2943,6 @@ function initSW(){
   /* при возврате в приложение (из фона, переключение вкладки) — проверить */
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"&&swReg){swReg.update().catch(()=>{})}
-    /* человек свернул приложение — самое безопасное время поставить обновление */
-    if(document.visibilityState==="hidden"&&swReg&&swReg.waiting)applyUpdate();
   });
   /* при восстановлении сети */
   window.addEventListener("online",()=>{if(swReg)swReg.update().catch(()=>{})});
