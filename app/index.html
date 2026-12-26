@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.97";
+const APP_VERSION="1.98";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -449,9 +449,9 @@ Object.assign(T.kk,{sz_std:"Стандарт",sz_own:"Өзім таңдаймы�
 Object.assign(T.ru,{lab_t:"Товар сохранён",lab_ask:"Сгенерированы QR-коды: {0} шт. Напечатать этикетки?",lab_print:"Напечатать этикетки",lab_later:"Позже",lab_share:"Поделиться"});
 Object.assign(T.ky,{lab_t:"Товар сакталды",lab_ask:"QR-коддор түзүлдү: {0} даана. Этикеткаларды басып чыгарасызбы?",lab_print:"Этикеткаларды басуу",lab_later:"Кийин",lab_share:"Бөлүшүү"});
 Object.assign(T.kk,{lab_t:"Тауар сақталды",lab_ask:"QR-кодтар жасалды: {0} дана. Жапсырмаларды басып шығарасыз ба?",lab_print:"Жапсырмаларды басу",lab_later:"Кейін",lab_share:"Бөлісу"});
-Object.assign(T.ru,{e_cphone:"Укажите номер телефона клиента, чтобы напоминать о долге",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Позвонить"});
-Object.assign(T.ky,{e_cphone:"Карыз эскертүү үчүн кардардын телефон номерин жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Чалуу"});
-Object.assign(T.kk,{e_cphone:"Қарызды еске салу үшін клиенттің телефон нөмірін жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Қоңырау шалу"});
+Object.assign(T.ru,{e_cphone:"Укажите номер телефона клиента, чтобы напоминать о долге",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Позвонить",debt_confirm:"Отправить это сообщение?",debt_hdr:"Здравствуйте, {0}!\n\nУ вас есть долг перед «{1}»:\n",debt_line:"• {0} — {1} × {2} = {3}",debt_disc:" (скидка {0})",debt_paid:"Оплачено: {0}",debt_total:"\nИтого долг: {0}\n\nПожалуйста, оплатите. Спасибо!"});
+Object.assign(T.ky,{e_cphone:"Карыз эскертүү үчүн кардардын телефон номерин жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Чалуу",debt_confirm:"Бул билдирүүнү жөнөтөсүзбү?",debt_hdr:"Саламатсызбы, {0}!\n\n«{1}» алдында карызыңыз бар:\n",debt_line:"• {0} — {1} × {2} = {3}",debt_disc:" (арзандатуу {0})",debt_paid:"Төлөндү: {0}",debt_total:"\nЖалпы карыз: {0}\n\nТөлөөнү суранабыз. Рахмат!"});
+Object.assign(T.kk,{e_cphone:"Қарызды еске салу үшін клиенттің телефон нөмірін жазыңыз",rem_sms:"SMS",rem_tg:"Telegram",d_phone_c:"Телефон (WhatsApp)",ct_wa:"WhatsApp",ct_tg:"Telegram",ct_sms:"SMS",ct_call:"Қоңырау шалу",debt_confirm:"Бұл хабарламаны жіберу керек пе?",debt_hdr:"Сәлеметсіз бе, {0}!\n\n«{1}» алдында қарызыңыз бар:\n",debt_line:"• {0} — {1} × {2} = {3}",debt_disc:" (жеңілдік {0})",debt_paid:"Төленді: {0}",debt_total:"\nЖалпы қарыз: {0}\n\nТөлеуіңізді сұраймыз. Рахмет!"});
 Object.assign(T.ky,{a_reg:"Катталуу",a_forgot:"Паролду унуттуңузбу?",a_rec:"Купуя сөз (паролду калыбына келтирүү үчүн)",a_rec_n:"Милдеттүү эмес, бирок паролду унутсаңыз өзүңүз калыбына келтире аласыз. Сөздү эсиңизде сактаңыз.",a_rec_set:"коюлган, бош калтырыңыз",
  a_reg_n:"Бул телефондо бир гана ээси иштейт. Эгер бул жерден катталсаңыз, учурдагы аккаунт жана анын бардык маалыматы ушул телефондо алмаштырылат.",a_reg_n2:"Логин жана пароль ойлоп табыңыз.",a_pw_lat:"Латын тамгалары жана цифралар",a_pw_lat_err:"Пароль латын тамгалары жана цифралар гана болушу керек",
  a_for_n:"Купуя сөздү киргизип, жаңы пароль коюңуз.",a_for_none:"Ээси үчүн купуя сөз коюлган эмес. Кирген түзмөктө «Башка», «Логин жана пароль» бөлүмүнөн купуя сөз же жаңы пароль коюңуз.",a_for_staff:"Кызматкер болсоңуз, ээсинен жаңы пароль коюп берүүсүн сурануңуз."});
@@ -1412,6 +1412,36 @@ function reminderText(p){
   const c=S.sales.filter(s=>s.customerId===p.id&&s.total>s.paid).sort((a,b)=>a.date<b.date?-1:1)[0];
   return t("rem_text",p.name,bizName(),money(debt(p)),c?c.date:"—");
 }
+function debtDetailText(p){
+  const unpaid=S.sales.filter(s=>s.customerId===p.id&&s.total>s.paid).sort((a,b)=>a.date<b.date?-1:1);
+  let lines=t("debt_hdr",p.name,bizName());
+  unpaid.forEach(s=>{
+    s.items.forEach(it=>{lines+=t("debt_line",it.name,money(it.price),it.qty,money(it.cost))+"\n"});
+    if(s.discount&&s.discount.amount>0)lines+=t("debt_disc",s.discount.mode==="%"?s.discount.value+"%":money(s.discount.amount))+"\n";
+    if(s.paid>0)lines+=t("debt_paid",money(s.paid))+"\n";
+    lines+="\n";
+  });
+  lines+=t("debt_total",money(debt(p)));
+  return lines;
+}
+let pendingDebtMsg={ch:"",phone:"",text:""};
+function debtConfirmModal(p,ch,txt){
+  pendingDebtMsg={ch,phone:p.phone,text:txt};
+  openModal(t("debt_confirm"),`<div class="form">
+    <pre style="white-space:pre-wrap;font-size:13px;background:var(--bg2);padding:12px;border-radius:8px;max-height:50vh;overflow:auto">${esc(txt)}</pre>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="debtmsgsend">${esc(t(ch==="wa"?"ct_wa":ch==="tg"?"ct_tg":"ct_sms"))}</button><button class="btn ghost" data-act="debtmsgcancel">${esc(t("cancel"))}</button></div>
+  </div>`);
+}
+function debtMsgSend(){
+  const{ch,phone,text}=pendingDebtMsg;
+  const ph=waPhone(phone);
+  let url="";
+  if(ch==="wa")url=waUrl(phone,text);
+  else if(ch==="tg")url="https://t.me/share/url?url=%20&text="+encodeURIComponent(text);
+  else url="sms:+"+ph+"?&body="+encodeURIComponent(text);
+  closeModal();
+  window.open(url,"_blank");
+}
 function vMore(){
   const it=(act,attrs,color,icon,ti,su)=>`<button class="item" data-act="${act}" ${attrs}><span class="mi"><span class="ic" style="background:${color}"><svg viewBox="0 0 24 24">${ICON[icon]}</svg></span><span><div class="t">${esc(t(ti))}</div><div class="s">${esc(t(su))}</div></span></span><span class="r">›</span></button>`;
   const o=isOwner();
@@ -2096,7 +2126,7 @@ function partyModal(id){
   openModal(p.name,`<div class="form">
     <div class="tile c ${c?"c-purple":"c-blue"}"><div class="l">${esc(d>0?t(c?"d_owes":"d_we"):d<0?t("d_pre"):t("d_none"))}</div><div class="v">${money(Math.abs(d))}</div></div>
     <div class="note">${esc(p.phone||"")}</div>
-    ${c&&waPhone(p.phone).length>=9?`<div class="row"><a class="btn ghost" href="${esc(waUrl(p.phone,""))}" target="_blank" rel="noopener">${esc(t("ct_wa"))}</a><a class="btn ghost" href="${esc(tgUrl(p.phone))}" target="_blank" rel="noopener">${esc(t("ct_tg"))}</a><a class="btn ghost" href="sms:+${esc(waPhone(p.phone))}" rel="noopener">${esc(t("ct_sms"))}</a><a class="btn ghost" href="tel:+${esc(waPhone(p.phone))}" rel="noopener">${esc(t("ct_call"))}</a></div>`:""}
+    ${c&&waPhone(p.phone).length>=9?`<div class="row"><button class="btn ghost" data-act="debtmsg" data-id="${id}" data-ch="wa">${esc(t("ct_wa"))}</button><button class="btn ghost" data-act="debtmsg" data-id="${id}" data-ch="tg">${esc(t("ct_tg"))}</button><button class="btn ghost" data-act="debtmsg" data-id="${id}" data-ch="sms">${esc(t("ct_sms"))}</button><a class="btn ghost" href="tel:+${esc(waPhone(p.phone))}" rel="noopener">${esc(t("ct_call"))}</a></div>`:""}
     ${c?`<div class="seg"><button data-act="setctype" data-id="${id}" data-v="opt" aria-pressed="${(p.ctype||"opt")==="opt"}">${esc(t("ct_opt"))}</button><button data-act="setctype" data-id="${id}" data-v="ret" aria-pressed="${p.ctype==="ret"}">${esc(t("ct_ret"))}</button></div>`:""}
     <div class="two"><label>${esc(t(c?"d_pin":"d_pout"))}<input id="f-amt" inputmode="decimal" placeholder="${esc(t("d_amt"))}"></label><label>${esc(t("d_note"))}<input id="f-note" placeholder="${esc(t("d_note_ph"))}"></label></div>
     <div class="err" id="err"></div>
@@ -2407,6 +2437,9 @@ document.addEventListener("click",e=>{
   if(a==="setctype"){const pp=party(d.id);if(pp){pp.ctype=d.v;save();partyModal(d.id);render();toast(t("ct_set"))}return}
   if(a==="order")return orderModal();
   if(a==="copytxt"){copyTxt(lastTxt[d.k]||"");return}
+  if(a==="debtmsg"){const p=party(d.id);if(!p)return;const dd=debt(p);const txt=dd>0?debtDetailText(p):"";debtConfirmModal(p,d.ch,txt);return}
+  if(a==="debtmsgsend"){debtMsgSend();return}
+  if(a==="debtmsgcancel"){closeModal();return}
   if(a==="newexp")return expModal();
   if(a==="saveexp")return saveExp();
   if(a==="delexp"){S.expenses=S.expenses.filter(x=>x.id!==d.id);save();render();return}
