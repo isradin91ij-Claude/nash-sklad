@@ -56,6 +56,46 @@ function saveInvites() { writeJSON(INVITES_FILE, invites); }
 function saveWholesalers() { writeJSON(WHOLESALERS_FILE, wholesalers); }
 function getConfig() { return readJSON(CONFIG_FILE, {}); }
 function saveConfig(c) { writeJSON(CONFIG_FILE, c); }
+
+/* ---------- статистика посещений: по дням (Бишкек), 30 дней, без хранения IP ---------- */
+const STATS_FILE = path.join(DATA, "stats.json");
+let stats = readJSON(STATS_FILE, { salt: crypto.randomBytes(16).toString("hex"), days: {} });
+let statsTimer = null;
+const dayKey = ago => new Date(Date.now() + 6 * 3600000 - ago * 86400000).toISOString().slice(0, 10);
+function markVisit(kind, id) {
+  const key = crypto.createHash("sha256").update(stats.salt + "|" + id).digest("hex").slice(0, 16);
+  const day = stats.days[dayKey(0)] || (stats.days[dayKey(0)] = { app: {}, cat: {} });
+  if (day[kind][key]) return;
+  day[kind][key] = 1;
+  for (const d of Object.keys(stats.days)) if (d < dayKey(29)) delete stats.days[d];
+  if (!statsTimer) statsTimer = setTimeout(() => {
+    statsTimer = null;
+    try { writeJSON(STATS_FILE, stats); } catch (e) { console.error("stats:", e.message); }
+  }, 5000);
+}
+function statsSummary() {
+  const count = kind => {
+    const today = Object.keys((stats.days[dayKey(0)] || {})[kind] || {}).length;
+    const all = new Set();
+    for (const [d, v] of Object.entries(stats.days)) if (d >= dayKey(29)) for (const k in v[kind]) all.add(k);
+    return { today, month: all.size };
+  };
+  const now = Date.now(), week = 7 * 86400000;
+  const list = Object.values(accounts.byLogin).filter(x => x.id !== 1);
+  const until = x => x.paidUntil || 0;
+  return {
+    app: Object.assign({ registered: list.length, new7d: list.filter(x => now - (x.created || 0) < week).length }, count("app")),
+    catalog: Object.assign(count("cat"), {
+      wholesalers: wholesalers.list.filter(w => Object.values(w.shops).includes("ok")).length,
+      pending: wholesalers.list.filter(w => Object.values(w.shops).some(s => s === "pending" || s === "pending_paid")).length
+    }),
+    subs: {
+      demo: list.filter(x => x.trial && until(x) > now).length,
+      ending7d: list.filter(x => until(x) > now && until(x) - now <= week).length,
+      expired: list.filter(x => until(x) > 0 && until(x) <= now).length
+    }
+  };
+}
 function genInviteCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
@@ -444,6 +484,7 @@ const server = http.createServer(async (req, res) => {
 
     if (p === "/api/state" && req.method === "GET") {
       if (!a) return send(res, 401, { error: "auth" });
+      if (!(a.id === 1 && a.role === "owner")) markVisit("app", a.id + ":" + a.role + ":" + a.login);
       const sp = statePath(a.id);
       const data = readJSON(sp, null);
       let extra = {};
@@ -656,6 +697,7 @@ const server = http.createServer(async (req, res) => {
       if (!shop) return send(res, 404, { error: "no_shop" });
       const ws = wsByToken(req.headers["x-ws-token"]);
       const approved = !!ws && ws.shops[shop.id] === "ok";
+      markVisit("cat", ws ? "ws:" + ws.id : ip + "|" + (req.headers["user-agent"] || ""));
       const st = shop.st || {}, links = contactLinks(shop.biz);
       const photos = (st.photos && typeof st.photos === "object") ? st.photos : {};
       /* только серверные фото (не dataURL) */
@@ -842,6 +884,9 @@ const server = http.createServer(async (req, res) => {
       saveWholesalers();
       return send(res, 200, { ok: true });
     }
+
+    /* открытая статистика для виджета: только числа */
+    if (p === "/api/stats" && req.method === "GET") return send(res, 200, statsSummary(), { "Cache-Control": "no-store" });
 
     if (p.startsWith("/api/")) return send(res, 404, { error: "no_route" });
 
