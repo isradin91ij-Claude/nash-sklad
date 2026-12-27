@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.98";
+const APP_VERSION="1.99";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -2215,7 +2215,7 @@ function pickerHtml(){
 function pickModel(key){
   const p=S.products.find(x=>modelKey(x)===key);if(!p)return;
   const set=(id,v)=>{const e=$("#"+id);if(e)e.value=v==null?"":String(v)};
-  set("f-name",p.name);set("f-sku",p.sku);set("f-cat",p.cat);set("f-sell",p.sell);set("f-retail",p.retail?p.retail:"");set("f-unit",p.unit);set("f-min",p.min);set("f-buy",p.buy||0);
+  set("f-name",p.name);set("f-sku",p.sku);set("f-cat",p.cat);set("f-sell",p.sell);set("f-retail",p.retail?p.retail:"");set("f-unit",p.unit);set("f-min",p.min);set("f-buy",p.buy||0);set("f-sizerange",p.sizerange||"");set("f-composition",p.composition||"");set("f-desc",p.description||"");
 }
 function genRows(txt){
   const old={};runRows.forEach(r=>{if(r.size)old[r.size.trim().toLowerCase()]=r.qty});
