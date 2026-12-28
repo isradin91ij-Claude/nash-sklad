@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.99";
+const APP_VERSION="2.00";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -437,6 +437,9 @@ Object.assign(T.kk,{about_menu:"Бағдарлама туралы",about_menu_s:
 Object.assign(T.ky,{trial_btn:"Сыноо режими",trial_loading:"Сыноо режими түзүлүүдө…",trial_err:"Ката! Кайра аракет кылыңыз",trial_phone:"Телефон номериңиз",trial_start:"Баштоо"});
 Object.assign(T.ru,{trial_btn:"Пробный режим",trial_loading:"Создаём пробный аккаунт…",trial_err:"Ошибка! Попробуйте ещё раз",trial_phone:"Ваш номер телефона",trial_start:"Начать"});
 Object.assign(T.kk,{trial_btn:"Сынақ режимі",trial_loading:"Сынақ аккаунт жасалуда…",trial_err:"Қате! Қайта әрекеттеніңіз",trial_phone:"Телефон нөміріңіз",trial_start:"Бастау"});
+Object.assign(T.ky,{tt_welcome:"Наш Складка кош келиңиз! Негизги функцияларды карап чыгалы.",tt_home:"Башкы бет — бүгүнкү сатуулар, кассанын абалы жана кардарлардын карыздары.",tt_products:"«Товарлар» — бардык товарлар тизмеси. Жаңы товар кошуу, баа жана сүрөт өзгөртүү.",tt_sell:"«Сатуу» — жаңы сатууну тариздөө. Товарды тандап, санын жазып, сатууну сактаңыз.",tt_report:"«Отчёт» — киреше, чыгым жана пайда. Мөөнөттү тандаңыз: бүгүн, апта, ай.",tt_more:"«Дагы» — кирешелер, карыздар, этикеткалар, чыгымдар жана уюм маалыматы.",tt_choice:"Демо-маалыматтар менен иштей бересизби же таза баштайсызбы?",tt_keep:"Демону калтыруу",tt_clear:"Таза баштоо"});
+Object.assign(T.ru,{tt_welcome:"Добро пожаловать в Наш Склад! Давайте посмотрим основные функции.",tt_home:"Главный экран — продажи за сегодня, состояние кассы и долги клиентов.",tt_products:"«Товары» — список всех товаров. Добавление, изменение цен и фото.",tt_sell:"«Продажа» — оформление новой продажи. Выберите товар, укажите количество и сохраните.",tt_report:"«Отчёт» — доход, расходы и прибыль. Выберите период: сегодня, неделя, месяц.",tt_more:"«Ещё» — приход товара, долги, этикетки, расходы и данные организации.",tt_choice:"Хотите продолжить с демо-данными или начать с чистого листа?",tt_keep:"Оставить демо",tt_clear:"Начать с нуля"});
+Object.assign(T.kk,{tt_welcome:"Наш Складқа қош келдіңіз! Негізгі мүмкіндіктерді қарап шығайық.",tt_home:"Басты бет — бүгінгі сатулар, кассаның жағдайы және клиенттердің қарыздары.",tt_products:"«Тауарлар» — барлық тауарлар тізімі. Жаңа тауар қосу, баға мен фото өзгерту.",tt_sell:"«Сату» — жаңа сатуды рәсімдеу. Тауарды таңдап, санын жазып, сатуды сақтаңыз.",tt_report:"«Есеп» — кіріс, шығыс және пайда. Кезеңді таңдаңыз: бүгін, апта, ай.",tt_more:"«Тағы» — тауар кірісі, қарыздар, жапсырмалар, шығындар және ұйым мәліметтері.",tt_choice:"Демо-деректермен жұмыс жалғастырасыз ба, әлде таза бастайсыз ба?",tt_keep:"Демоны қалдыру",tt_clear:"Таза бастау"});
 /*I18N9b*/Object.assign(T.ru,{mod_pick:"Выбрать готовую модель",mod_new:"Новая модель (ввести вручную)"});
 Object.assign(T.ky,{mod_pick:"Даяр моделди тандоо",mod_new:"Жаңы модель (өзүм жазам)"});
 Object.assign(T.kk,{mod_pick:"Дайын модельді таңдау",mod_new:"Жаңа модель (өзім жазамын)"});
@@ -786,6 +789,7 @@ async function startTrial(){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   dirty=true;srvPush();closeModal();
   lastGate="";tab="home";render();
+  tourMark("home");setTimeout(()=>{if(tab==="home"&&!modalState&&!tourState)tourStart("trial")},900);
 }
 function chpwModal(){
   openModal(t("m_chpw"),`<div class="form"><label>${esc(t("a_old"))}<input id="c-old" type="password" autocomplete="current-password"></label>
@@ -2490,6 +2494,8 @@ document.addEventListener("click",e=>{
   if(a==="logout"){if(SRV){closeModal();srvLogout();return}setUnlocked(false);lastGate="";cart={};tab="home";closeModal();render();return}
   if(a==="lang"){lastGate="";lang=lang==="ky"?"ru":lang==="ru"?"kk":"ky";try{localStorage.setItem("wh_lang",lang)}catch(x){}closeModal();render();return}
   if(a==="startempty"){S=emptyState();save();render();return}
+  if(a==="trialkeep"){closeModal();toast("👍");return}
+  if(a==="trialclear"){const au=S.auth,bz=S.biz;S=emptyState();S.auth=au;S.biz=bz||S.biz;S.demo=false;save();closeModal();toast(t("fresh"));render();return}
   if(a==="startdemo"){seed();save();render();return}
   if(a==="starttrial"){trialModal();return}
   if(a==="dotrial"){startTrial();return}
@@ -2730,7 +2736,14 @@ mprod:[
 {s:"[data-act=saveprod],[data-act=save]",ru:"Сохраните. Программа создаст код и покажет этикетку.",ky:"Сактаңыз. Программа код жасап, этикетканы көрсөтөт.",kk:"Сақтаңыз. Бағдарлама код жасап, жапсырманы көрсетеді."}],
 mbasket:[
 {s:"[data-act=cdel]",ru:"Крестик убирает позицию из корзины.",ky:"Крестик позицияны себеттен алып салат.",kk:"Крестик позицияны себеттен алып тастайды."},
-{s:".sheet .note",ru:"Итого по корзине. Закройте окно и оформите продажу кнопкой внизу экрана.",ky:"Себеттин жыйынтыгы. Терезени жаап, экрандын түбүндөгү баскыч менен сатууну тариздеңиз.",kk:"Себет жиынтығы. Терезені жабып, экранның төменгі жағындағы батырмамен сатуды рәсімдеңіз."}]
+{s:".sheet .note",ru:"Итого по корзине. Закройте окно и оформите продажу кнопкой внизу экрана.",ky:"Себеттин жыйынтыгы. Терезени жаап, экрандын түбүндөгү баскыч менен сатууну тариздеңиз.",kk:"Себет жиынтығы. Терезені жабып, экранның төменгі жағындағы батырмамен сатуды рәсімдеңіз."}],
+trial:[
+{s:".hero",ru:"Добро пожаловать в Наш Склад! Давайте посмотрим основные функции.",ky:"Наш Складка кош келиңиз! Негизги функцияларды карап чыгалы.",kk:"Наш Складқа қош келдіңіз! Негізгі мүмкіндіктерді қарап шығайық."},
+{s:"[data-act=tab][data-t=home]",ru:"Главный экран — продажи за сегодня, состояние кассы и долги клиентов.",ky:"Башкы бет — бүгүнкү сатуулар, кассанын абалы жана кардарлардын карыздары.",kk:"Басты бет — бүгінгі сатулар, кассаның жағдайы және клиенттердің қарыздары."},
+{s:"[data-act=tab][data-t=products]",ru:"«Товары» — список всех товаров. Добавление, изменение цен и фото.",ky:"«Товарлар» — бардык товарлар тизмеси. Жаңы товар кошуу, баа жана сүрөт өзгөртүү.",kk:"«Тауарлар» — барлық тауарлар тізімі. Жаңа тауар қосу, баға мен фото өзгерту."},
+{s:"[data-act=tab][data-t=sell]",ru:"«Продажа» — оформление новой продажи. Выберите товар, укажите количество и сохраните.",ky:"«Сатуу» — жаңы сатууну тариздөө. Товарды тандап, санын жазып, сатууну сактаңыз.",kk:"«Сату» — жаңа сатуды рәсімдеу. Тауарды таңдап, санын жазып, сатуды сақтаңыз."},
+{s:"[data-act=tab][data-t=report]",ru:"«Отчёт» — доход, расходы и прибыль. Выберите период: сегодня, неделя, месяц.",ky:"«Отчёт» — киреше, чыгым жана пайда. Мөөнөттү тандаңыз: бүгүн, апта, ай.",kk:"«Есеп» — кіріс, шығыс және пайда. Кезеңді таңдаңыз: бүгін, апта, ай."},
+{s:"[data-act=tab][data-t=more]",ru:"«Ещё» — приход товара, долги, этикетки, расходы и данные организации.",ky:"«Дагы» — кирешелер, карыздар, этикеткалар, чыгымдар жана уюм маалыматы.",kk:"«Тағы» — тауар кірісі, қарыздар, жапсырмалар, шығындар және ұйым мәліметтері."}]
 };
 let tourState=null;
 function tourCtx(){
@@ -2750,9 +2763,12 @@ function tourStart(ctx){
   if(!ctx){toast(t("tr_help"));return}
   const steps=TOUR[ctx].filter(s=>document.querySelector(s.s));
   if(!steps.length)return;
-  tourMark(ctx);tourState={steps,i:0};tourDraw();
+  tourMark(ctx);tourState={steps,i:0,ctx:ctx};tourDraw();
 }
-function tourEnd(){tourState=null;const e=$("#tour");if(e)e.remove();document.removeEventListener("keydown",tourKey)}
+function tourEnd(){const wasTrial=tourState&&tourState.ctx==="trial";tourState=null;const e=$("#tour");if(e)e.remove();document.removeEventListener("keydown",tourKey);if(wasTrial)showTrialChoice();}
+function showTrialChoice(){
+  openModal(t("tt_welcome").split("!")[0]+"!",`<div style="text-align:center;padding:1em 0"><p style="margin-bottom:1.2em">${esc(t("tt_choice"))}</p><button class="btn" data-act="trialkeep" style="width:100%;margin-bottom:.7em">${esc(t("tt_keep"))}</button><button class="btn ghost" data-act="trialclear" style="width:100%">${esc(t("tt_clear"))}</button></div>`);
+}
 function tourKey(e){if(e.key==="Escape")tourEnd()}
 function tourDraw(){
   if(!tourState)return;
