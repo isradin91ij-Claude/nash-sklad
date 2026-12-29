@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.101";
+const APP_VERSION="1.102";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -2448,7 +2448,6 @@ document.addEventListener("click",e=>{
   const a=el.dataset.act, d=el.dataset;
   if(expLocked()&&(!VIEW_ACTS.has(a)||((a==="tab"||a==="goto")&&(d.t==="sell"||d.t==="buy")))){e.preventDefault();renewAsk();return}
   if(a==="rencode")return renCodeModal();
-  if(a==="rensnooze"){try{localStorage.setItem("wh_snooze",String(Date.now()+3*86400000))}catch(x){}closeModal();return}
   if(a==="renok"){renOk();return}
   if(a==="tour"){tourStart();return}
   if(a==="bell"){notifPanel();return}
@@ -2886,7 +2885,7 @@ async function probeServer(){
 }
 function sseClose(){if(sseSource){try{sseSource.close()}catch(e){}}sseSource=null;sseAbort&&sseAbort.abort();sseAbort=null}
 let sseAbort=null;
-function srvLoggedOut(){sseClose();{const x=document.getElementById("expOv");if(x)x.remove()}setTok(null);try{localStorage.removeItem(KEY);localStorage.removeItem("wh_sid");localStorage.removeItem("wh_exp");localStorage.removeItem("wh_snooze")}catch(e){}S=null;cart={};srvAccId=0;srvBlocked=false;srvExpired=false;srvExpSoon=0;srvPaidUntil=0;srvProfile=null;profileAsked=false;tab="home";closeModal();render()}
+function srvLoggedOut(){sseClose();{const x=document.getElementById("expOv");if(x)x.remove()}setTok(null);try{localStorage.removeItem(KEY);localStorage.removeItem("wh_sid");localStorage.removeItem("wh_exp")}catch(e){}S=null;cart={};srvAccId=0;srvBlocked=false;srvExpired=false;srvExpSoon=0;srvPaidUntil=0;srvProfile=null;profileAsked=false;tab="home";closeModal();render()}
 async function srvPull(first){
   if(!SRV||!TOK)return;
   if(!first&&(saving||dirty||modalState))return;
@@ -3104,17 +3103,17 @@ setTimeout(autoCheckVersion,3000);
 
 /* Срок закончился: данные видны, изменения заблокированы до продления */
 const EXPT={
-ru:{h:"Хотите продлить?",p:"Срок закончился. Данные сохранены, их можно смотреть. Продажи, сканер, продавцы и изменения заработают после продления.",staff:"Срок закончился. Данные можно только смотреть. Обратитесь к хозяину магазина.",yes:"Да, продлить",no:"Пока только посмотреть",later:"Напомнить через 3 дня",code:"Код приглашения",ok:"Подтвердить",bad:"Неверный код приглашения",wait:"Подождите минуту и повторите",err:"Ошибка, повторите",ok2:"Срок продлён"},
-ky:{h:"Мөөнөттү узартасызбы?",p:"Мөөнөт бүттү. Маалымат сакталды, аны көрө аласыз. Сатуу, сканер, сатуучулар жана өзгөртүүлөр узарткандан кийин иштейт.",staff:"Мөөнөт бүттү. Маалыматты көрүүгө гана болот. Дүкөндүн ээсине кайрылыңыз.",yes:"Ооба, узартуу",no:"Азырынча көрүү гана",later:"3 күндөн кийин эскертүү",code:"Чакыруу коду",ok:"Ырастоо",bad:"Чакыруу коду туура эмес",wait:"Бир мүнөт күтүп кайра аракет кылыңыз",err:"Ката, кайра аракет кылыңыз",ok2:"Мөөнөт узартылды"},
-kk:{h:"Мерзімді ұзартасыз ба?",p:"Мерзім аяқталды. Деректер сақталды, оларды көруге болады. Сату, сканер, сатушылар мен өзгерістер ұзартқаннан кейін жұмыс істейді.",staff:"Мерзім аяқталды. Деректерді тек көруге болады. Дүкен иесіне хабарласыңыз.",yes:"Иә, ұзарту",no:"Әзірге тек қарау",later:"3 күннен кейін еске салу",code:"Шақыру коды",ok:"Растау",bad:"Шақыру коды қате",wait:"Бір минут күтіп, қайталаңыз",err:"Қате, қайталаңыз",ok2:"Мерзім ұзартылды"}
+ru:{h:"Хотите продлить?",p:"Срок закончился. Данные сохранены, их можно смотреть. Продажи, сканер, продавцы и изменения заработают после продления.",staff:"Срок закончился. Данные можно только смотреть. Обратитесь к хозяину магазина.",yes:"Да, продлить",no:"Пока только посмотреть",code:"Код приглашения",ok:"Подтвердить",bad:"Неверный код приглашения",wait:"Подождите минуту и повторите",err:"Ошибка, повторите",ok2:"Срок продлён"},
+ky:{h:"Мөөнөттү узартасызбы?",p:"Мөөнөт бүттү. Маалымат сакталды, аны көрө аласыз. Сатуу, сканер, сатуучулар жана өзгөртүүлөр узарткандан кийин иштейт.",staff:"Мөөнөт бүттү. Маалыматты көрүүгө гана болот. Дүкөндүн ээсине кайрылыңыз.",yes:"Ооба, узартуу",no:"Азырынча көрүү гана",code:"Чакыруу коду",ok:"Ырастоо",bad:"Чакыруу коду туура эмес",wait:"Бир мүнөт күтүп кайра аракет кылыңыз",err:"Ката, кайра аракет кылыңыз",ok2:"Мөөнөт узартылды"},
+kk:{h:"Мерзімді ұзартасыз ба?",p:"Мерзім аяқталды. Деректер сақталды, оларды көруге болады. Сату, сканер, сатушылар мен өзгерістер ұзартқаннан кейін жұмыс істейді.",staff:"Мерзім аяқталды. Деректерді тек көруге болады. Дүкен иесіне хабарласыңыз.",yes:"Иә, ұзарту",no:"Әзірге тек қарау",code:"Шақыру коды",ok:"Растау",bad:"Шақыру коды қате",wait:"Бір минут күтіп, қайталаңыз",err:"Қате, қайталаңыз",ok2:"Мерзім ұзартылды"}
 };
 /* что разрешено смотреть после окончания срока; всё остальное просит продлить */
-const VIEW_ACTS=new Set("lang tour bell nclose scrim close tab goto period stab dtab catf pmode ordview viewop party about_check aboutapp do_update logout logoutm goback showlogin exportm doexport backup copybk copytxt pwa_dismiss pwa_do rencode renok rensnooze".split(" "));
+const VIEW_ACTS=new Set("lang tour bell nclose scrim close tab goto period stab dtab catf pmode ordview viewop party about_check aboutapp do_update logout logoutm goback showlogin exportm doexport backup copybk copytxt pwa_dismiss pwa_do rencode renok".split(" "));
 const expLocked=()=>SRV&&srvAccId>1&&srvExpired&&!srvBlocked;
 let expAsked=false;
 function renewAsk(){
   const X=EXPT[lang]||EXPT.ru,own=isOwner();
-  openModal(X.h,`<div class="form"><div class="note">${esc(own?X.p:X.staff)}</div>${own?`<a class="btn big" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(renewLink())}">${esc(X.yes)}</a><button class="btn ghost big" data-act="rencode">${esc(t("rn_code"))}</button>`:""}<button class="btn ghost big" data-act="close">${esc(X.no)}</button>${own?`<button class="btn ghost" data-act="rensnooze">${esc(X.later)}</button>`:""}</div>`);
+  openModal(X.h,`<div class="form"><div class="note">${esc(own?X.p:X.staff)}</div>${own?`<a class="btn big" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(renewLink())}">${esc(X.yes)}</a><button class="btn ghost big" data-act="rencode">${esc(t("rn_code"))}</button>`:""}<button class="btn ghost big" data-act="close">${esc(X.no)}</button></div>`);
 }
 function renCodeModal(){
   const X=EXPT[lang]||EXPT.ru;
@@ -3124,15 +3123,13 @@ async function renOk(){
   const X=EXPT[lang]||EXPT.ru,msg=m=>{const e=$("#exMsg");if(e)e.textContent=m};
   const code=(($("#exCode")||{}).value||"").trim();if(!code)return;
   let r;try{r=await api("POST","/api/renew",{invite:code})}catch(e){return msg(X.err)}
-  if(r.status===200&&r.data&&r.data.ok){srvExpired=false;srvExpSoon=0;srvPaidUntil=r.data.paidUntil||0;try{localStorage.removeItem("wh_snooze");localStorage.setItem("wh_exp","0")}catch(e){}closeModal();toast(X.ok2);render();return}
+  if(r.status===200&&r.data&&r.data.ok){srvExpired=false;srvExpSoon=0;srvPaidUntil=r.data.paidUntil||0;try{localStorage.setItem("wh_exp","0")}catch(e){}closeModal();toast(X.ok2);render();return}
   msg(r.status===403?X.bad:r.status===429?X.wait:X.err);
 }
 /* один раз за запуск спрашиваем о продлении */
 function expOverlay(){
   if(!expLocked()){expAsked=false;return}
   if(expAsked||modalState)return;
-  let till=0;try{till=+localStorage.getItem("wh_snooze")||0}catch(e){}
-  if(Date.now()<till)return;
   expAsked=true;setTimeout(()=>{if(expLocked())renewAsk()},300);
 }
 
