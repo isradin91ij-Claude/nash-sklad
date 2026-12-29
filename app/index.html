@@ -212,7 +212,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.100";
+const APP_VERSION="1.101";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -490,6 +490,9 @@ Object.assign(T.kk,{tab_orders:"Өтінімдер",ti_orders:"Өтінімде�
  mod_colors:"{0} түс",mod_total:"барлығы {0}",mod_sel:"таңдалды {0}",no_color:"түссіз",mod_sizes:"{0} өлшем",cover_set:"Мұқаба фото",cover_del:"Мұқабаны алып тастау",
  p_photo_add:"Фото",p_photo_del:"Фотоны алып тастау",p_photo_note:"Фото осы модельдің осы түсіне тиесілі және барлық қызметкерлерге көрінеді.",p_photo_err:"Фото жүктелмеді",p_more:"Сақтау және түс қосу",
  usr_role_k:"Қоймашы",usr_note:"Сатушы сату мен тауарларды көреді. Қоймашы өтінімдерді қабылдап, жинайды. Сатып алу бағасы, пайда, шығындар мен баптаулар оларға қолжетімсіз."});
+Object.assign(T.ru,{"rf_first": "Имя", "rf_last": "Фамилия", "rf_brand": "Бренд", "rf_next": "Далее", "rf_req": "Заполните имя, фамилию, название магазина и телефон", "rf_getcode": "Получить код", "rf_codehint": "Код появится в поле сам. Даёт 15 дней бесплатно.", "rf_wait": "Слишком много запросов. Попробуйте позже", "rf_prof": "Ваши контактные данные", "rf_prof_n": "Заполните, пожалуйста, чтобы мы могли с вами связаться.", "rf_save": "Сохранить", "rf_later": "Позже", "rn_btn": "Продлить", "rn_code": "У меня есть код"});
+Object.assign(T.ky,{"rf_first": "Аты", "rf_last": "Фамилиясы", "rf_brand": "Бренд", "rf_next": "Андан ары", "rf_req": "Атыңызды, фамилияңызды, дүкөндүн атын жана телефонду жазыңыз", "rf_getcode": "Код алуу", "rf_codehint": "Код талаага өзү чыгат. 15 күн акысыз берет.", "rf_wait": "Суроо-талап өтө көп. Кийинчерээк аракет кылыңыз", "rf_prof": "Байланыш маалыматыңыз", "rf_prof_n": "Сиз менен байланышуу үчүн толтуруп коюңуз.", "rf_save": "Сактоо", "rf_later": "Кийинчерээк", "rn_btn": "Узартуу", "rn_code": "Менде код бар"});
+Object.assign(T.kk,{"rf_first": "Аты", "rf_last": "Тегі", "rf_brand": "Бренд", "rf_next": "Әрі қарай", "rf_req": "Атыңызды, тегіңізді, дүкен атауын және телефонды жазыңыз", "rf_getcode": "Код алу", "rf_codehint": "Код өрісте өзі пайда болады. 15 күн тегін береді.", "rf_wait": "Сұраныс тым көп. Кейінірек көріңіз", "rf_prof": "Байланыс деректеріңіз", "rf_prof_n": "Сізбен байланысу үшін толтырыңыз.", "rf_save": "Сақтау", "rf_later": "Кейінірек", "rn_btn": "Ұзарту", "rn_code": "Менде код бар"});
 let unlocked=false,lastGate="",fails=0,lockUntil=0,role="owner";
 try{unlocked=sessionStorage.getItem("wh_ok")==="1";role=(x=>x==="seller"||x==="keeper"?x:"owner")(sessionStorage.getItem("wh_role"))}catch(e){}
 const isOwner=()=>role!=="seller"&&role!=="keeper";
@@ -522,9 +525,52 @@ function welcomeScreen(){
   <button class="btn ghost big" data-act="starttrial" style="color:#e91e63;border-color:#e91e63">${esc(t("trial_btn"))}</button></div></div>`;
 }
 let regData=null;
+const inp=(id,label,val,extra)=>`<label>${esc(label)}<input id="${id}" autocomplete="off" value="${esc(val||"")}" ${extra||""}></label>`;
+const telAttr='type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456"';
 function regModal(){
-  const d=regData||{city:"",market:"",row:"",spot:"",invite:"",shopName:"",phone:"",wa:""};
-  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t(SRV?"a_reg_n_srv":"a_reg_n"))}</div>${SRV?`<label>${esc(t("a_invite"))}<div style="display:flex;gap:8px"><input id="rg-invite" placeholder="${esc(t("a_invite_ph"))}" autocomplete="off" value="${esc(d.invite||"")}" style="flex:1"><a href="https://wa.me/996707407761?text=${encodeURIComponent(t("a_inv_wa"))}" target="_blank" class="btn ghost" style="white-space:nowrap;padding:8px 12px;font-size:13px;text-decoration:none;display:flex;align-items:center">${esc(t("a_inv_req"))}</a></div></label>`:""}<label>${esc(t("biz_name"))}<input id="rg-shop" autocomplete="off" value="${esc(d.shopName||"")}"></label><label>${esc(t("rg_city"))}<input id="rg-city" placeholder="${esc(t("rg_city_ph"))}" autocomplete="off" value="${esc(d.city)}"></label><label>${esc(t("cur_lbl"))}<input id="rg-cur" placeholder="${esc(t("cur_ph"))}" autocomplete="off" value="${esc(d.cur||"")}"></label><label>${esc(t("rg_market"))}<input id="rg-market" autocomplete="off" value="${esc(d.market)}"></label><div class="two"><label>${esc(t("rg_row"))}<input id="rg-row" autocomplete="off" value="${esc(d.row)}"></label><label>${esc(t("rg_spot"))}<input id="rg-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" autocomplete="off" value="${esc(d.spot)}">${spotList()}</label></div><label>${esc(t("biz_phone"))}<input id="rg-phone" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456" value="${esc(d.phone||"")}"></label><label>WhatsApp<input id="rg-wa" type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456" value="${esc(d.wa||"")}"></label><hr style="border:none;border-top:1px solid var(--brd);margin:4px 0"><div class="note">${esc(t("a_reg_n2"))}</div><label>${esc(t("a_login"))}<input id="rg-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>${esc(t("a_pw"))}<input id="rg-pw" type="password" autocomplete="new-password" placeholder="${esc(t("a_pw_lat"))}"></label><label>${esc(t("a_pw2"))}<input id="rg-pw2" type="password" autocomplete="new-password"></label><label>${esc(t("a_rec"))}<input id="rg-rec" autocomplete="off"></label><div class="note">${esc(t("a_rec_n"))}</div><label>${esc(t("a_email"))}<input id="rg-email" type="email" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="${esc(t("a_email_ph"))}"></label><div class="note">${esc(t("a_email_n"))}</div><div class="err" id="err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="doregister">${esc(t("a_create"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button></div>`);
+  const d=regData||{};
+  const step1=`${inp("rg-first",t("rf_first"),d.firstName)}${inp("rg-last",t("rf_last"),d.lastName)}${inp("rg-shop",t("biz_name"),d.shopName)}${inp("rg-brand",t("rf_brand"),d.brand)}${inp("rg-phone",t("biz_phone"),d.phone,telAttr)}${inp("rg-wa","WhatsApp",d.wa,telAttr)}<label>${esc(t("a_email"))}<input id="rg-email" type="email" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="${esc(t("a_email_ph"))}"></label><div class="note">${esc(t("a_email_n"))}</div>${inp("rg-city",t("rg_city"),d.city,`placeholder="${esc(t("rg_city_ph"))}"`)}${inp("rg-cur",t("cur_lbl"),d.cur,`placeholder="${esc(t("cur_ph"))}"`)}${inp("rg-market",t("rg_market"),d.market)}<div class="two">${inp("rg-row",t("rg_row"),d.row)}<label>${esc(t("rg_spot"))}<input id="rg-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" autocomplete="off" value="${esc(d.spot||"")}">${spotList()}</label></div><div class="err" id="err1" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="regnext">${esc(t("rf_next"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button>`;
+  const code=SRV?`<label>${esc(t("a_invite"))}<input id="rg-invite" placeholder="${esc(t("a_invite_ph"))}" autocomplete="off" autocapitalize="characters"></label><button class="btn ghost" data-act="getcode">${esc(t("rf_getcode"))}</button><div class="note">${esc(t("rf_codehint"))}</div>`:"";
+  const step2=`<div class="note">${esc(t("a_reg_n2"))}</div><label>${esc(t("a_login"))}<input id="rg-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>${esc(t("a_pw"))}<input id="rg-pw" type="password" autocomplete="new-password" placeholder="${esc(t("a_pw_lat"))}"></label><label>${esc(t("a_pw2"))}<input id="rg-pw2" type="password" autocomplete="new-password"></label><label>${esc(t("a_rec"))}<input id="rg-rec" autocomplete="off"></label><div class="note">${esc(t("a_rec_n"))}</div>${code}<div class="err" id="err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="doregister">${esc(t("a_create"))}</button><button class="btn ghost" data-act="regback">${esc(t("back"))}</button>`;
+  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t(SRV?"a_reg_n_srv":"a_reg_n"))}</div><div id="rg-s1" style="display:contents">${step1}</div><div id="rg-s2" style="display:none">${step2}</div></div>`);
+}
+function regStep(n){
+  const v=id=>(($(id)||{}).value||"").trim();
+  if(n===2&&!(v("#rg-first")&&v("#rg-last")&&v("#rg-shop")&&v("#rg-phone"))){$("#err1").textContent=t("rf_req");return}
+  $("#rg-s1").style.display=n===1?"contents":"none";$("#rg-s2").style.display=n===2?"contents":"none";
+}
+async function getCode(){
+  const err=m=>{const e=$("#err");if(e)e.textContent=m};
+  let r;try{r=await api("POST","/api/signup-code",{})}catch(e){return err(t("srv_off"))}
+  if(r.status===429)return err(t("rf_wait"));
+  if(r.status!==200||!r.data||!r.data.code)return err(t("srv_off"));
+  $("#rg-invite").value=r.data.code;err("");
+}
+/* анкета для тех, кто регистрировался раньше */
+function profileModal(){
+  const p=srvProfile||{};
+  openModal(t("rf_prof"),`<div class="form"><div class="note">${esc(t("rf_prof_n"))}</div>${inp("pf-first",t("rf_first"),p.firstName)}${inp("pf-last",t("rf_last"),p.lastName)}${inp("pf-shop",t("biz_name"),p.shopName)}${inp("pf-brand",t("rf_brand"),p.brand)}${inp("pf-phone",t("biz_phone"),p.phone,telAttr)}${inp("pf-wa","WhatsApp",p.wa,telAttr)}${inp("pf-email",t("a_email"),p.email,'type="email"')}${inp("pf-city",t("rg_city"),p.city)}${inp("pf-market",t("rg_market"),p.market)}${inp("pf-row",t("rg_row"),p.row)}${inp("pf-spot",t("rg_spot"),p.spot)}<div class="err" id="pf-err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="saveprofile">${esc(t("rf_save"))}</button><button class="btn ghost" data-act="close">${esc(t("rf_later"))}</button></div>`);
+}
+async function saveProfile(){
+  const v=id=>(($("#pf-"+id)||{}).value||"").trim(),err=m=>{$("#pf-err").textContent=m};
+  const body={firstName:v("first"),lastName:v("last"),shopName:v("shop"),brand:v("brand"),phone:v("phone"),wa:v("wa"),email:v("email"),city:v("city"),market:v("market"),row:v("row"),spot:v("spot")};
+  if(!(body.firstName&&body.lastName&&body.shopName&&body.phone))return err(t("rf_req"));
+  let r;try{r=await api("POST","/api/profile",body)}catch(e){return err(t("srv_off"))}
+  if(r.status!==200)return err(t("srv_off"));
+  srvProfile=body;closeModal();toast(t("a_saved"));
+}
+/* готовое сообщение о продлении на WhatsApp владельца */
+function renewLink(){
+  const p=srvProfile||{},ky=lang==="ky",kk=lang==="kk";
+  const name=[p.firstName,p.lastName].filter(Boolean).join(" ");
+  const point=[p.city,p.market,p.row,p.spot].filter(Boolean).join(", ");
+  const date=srvPaidUntil?new Date(srvPaidUntil).toLocaleDateString("ru-RU"):"";
+  const ended=srvExpired;
+  let l;
+  if(ky)l=["Саламатсызбы! 👋",(name?`Менин атым ${name}. `:"")+(p.shopName?`Дүкөнүм «${p.shopName}»`:"")+(p.brand?`, бренд ${p.brand}`:"")+".",point&&"📍 "+point,p.phone&&"📞 "+p.phone,"",`Мен Nash Sklad колдоном, мөөнөтүм ${date} ${ended?"бүттү":"бүтөт"}. Склад менен сатууну ушул жерде улантуу мен үчүн маанилүү, ошондуктан аккаунтумду узартып берүүңүздү суранам.`,"","Төлөм шарттарын айтып бере аласызбы? Рахмат!"];
+  else if(kk)l=["Сәлеметсіз бе! 👋",(name?`Менің атым ${name}. `:"")+(p.shopName?`Дүкенім «${p.shopName}»`:"")+(p.brand?`, бренд ${p.brand}`:"")+".",point&&"📍 "+point,p.phone&&"📞 "+p.phone,"",`Мен Nash Sklad қолданамын, мерзімім ${date} ${ended?"аяқталды":"аяқталады"}. Қойма мен сатуды осында жалғастыру мен үшін маңызды, сондықтан аккаунтымды ұзартуыңызды сұраймын.`,"","Төлем шарттарын айтып бересіз бе? Рақмет!"];
+  else l=["Здравствуйте! 👋",(name?`Меня зовут ${name}. `:"")+(p.shopName?`Мой магазин «${p.shopName}»`:"")+(p.brand?`, бренд ${p.brand}`:"")+".",point&&"📍 "+point,p.phone&&"📞 "+p.phone,"",`Я пользуюсь Nash Sklad, мой срок ${ended?"закончился":"заканчивается"} ${date}. Мне важно и дальше вести склад и продажи здесь, поэтому прошу продлить мой аккаунт.`,"","Подскажите, пожалуйста, условия оплаты. Спасибо!"];
+  return "https://wa.me/996707407761?text="+encodeURIComponent(l.filter(x=>typeof x==="string"&&x!==".").join("\n"));
 }
 async function doRegister(){
   const g=id=>(($(id)||{}).value||""), err=m=>{const e=$("#err");if(e)e.textContent=m};
@@ -536,12 +582,15 @@ async function doRegister(){
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err(t("a_email_bad"));
   const shopName=g("#rg-shop").trim(), city=g("#rg-city").trim(), market=g("#rg-market").trim(), row=g("#rg-row").trim(), spot=g("#rg-spot").trim(), phone=g("#rg-phone").trim(), wa=g("#rg-wa").trim(), manualCur=g("#rg-cur").trim();
   const invite=g("#rg-invite").trim();
+  const profile={firstName:g("#rg-first").trim(),lastName:g("#rg-last").trim(),shopName,brand:g("#rg-brand").trim(),phone,wa,city,market,row,spot};
   if(SRV){
-    let r;try{r=await api("POST","/api/register",{login,password:pw,email,invite})}catch(e){return err(t("srv_off"))}
+    let r;try{r=await api("POST","/api/register",{login,password:pw,email,invite,profile})}catch(e){return err(t("srv_off"))}
     if(r.status===403)return err(t("a_invite_bad"));
     if(r.status===409)return err(t("srv_exists"));
     if(r.status!==200||!r.data||!r.data.token)return err(t("srv_off"));
     setTok(r.data.token,"owner");role="owner";unlocked=true;
+    srvAccId=r.data.id||0;try{localStorage.setItem("wh_sid",String(srvAccId))}catch(e){}
+    srvBlocked=false;srvExpired=false;srvPaidUntil=r.data.paidUntil||0;srvProfile=Object.assign({email},profile);
   }
   S=emptyState();
   S.biz={name:shopName,phone:phone,wa:wa,addr:"",city:city,market:market,row:row,spot:spot};
@@ -606,7 +655,9 @@ async function usersAdminModal(){
     const paid=u.paidUntil?`<span style="color:${paidColor};font-weight:600">${esc(t("adm_paid_until"))} ${paidDate}</span>`:`<span style="color:var(--muted)">${esc(t("adm_no_pay"))}</span>`;
     const reg=u.created?`${esc(t("adm_reg_date"))} ${new Date(u.created).toLocaleDateString()}`:"";
     const inv=u.inviteUsed?`${esc(t("adm_inv_code"))} ${esc(u.inviteUsed)}`:"";
-    const phoneHtml=u.phone?`<div style="font-size:.85em;margin:2px 0">📞 <a href="tel:${esc(u.phone)}" style="color:var(--pri)">${esc(u.phone)}</a></div>`:"";
+    const line=(ic,v)=>v?`<div style="font-size:.85em;margin:2px 0">${ic} ${v}</div>`:"";
+    const link=(href,v)=>v?`<a href="${esc(href)}" style="color:var(--pri)" target="_blank" rel="noopener">${esc(v)}</a>`:"";
+    const phoneHtml=line("👤",esc([u.firstName,u.lastName].filter(Boolean).join(" ")))+line("🏷",esc(u.brand||""))+line("📞",link("tel:"+u.phone,u.phone))+line("WhatsApp:",link("https://wa.me/"+String(u.wa||"").replace(/\D/g,""),u.wa))+line("✉️",link("mailto:"+u.email,u.email))+line("🔑",esc(u.login));
     return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
       <div style="font-weight:600;font-size:1.05em">${esc(nm)}</div>
       ${loc?`<div style="color:var(--muted);font-size:.85em">${esc(loc)}</div>`:""}
@@ -842,7 +893,7 @@ const uName=u=>t("u_"+u);
 const catName=c=>t("c_"+c);
 function dayStr(off){const d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 
-let SRV=false, TOK=null, srvTimer=null, srvAccId=0, srvBlocked=false, srvExpired=false, srvExpSoon=0, srvPaidUntil=0;
+let SRV=false, TOK=null, srvTimer=null, srvAccId=0, srvBlocked=false, srvExpired=(()=>{try{return localStorage.getItem("wh_exp")==="1"}catch(e){return false}})(), srvExpSoon=0, srvPaidUntil=0, srvProfile=null, profileAsked=false;
 let S=null, priceMode="opt", runRows=[], cart={}, sellTab="new", tab="home", q="", catF="", debtTab="c", period="7", draft=null, modalState=null, db=null, syncMsg="local", saveTimer=null, saving=false, dirty=false;
 
 /* ---------- data ---------- */
@@ -1681,7 +1732,7 @@ function addToDraft(p){
   const it=draft.items.find(i=>i.pid===p.id);
   if(sale&&num(it.qty)>p.stock)toast(t("scan_short",fullName(p)));else toast(t("scan_add",fullName(p)));
 }
-function scanCode(raw,ctx,fromKey){
+function scanCode(raw,ctx,fromKey){if(expLocked()){renewAsk();return}
   const p=findByCode(raw);
   if(!p){toast(t("scan_nf",String(raw).slice(0,30)));return}
   if(ctx==="sell"){
@@ -1906,8 +1957,8 @@ function render(){
   let bannerHtml="";
   if(SRV&&srvAccId!==1){
     if(srvBlocked)bannerHtml=`<div style="background:#fecaca;color:#991b1b;padding:10px 16px;text-align:center;font-weight:600;border-radius:10px;margin:8px 12px">${esc(t("bl_banner"))}</div>`;
-    else if(srvExpired)bannerHtml=`<div style="background:#fed7aa;color:#9a3412;padding:10px 16px;text-align:center;font-weight:600;border-radius:10px;margin:8px 12px">${esc(t("exp_banner"))}</div>`;
-    else if(srvExpSoon>0)bannerHtml=`<div style="background:#fef9c3;color:#854d0e;padding:10px 16px;text-align:center;border-radius:10px;margin:8px 12px">${esc(t("exp_warn",srvExpSoon))}</div>`;
+    else if(srvExpired)bannerHtml=`<div style="background:#fed7aa;color:#9a3412;padding:10px 16px;text-align:center;font-weight:600;border-radius:10px;margin:8px 12px">${esc(t("exp_banner"))}<br><a class="btn sm" style="display:inline-block;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="${esc(renewLink())}">${esc(t("rn_btn"))}</a></div>`;
+    else if(srvExpSoon>0)bannerHtml=`<div style="background:#fef9c3;color:#854d0e;padding:10px 16px;text-align:center;border-radius:10px;margin:8px 12px">${esc(t("exp_warn",srvExpSoon))}<br><a class="btn sm" style="display:inline-block;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="${esc(renewLink())}">${esc(t("rn_btn"))}</a></div>`;
   }
   expOverlay();
   const st=v.scrollTop, back=SUBS.includes(tab)&&!isKeeper();
@@ -2395,6 +2446,10 @@ function issueOrder(id){
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
   const a=el.dataset.act, d=el.dataset;
+  if(expLocked()&&(!VIEW_ACTS.has(a)||((a==="tab"||a==="goto")&&(d.t==="sell"||d.t==="buy")))){e.preventDefault();renewAsk();return}
+  if(a==="rencode")return renCodeModal();
+  if(a==="rensnooze"){try{localStorage.setItem("wh_snooze",String(Date.now()+3*86400000))}catch(x){}closeModal();return}
+  if(a==="renok"){renOk();return}
   if(a==="tour"){tourStart();return}
   if(a==="bell"){notifPanel();return}
   if(a==="nclose"){closeNotifPanel();return}
@@ -2464,6 +2519,10 @@ document.addEventListener("click",e=>{
   if(a==="chpw"){chpwModal();return}
   if(a==="dochpw"){doChpw();return}
   if(a==="regm")return regModal();
+  if(a==="regnext")return regStep(2);
+  if(a==="regback")return regStep(1);
+  if(a==="getcode"){getCode();return}
+  if(a==="saveprofile"){saveProfile();return}
   if(a==="regnext"||a==="regback")return;
   if(a==="doregister"){doRegister();return}
   if(a==="forgotm")return forgotModal();
@@ -2827,7 +2886,7 @@ async function probeServer(){
 }
 function sseClose(){if(sseSource){try{sseSource.close()}catch(e){}}sseSource=null;sseAbort&&sseAbort.abort();sseAbort=null}
 let sseAbort=null;
-function srvLoggedOut(){sseClose();{const x=document.getElementById("expOv");if(x)x.remove()}setTok(null);try{localStorage.removeItem(KEY);localStorage.removeItem("wh_sid")}catch(e){}S=null;cart={};srvAccId=0;srvBlocked=false;srvExpired=false;srvExpSoon=0;srvPaidUntil=0;tab="home";closeModal();render()}
+function srvLoggedOut(){sseClose();{const x=document.getElementById("expOv");if(x)x.remove()}setTok(null);try{localStorage.removeItem(KEY);localStorage.removeItem("wh_sid");localStorage.removeItem("wh_exp");localStorage.removeItem("wh_snooze")}catch(e){}S=null;cart={};srvAccId=0;srvBlocked=false;srvExpired=false;srvExpSoon=0;srvPaidUntil=0;srvProfile=null;profileAsked=false;tab="home";closeModal();render()}
 async function srvPull(first){
   if(!SRV||!TOK)return;
   if(!first&&(saving||dirty||modalState))return;
@@ -2837,9 +2896,11 @@ async function srvPull(first){
     if(r.status!==200||!r.data){setSync("err");return}
     if(r.data.role){role=r.data.role;try{localStorage.setItem("wh_srole",role)}catch(e){}}
     if(typeof r.data.blocked!=="undefined"){srvBlocked=!!r.data.blocked}
-    if(typeof r.data.expired!=="undefined"){srvExpired=!!r.data.expired}
+    if(typeof r.data.expired!=="undefined"){srvExpired=!!r.data.expired;try{localStorage.setItem("wh_exp",srvExpired?"1":"0")}catch(e){}}
     if(typeof r.data.paidUntil!=="undefined"){srvPaidUntil=r.data.paidUntil||0}
     srvExpSoon=(typeof r.data.expiringSoon==="number")?r.data.expiringSoon:0;
+    if(r.data.profile)srvProfile=r.data.profile;
+    if(r.data.needProfile&&!profileAsked){profileAsked=true;const ask=()=>{if(!srvAccId||srvExpired)return;if(modalState||document.getElementById("tour"))return setTimeout(ask,3000);profileModal()};setTimeout(ask,1500)}
     if(!first&&(saving||dirty||modalState))return;
     const rs=r.data.state;
     if(rs&&valid(rs)){
@@ -3041,45 +3102,38 @@ async function autoCheckVersion(){
 initSW();
 setTimeout(autoCheckVersion,3000);
 
-/* Окончание демо/пробного срока: Продлить или Отмена */
+/* Срок закончился: данные видны, изменения заблокированы до продления */
 const EXPT={
-ru:{h:"Срок демо-режима закончился",p:"Продлить — введите код приглашения, все ваши данные сохранятся. Отмена — все ваши данные будут удалены.",ren:"Продлить",can:"Отмена",code:"Код приглашения",ok:"Подтвердить",back:"Назад",bad:"Неверный код приглашения",wait:"Подождите минуту и повторите",err:"Ошибка, повторите",ok2:"Срок продлён",q:"Удалить все данные? Это нельзя отменить.",del:"Данные удалены"},
-ky:{h:"Демо режиминин мөөнөтү бүттү",p:"Улантуу — чакыруу кодун киргизиңиз, бардык маалыматыңыз сакталат. Баш тартуу — бардык маалыматыңыз өчүрүлөт.",ren:"Улантуу",can:"Баш тартуу",code:"Чакыруу коду",ok:"Ырастоо",back:"Артка",bad:"Чакыруу коду туура эмес",wait:"Бир мүнөт күтүп кайра аракет кылыңыз",err:"Ката, кайра аракет кылыңыз",ok2:"Мөөнөт узартылды",q:"Бардык маалымат өчүрүлсүнбү? Муну кайтаруу мүмкүн эмес.",del:"Маалымат өчүрүлдү"},
-kk:{h:"Демо режимінің мерзімі аяқталды",p:"Жалғастыру — шақыру кодын енгізіңіз, барлық деректеріңіз сақталады. Бас тарту — барлық деректеріңіз жойылады.",ren:"Жалғастыру",can:"Бас тарту",code:"Шақыру коды",ok:"Растау",back:"Артқа",bad:"Шақыру коды қате",wait:"Бір минут күтіп, қайталаңыз",err:"Қате, қайталаңыз",ok2:"Мерзім ұзартылды",q:"Барлық деректер жойылсын ба? Мұны қайтару мүмкін емес.",del:"Деректер жойылды"}
+ru:{h:"Хотите продлить?",p:"Срок закончился. Данные сохранены, их можно смотреть. Продажи, сканер, продавцы и изменения заработают после продления.",staff:"Срок закончился. Данные можно только смотреть. Обратитесь к хозяину магазина.",yes:"Да, продлить",no:"Пока только посмотреть",later:"Напомнить через 3 дня",code:"Код приглашения",ok:"Подтвердить",bad:"Неверный код приглашения",wait:"Подождите минуту и повторите",err:"Ошибка, повторите",ok2:"Срок продлён"},
+ky:{h:"Мөөнөттү узартасызбы?",p:"Мөөнөт бүттү. Маалымат сакталды, аны көрө аласыз. Сатуу, сканер, сатуучулар жана өзгөртүүлөр узарткандан кийин иштейт.",staff:"Мөөнөт бүттү. Маалыматты көрүүгө гана болот. Дүкөндүн ээсине кайрылыңыз.",yes:"Ооба, узартуу",no:"Азырынча көрүү гана",later:"3 күндөн кийин эскертүү",code:"Чакыруу коду",ok:"Ырастоо",bad:"Чакыруу коду туура эмес",wait:"Бир мүнөт күтүп кайра аракет кылыңыз",err:"Ката, кайра аракет кылыңыз",ok2:"Мөөнөт узартылды"},
+kk:{h:"Мерзімді ұзартасыз ба?",p:"Мерзім аяқталды. Деректер сақталды, оларды көруге болады. Сату, сканер, сатушылар мен өзгерістер ұзартқаннан кейін жұмыс істейді.",staff:"Мерзім аяқталды. Деректерді тек көруге болады. Дүкен иесіне хабарласыңыз.",yes:"Иә, ұзарту",no:"Әзірге тек қарау",later:"3 күннен кейін еске салу",code:"Шақыру коды",ok:"Растау",bad:"Шақыру коды қате",wait:"Бір минут күтіп, қайталаңыз",err:"Қате, қайталаңыз",ok2:"Мерзім ұзартылды"}
 };
-function expOverlay(){
-  let el=document.getElementById("expOv");
-  const need=SRV&&srvAccId>1&&srvExpired&&!srvBlocked;
-  if(!need){if(el)el.remove();return}
-  if(el)return;
+/* что разрешено смотреть после окончания срока; всё остальное просит продлить */
+const VIEW_ACTS=new Set("lang tour bell nclose scrim close tab goto period stab dtab catf pmode ordview viewop party about_check aboutapp do_update logout logoutm goback showlogin exportm doexport backup copybk copytxt pwa_dismiss pwa_do rencode renok rensnooze".split(" "));
+const expLocked=()=>SRV&&srvAccId>1&&srvExpired&&!srvBlocked;
+let expAsked=false;
+function renewAsk(){
+  const X=EXPT[lang]||EXPT.ru,own=isOwner();
+  openModal(X.h,`<div class="form"><div class="note">${esc(own?X.p:X.staff)}</div>${own?`<a class="btn big" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(renewLink())}">${esc(X.yes)}</a><button class="btn ghost big" data-act="rencode">${esc(t("rn_code"))}</button>`:""}<button class="btn ghost big" data-act="close">${esc(X.no)}</button>${own?`<button class="btn ghost" data-act="rensnooze">${esc(X.later)}</button>`:""}</div>`);
+}
+function renCodeModal(){
   const X=EXPT[lang]||EXPT.ru;
-  el=document.createElement("div");el.id="expOv";
-  el.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px";
-  const card=document.createElement("div");
-  card.style.cssText="background:var(--surface,#fff);color:var(--ink,#222);border-radius:20px;padding:22px 18px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center";
-  el.appendChild(card);document.body.appendChild(el);
-  const msg=m=>{const e=card.querySelector("#exMsg");if(e)e.textContent=m};
-  const main=()=>{
-    card.innerHTML=`<div style="font:700 20px/1.2 var(--display,inherit);margin-bottom:10px">${esc(X.h)}</div><div style="opacity:.85;margin-bottom:16px">${esc(X.p)}</div><div style="display:flex;flex-direction:column;gap:10px"><button class="btn big" id="exRen">${esc(X.ren)}</button><button class="btn ghost big" id="exCan" style="color:#b91c1c;border-color:#b91c1c">${esc(X.can)}</button></div>`;
-    card.querySelector("#exRen").onclick=renew;
-    card.querySelector("#exCan").onclick=cancel;
-  };
-  const renew=()=>{
-    card.innerHTML=`<div style="font:700 18px/1.2 var(--display,inherit);margin-bottom:12px">${esc(X.ren)}</div><input id="exCode" placeholder="${esc(X.code)}" autocomplete="off" autocapitalize="characters" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line,#ccc);font-size:16px;text-transform:uppercase;box-sizing:border-box"><div id="exMsg" style="color:#b91c1c;min-height:20px;margin:8px 0"></div><div style="display:flex;flex-direction:column;gap:10px"><button class="btn big" id="exOk">${esc(X.ok)}</button><button class="btn ghost big" id="exBk">${esc(X.back)}</button></div>`;
-    card.querySelector("#exBk").onclick=main;
-    card.querySelector("#exOk").onclick=async()=>{
-      const code=card.querySelector("#exCode").value.trim();if(!code)return;
-      let r;try{r=await api("POST","/api/renew",{invite:code})}catch(e){return msg(X.err)}
-      if(r.status===200&&r.data&&r.data.ok){srvExpired=false;srvExpSoon=0;srvPaidUntil=r.data.paidUntil||0;el.remove();toast(X.ok2);render();return}
-      msg(r.status===403?X.bad:r.status===429?X.wait:X.err);
-    };
-  };
-  const cancel=async()=>{
-    if(!confirm(X.q))return;
-    let r;try{r=await api("POST","/api/account/cancel",{})}catch(e){return}
-    if(r.status===200){el.remove();srvLoggedOut();toast(X.del)}
-  };
-  main();
+  openModal(t("rn_btn"),`<div class="form"><label>${esc(X.code)}<input id="exCode" autocomplete="off" autocapitalize="characters"></label><div class="err" id="exMsg" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="renok">${esc(X.ok)}</button><button class="btn ghost" data-act="close">${esc(t("close"))}</button></div>`);
+}
+async function renOk(){
+  const X=EXPT[lang]||EXPT.ru,msg=m=>{const e=$("#exMsg");if(e)e.textContent=m};
+  const code=(($("#exCode")||{}).value||"").trim();if(!code)return;
+  let r;try{r=await api("POST","/api/renew",{invite:code})}catch(e){return msg(X.err)}
+  if(r.status===200&&r.data&&r.data.ok){srvExpired=false;srvExpSoon=0;srvPaidUntil=r.data.paidUntil||0;try{localStorage.removeItem("wh_snooze");localStorage.setItem("wh_exp","0")}catch(e){}closeModal();toast(X.ok2);render();return}
+  msg(r.status===403?X.bad:r.status===429?X.wait:X.err);
+}
+/* один раз за запуск спрашиваем о продлении */
+function expOverlay(){
+  if(!expLocked()){expAsked=false;return}
+  if(expAsked||modalState)return;
+  let till=0;try{till=+localStorage.getItem("wh_snooze")||0}catch(e){}
+  if(Date.now()<till)return;
+  expAsked=true;setTimeout(()=>{if(expLocked())renewAsk()},300);
 }
 
 /* Splash — анимация логотипа (телефон) или картинка (компьютер) */

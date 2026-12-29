@@ -104,6 +104,41 @@ function genInviteCode() {
   return code.slice(0, 3) + "-" + code.slice(3);
 }
 
+/* ---------- авто-коды регистрации ----------
+   Отдельно от invites: ими нельзя продлить оплату, только зарегистрироваться на TRIAL_DAYS дней */
+const SIGNUP_FILE = path.join(DATA, "signup.json");
+let signup = readJSON(SIGNUP_FILE, {});
+const signupHits = new Map();
+function newSignupCode(ip) {
+  const now = Date.now();
+  const hits = (signupHits.get(ip) || []).filter(t => now - t < 3600000);
+  for (const c in signup) if (now - signup[c] > 86400000) delete signup[c];
+  if (hits.length >= 5 || Object.keys(signup).length >= 500) return null;
+  signupHits.set(ip, hits.concat(now));
+  const code = genInviteCode();
+  signup[code] = now; writeJSON(SIGNUP_FILE, signup);
+  return code;
+}
+const signupValid = c => !!signup[c] && Date.now() - signup[c] <= 86400000;
+
+/* ---------- анкета предпринимателя ---------- */
+const PROFILE_KEYS = ["firstName", "lastName", "shopName", "brand", "phone", "wa", "city", "market", "row", "spot"];
+function cleanProfile(src) {
+  const out = {};
+  for (const k of PROFILE_KEYS) out[k] = String((src || {})[k] || "").trim().slice(0, 80);
+  return out;
+}
+const profileComplete = p => !!(p && p.firstName && p.lastName && p.shopName && p.phone);
+/* анкета + то, что уже есть у старых аккаунтов (данные магазина, email, телефон демо) */
+function fullProfile(acc, st) {
+  const biz = (st && st.biz) || {}, pr = acc.profile || {};
+  const fallback = { shopName: acc.trial && String(acc.login).startsWith("trial_") ? "" : biz.name, phone: biz.phone || acc.phone, wa: biz.wa, city: biz.city, market: biz.market, row: biz.row, spot: biz.spot };
+  const out = {};
+  for (const k of PROFILE_KEYS) out[k] = pr[k] || fallback[k] || "";
+  out.email = acc.email || "";
+  return out;
+}
+
 /* ---------- каталоги ---------- */
 /* тариф «с каталогом»: у старых аккаунтов (кроме пробных) каталог есть */
 function hasCatalog(acc) { return !!acc && (acc.id === 1 || (acc.catalog === undefined ? !acc.trial : !!acc.catalog)); }
@@ -328,6 +363,11 @@ const server = http.createServer(async (req, res) => {
     }
 
     /* --- API --- */
+    if (p === "/api/signup-code" && req.method === "POST") {
+      const code = newSignupCode(ip);
+      return code ? send(res, 200, { code }) : send(res, 429, { error: "wait" });
+    }
+
     if (p === "/api/register" && req.method === "POST") {
       const b = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8") || "{}");
       const login = normLogin(b.login), pw = String(b.password || "");
@@ -335,16 +375,20 @@ const server = http.createServer(async (req, res) => {
       if (pw.length < 4) return send(res, 400, { error: "short" });
       /* проверка кода приглашения */
       const inv = String(b.invite || "").trim().toUpperCase();
-      if (!invites.codes.includes(inv)) return send(res, 403, { error: "bad_invite" });
+      const auto = signupValid(inv);
+      if (!auto && !invites.codes.includes(inv)) return send(res, 403, { error: "bad_invite" });
       if (accounts.byLogin[login]) return send(res, 409, { error: "exists" });
       /* код одноразовый — использовали, удаляем */
-      const used = useInvite(inv);
+      const used = auto ? { catalog: false } : useInvite(inv);
+      if (auto) { delete signup[inv]; writeJSON(SIGNUP_FILE, signup); }
       const salt = makeSalt();
       const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: String(b.email || "").trim(), created: Date.now(), inviteUsed: inv, blocked: false, paidUntil: 0, catalog: used.catalog };
+      if (auto) { acc.paidUntil = Date.now() + TRIAL_DAYS * 86400000; acc.trial = true; }
+      if (b.profile) acc.profile = cleanProfile(b.profile);
       accounts.byLogin[login] = acc; saveAccounts();
       fs.mkdirSync(bizDir(acc.id), { recursive: true });
       const tok = issueToken(acc.id, "owner", acc.login);
-      return send(res, 200, { token: tok, id: acc.id, login: acc.login, role: "owner" });
+      return send(res, 200, { token: tok, id: acc.id, login: acc.login, role: "owner", paidUntil: acc.paidUntil });
     }
 
     /* --- Пробный режим (15 дней) --- */
@@ -446,6 +490,18 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
+    if (p === "/api/profile" && req.method === "POST") {
+      if (!a || a.role !== "owner" || a.id === 1) return send(res, 403, { error: "forbidden" });
+      const acc = accById(a.id); if (!acc) return send(res, 404, { error: "no_acc" });
+      const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
+      const pr = cleanProfile(b);
+      if (!profileComplete(pr)) return send(res, 400, { error: "empty" });
+      acc.profile = pr;
+      if (typeof b.email === "string") acc.email = b.email.trim().slice(0, 120);
+      saveAccounts();
+      return send(res, 200, { ok: true });
+    }
+
     /* --- коды приглашений (только главный аккаунт) --- */
     if (p === "/api/invites" || p === "/api/invites/delete") {
       if (!a || a.id !== 1 || a.role !== "owner") return send(res, 403, { error: "admin_only" });
@@ -490,10 +546,18 @@ const server = http.createServer(async (req, res) => {
       const sp = statePath(a.id);
       const data = readJSON(sp, null);
       let extra = {};
+      if (a.role !== "owner") {
+        const shop = accById(a.id);
+        extra.expired = !!(shop && shop.paidUntil > 0 && Date.now() > shop.paidUntil);
+      }
       if (a.role === "owner") {
         const acc = accById(a.id);
         if (acc) {
           extra.blocked = !!acc.blocked;
+          if (acc.id !== 1) {
+            extra.profile = fullProfile(acc, data);
+            extra.needProfile = !profileComplete(acc.profile) && !String(acc.login).startsWith("trial_");
+          }
           extra.paidUntil = acc.paidUntil || 0;
           const now = Date.now();
           extra.expired = !!(acc.paidUntil && acc.paidUntil > 0 && now > acc.paidUntil);
@@ -509,9 +573,9 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/state" && req.method === "PUT") {
       if (!a) return send(res, 401, { error: "auth" });
       /* блокировка / истёкшая оплата — только чтение */
-      if (a.role === "owner") {
+      {
         const acc = accById(a.id);
-        if (acc && acc.blocked) return send(res, 403, { error: "blocked" });
+        if (acc && acc.blocked && a.role === "owner") return send(res, 403, { error: "blocked" });
         if (acc && acc.paidUntil && acc.paidUntil > 0 && Date.now() > acc.paidUntil) return send(res, 403, { error: "expired" });
       }
       const raw = (await readBody(req, MAX_JSON)).toString("utf8");
@@ -558,11 +622,13 @@ const server = http.createServer(async (req, res) => {
         if (acc.id === 1) continue; // пропускаем самого админа
         const st = readJSON(statePath(acc.id), null);
         const biz = (st && st.biz) || {};
+        const pr = fullProfile(acc, st);
         users.push({
           id: acc.id, login: acc.login,
-          name: biz.name || "", phone: biz.phone || acc.phone || "",
-          city: biz.city || "", market: biz.market || "",
-          row: biz.row || "", spot: biz.spot || "",
+          name: pr.shopName || biz.name || "", phone: pr.phone,
+          firstName: pr.firstName, lastName: pr.lastName, brand: pr.brand, wa: pr.wa, email: pr.email,
+          city: pr.city, market: pr.market,
+          row: pr.row, spot: pr.spot,
           created: acc.created || 0,
           blocked: !!acc.blocked,
           expired: acc.paidUntil ? acc.paidUntil < Date.now() : false,
@@ -633,20 +699,6 @@ const server = http.createServer(async (req, res) => {
       acc.trial = false; acc.inviteUsed = inv;
       saveAccounts();
       return send(res, 200, { ok: true, paidUntil: acc.paidUntil });
-    }
-
-    /* --- Пользователь: отказаться после окончания срока — данные удаляются --- */
-    if (p === "/api/account/cancel" && req.method === "POST") {
-      if (!a || a.role !== "owner" || a.id === 1) return send(res, 403, { error: "forbidden" });
-      const acc = accById(a.id);
-      if (!acc) return send(res, 404, { error: "not_found" });
-      if (!(acc.paidUntil && acc.paidUntil > 0 && Date.now() > acc.paidUntil)) return send(res, 409, { error: "not_expired" });
-      const del = path.join(DATA, "deleted"); fs.mkdirSync(del, { recursive: true });
-      try { fs.renameSync(bizDir(acc.id), path.join(del, acc.id + "-" + Date.now())); } catch (e) {}
-      delete accounts.byLogin[acc.login]; saveAccounts();
-      for (const t in tokens) if (tokens[t].id === acc.id) delete tokens[t];
-      saveTokens(); indexBiz(acc.id, null);
-      return send(res, 200, { ok: true });
     }
 
     if (p === "/api/admin/extend" && req.method === "POST") {
