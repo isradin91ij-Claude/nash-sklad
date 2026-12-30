@@ -916,7 +916,7 @@ const catName=c=>t("c_"+c);
 function dayStr(off){const d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 
 let SRV=false, TOK=null, srvTimer=null, srvAccId=0, srvBlocked=false, srvExpired=(()=>{try{return localStorage.getItem("wh_exp")==="1"}catch(e){return false}})(), srvExpSoon=0, srvPaidUntil=0, srvProfile=null, profileAsked=false;
-let S=null, priceMode="opt", runRows=[], cart={}, sellTab="new", tab="home", q="", catF="", debtTab="c", period="7", draft=null, modalState=null, db=null, syncMsg="local", saveTimer=null, saving=false, dirty=false;
+let S=null, priceMode="opt", runRows=[], cart={}, sellTab="new", tab="home", q="", catF="", debtTab="c", period="7", draft=null, modalState=null, db=null, syncMsg="local", saveTimer=null, saving=false, dirty=false, locTab="locs", locDetailId="";
 
 /* ---------- data ---------- */
 function emptyState(){return {v:2,seq:1,cs:1,markup:42,markupAmt:200,demo:false,products:[],parties:[],purchases:[],sales:[],payments:[],expenses:[],returns:[],sellers:[],orders:[],locations:[],transfers:[],photos:{},biz:{name:"",phone:"",addr:""},updated:0}}
@@ -1542,13 +1542,19 @@ function debtMsgSend(){
 }
 function vLocations(){
   const locs=S.locations||[];
+  /* --- detail view --- */
+  if(locDetailId){
+    const loc=locs.find(l=>l.id===locDetailId);
+    if(!loc){locDetailId="";return vLocations()}
+    return vLocDetail(loc);
+  }
   const totalVal=r2(S.products.reduce((a,p)=>a+Math.max(p.stock,0)*p.buy,0));
   const totalQty=S.products.reduce((a,p)=>a+Math.max(p.stock,0),0);
   const totalEmp=(S.sellers||[]).length;
   const today=dayStr(0);
   const todaySales=r2((S.sales||[]).filter(s=>s.date===today).reduce((a,s)=>a+s.total,0));
   let html=`<div style="padding:12px">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
     <div style="flex:1;min-width:100px;background:var(--card);border-radius:12px;padding:12px;text-align:center">
       <div style="font-size:11px;color:var(--muted)">${esc(t("loc_total_val"))}</div>
       <div style="font-size:18px;font-weight:700;color:var(--text)">${money(totalVal)}</div>
@@ -1561,31 +1567,110 @@ function vLocations(){
       <div style="font-size:11px;color:var(--muted)">${esc(t("loc_total_emp"))}</div>
       <div style="font-size:18px;font-weight:700;color:var(--text)">${totalEmp}</div>
     </div>
-  </div>`;
-  locs.forEach(loc=>{
-    const locQty=S.products.reduce((a,p)=>a+Math.max(locStock(p,loc.id),0),0);
-    const locVal=r2(S.products.reduce((a,p)=>a+Math.max(locStock(p,loc.id),0)*p.buy,0));
-    const locEmp=(S.sellers||[]).filter(s=>(s.locationIds||[]).includes(loc.id)).length;
-    const locSales=r2((S.sales||[]).filter(s=>s.date===today&&s.locationId===loc.id).reduce((a,s)=>a+s.total,0));
-    const pCount=S.products.filter(p=>locStock(p,loc.id)>0).length;
-    html+=`<div style="background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div><div style="font-size:16px;font-weight:600;color:var(--text)">${esc(loc.name)}</div>
-        <div style="font-size:12px;color:var(--muted)">${esc(t(loc.type==="store"?"loc_type_store":"loc_type_wh"))}</div></div>
-        <div style="display:flex;gap:4px">
-          <button class="btn ghost sm" data-act="locren" data-id="${loc.id}" title="${esc(t("loc_rename"))}" style="min-width:36px">✏️</button>
-          <button class="btn ghost sm" data-act="locdel" data-id="${loc.id}" title="${esc(t("loc_del"))}" style="min-width:36px">🗑️</button>
+  </div>
+  <div class="seg" style="margin-bottom:12px"><button data-act="ltab" data-t="locs" aria-pressed="${locTab==="locs"}">${esc(t("loc_tab_locs"))}</button><button data-act="ltab" data-t="prods" aria-pressed="${locTab==="prods"}">${esc(t("loc_tab_prods"))}</button></div>`;
+  if(locTab==="prods"){
+    /* products by location tab */
+    const prods=S.products.filter(p=>p.stock>0);
+    if(!prods.length){html+=`<div style="text-align:center;color:var(--muted);padding:32px">${esc(t("loc_no_prods"))}</div>`}
+    else prods.forEach(p=>{
+      const total=Math.max(p.stock,0);
+      html+=`<div style="background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px">
+        <div style="font-weight:600;font-size:14px;margin-bottom:6px">${esc(p.name)}${p.color?" · "+esc(p.color):""}${p.size?" · "+esc(p.size):""}</div>
+        <div style="display:flex;flex-direction:column;gap:4px">`;
+      locs.forEach(loc=>{
+        const st=locStock(p,loc.id);
+        if(st<=0)return;
+        const pct=total>0?Math.round(st/total*100):0;
+        html+=`<div style="display:flex;align-items:center;gap:8px;font-size:13px">
+          <span style="min-width:80px;color:var(--muted)">${esc(loc.name)}</span>
+          <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--accent);border-radius:4px"></div></div>
+          <span style="min-width:30px;text-align:right;font-weight:600">${fmt(st)}</span>
+        </div>`;
+      });
+      html+=`</div></div>`;
+    });
+  } else {
+    /* locations list tab */
+    if(!locs.length){html+=`<div style="text-align:center;color:var(--muted);padding:32px">${esc(t("loc_empty"))}</div>`}
+    else locs.forEach(loc=>{
+      const locQty=S.products.reduce((a,p)=>a+Math.max(locStock(p,loc.id),0),0);
+      const locVal=r2(S.products.reduce((a,p)=>a+Math.max(locStock(p,loc.id),0)*p.buy,0));
+      const locEmp=(S.sellers||[]).filter(s=>(s.locationIds||[]).includes(loc.id)).length;
+      const locSales=r2((S.sales||[]).filter(s=>s.date===today&&s.locationId===loc.id).reduce((a,s)=>a+s.total,0));
+      const pCount=S.products.filter(p=>locStock(p,loc.id)>0).length;
+      html+=`<div style="background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer" data-act="locopen" data-id="${loc.id}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div><div style="font-size:16px;font-weight:600;color:var(--text)">${esc(loc.name)}</div>
+          <div style="font-size:12px;color:var(--muted)">${esc(t(loc.type==="store"?"loc_type_store":"loc_type_wh"))}</div></div>
+          <div style="display:flex;gap:4px" onclick="event.stopPropagation()">
+            <button class="btn ghost sm" data-act="locren" data-id="${loc.id}" title="${esc(t("loc_rename"))}" style="min-width:36px">✏️</button>
+            <button class="btn ghost sm" data-act="locdel" data-id="${loc.id}" title="${esc(t("loc_del"))}" style="min-width:36px">🗑️</button>
+          </div>
         </div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px">
-        <div><span style="color:var(--muted)">${esc(t("loc_prods"))}:</span> <b>${pCount}</b></div>
-        <div><span style="color:var(--muted)">${esc(t("loc_emps"))}:</span> <b>${locEmp}</b></div>
-        <div><span style="color:var(--muted)">${esc(t("loc_today_sales"))}:</span> <b>${money(locSales)}</b></div>
-        <div><span style="color:var(--muted)">${esc(t("loc_total_val"))}:</span> <b>${money(locVal)}</b></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px">
+          <div><span style="color:var(--muted)">${esc(t("loc_prods"))}:</span> <b>${pCount}</b></div>
+          <div><span style="color:var(--muted)">${esc(t("loc_emps"))}:</span> <b>${locEmp}</b></div>
+          <div><span style="color:var(--muted)">${esc(t("loc_today_sales"))}:</span> <b>${money(locSales)}</b></div>
+          <div><span style="color:var(--muted)">${esc(t("loc_total_val"))}:</span> <b>${money(locVal)}</b></div>
+        </div>
+      </div>`;
+    });
+    html+=`<button class="btn primary" data-act="locadd" style="width:100%;padding:14px;font-size:15px">+ ${esc(t("loc_add"))}</button>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+function vLocDetail(loc){
+  const today=dayStr(0);
+  const locVal=r2(S.products.reduce((a,p)=>a+Math.max(locStock(p,loc.id),0)*p.buy,0));
+  const locQty=S.products.reduce((a,p)=>a+Math.max(locStock(p,loc.id),0),0);
+  const locSales=r2((S.sales||[]).filter(s=>s.date===today&&s.locationId===loc.id).reduce((a,s)=>a+s.total,0));
+  const locProds=S.products.filter(p=>locStock(p,loc.id)>0);
+  const locEmps=(S.sellers||[]).filter(s=>(s.locationIds||[]).includes(loc.id));
+  let html=`<div style="padding:12px">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+    <button class="btn ghost sm" data-act="locback" style="min-width:36px;font-size:18px">←</button>
+    <div style="flex:1"><div style="font-size:18px;font-weight:700">${esc(loc.name)}</div>
+    <div style="font-size:12px;color:var(--muted)">${esc(t(loc.type==="store"?"loc_type_store":"loc_type_wh"))}</div></div>
+    <button class="btn sm" data-act="loctransfer" data-id="${loc.id}" style="font-size:13px">↔ ${esc(t("loc_transfer"))}</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="flex:1;min-width:80px;background:var(--card);border-radius:12px;padding:10px;text-align:center">
+      <div style="font-size:11px;color:var(--muted)">${esc(t("loc_total_val"))}</div>
+      <div style="font-size:16px;font-weight:700">${money(locVal)}</div>
+    </div>
+    <div style="flex:1;min-width:60px;background:var(--card);border-radius:12px;padding:10px;text-align:center">
+      <div style="font-size:11px;color:var(--muted)">${esc(t("loc_total_qty"))}</div>
+      <div style="font-size:16px;font-weight:700">${fmt(locQty)}</div>
+    </div>
+    <div style="flex:1;min-width:80px;background:var(--card);border-radius:12px;padding:10px;text-align:center">
+      <div style="font-size:11px;color:var(--muted)">${esc(t("loc_today_sales"))}</div>
+      <div style="font-size:16px;font-weight:700">${money(locSales)}</div>
+    </div>
+  </div>
+  <div style="font-size:15px;font-weight:600;margin-bottom:8px">${esc(t("loc_prods"))} (${locProds.length})</div>`;
+  if(!locProds.length){html+=`<div style="text-align:center;color:var(--muted);padding:20px">${esc(t("loc_no_prods"))}</div>`}
+  else locProds.forEach(p=>{
+    const st=locStock(p,loc.id);
+    const isLow=p.min>0&&st<=p.min;
+    html+=`<div style="background:var(--card);border-radius:10px;padding:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+      <div><span style="font-weight:600">${esc(p.name)}</span>${p.color?" <span style='color:var(--muted)'>· "+esc(p.color)+"</span>":""}${p.size?" <span style='color:var(--muted)'>· "+esc(p.size)+"</span>":""}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        ${isLow?`<span style="color:var(--bad);font-size:11px;font-weight:600">${esc(t("loc_low"))}</span>`:""}
+        <span style="font-weight:700;font-size:15px${isLow?";color:var(--bad)":""}">${fmt(st)}</span>
       </div>
     </div>`;
   });
-  html+=`<button class="btn primary" data-act="locadd" style="width:100%;padding:14px;font-size:15px">+ ${esc(t("loc_add"))}</button></div>`;
+  html+=`<div style="font-size:15px;font-weight:600;margin:16px 0 8px">${esc(t("loc_emps"))} (${locEmps.length})</div>`;
+  if(!locEmps.length){html+=`<div style="text-align:center;color:var(--muted);padding:20px">—</div>`}
+  else locEmps.forEach(s=>{
+    html+=`<div style="background:var(--card);border-radius:10px;padding:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:600">${esc(s.name)}</span>
+      <span style="font-size:12px;color:var(--muted)">${esc(t(s.r==="keeper"?"usr_role_k":"usr_role_s"))}</span>
+    </div>`;
+  });
+  html+=`</div>`;
   return html;
 }
 function vMore(){
@@ -2659,6 +2744,33 @@ document.addEventListener("click",e=>{
     (S.sellers||[]).forEach(s=>{if(s.locationIds)s.locationIds=s.locationIds.filter(x=>x!==d.id)});
     save();render();toast("✓");return;
   }
+  if(a==="ltab"){locTab=d.t;render();return}
+  if(a==="locopen"){locDetailId=d.id;render();return}
+  if(a==="locback"){locDetailId="";render();return}
+  if(a==="loctransfer"){
+    const fromLoc=S.locations.find(x=>x.id===d.id);if(!fromLoc)return;
+    const others=S.locations.filter(x=>x.id!==d.id);if(!others.length){toast("⚠");return}
+    const prods=S.products.filter(p=>locStock(p,d.id)>0);
+    if(!prods.length){toast(t("loc_no_prods"));return}
+    const pIdx=prods.length===1?0:parseInt(prompt(prods.map((p,i)=>(i+1)+". "+p.name+(p.color?" · "+p.color:"")).join("\n")+"\n\n"+t("loc_tr_title")+" (1-"+prods.length+"):"))-1;
+    if(isNaN(pIdx)||pIdx<0||pIdx>=prods.length)return;
+    const p=prods[pIdx];
+    const maxQ=locStock(p,d.id);
+    const qty=num(prompt(t("loc_tr_qty")+" ("+t("loc_tr_max")+": "+fmt(maxQ)+"):"));
+    if(!qty||qty<=0||qty>maxQ)return;
+    let destId;
+    if(others.length===1)destId=others[0].id;
+    else{
+      const dIdx=parseInt(prompt(others.map((l,i)=>(i+1)+". "+l.name).join("\n")+"\n\n"+t("loc_tr_to")+" (1-"+others.length+"):"))-1;
+      if(isNaN(dIdx)||dIdx<0||dIdx>=others.length)return;
+      destId=others[dIdx].id;
+    }
+    setLocStock(p,d.id,locStock(p,d.id)-qty);
+    setLocStock(p,destId,locStock(p,destId)+qty);
+    if(!S.transfers)S.transfers=[];
+    S.transfers.push({id:uid(),date:dayStr(0),who:S.name||"",pid:p.id,qty,from:d.id,to:destId,rev:false});
+    save();render();toast(t("loc_tr_done"));return;
+  }
   if(a==="aboutapp"){aboutAppModal();return}
   if(a==="about_check"){aboutCheckUpdate();return}
   if(a==="do_update"){doForceUpdate();return}
@@ -3223,7 +3335,7 @@ ky:{h:"Мөөнөттү узартасызбы?",p:"Мөөнөт бүттү. М�
 kk:{h:"Мерзімді ұзартасыз ба?",p:"Мерзім аяқталды. Деректер сақталды, оларды көруге болады. Сату, сканер, сатушылар мен өзгерістер ұзартқаннан кейін жұмыс істейді.",staff:"Мерзім аяқталды. Деректерді тек көруге болады. Дүкен иесіне хабарласыңыз.",yes:"Иә, ұзарту",no:"Әзірге тек қарау",code:"Шақыру коды",ok:"Растау",bad:"Шақыру коды қате",wait:"Бір минут күтіп, қайталаңыз",err:"Қате, қайталаңыз",ok2:"Мерзім ұзартылды"}
 };
 /* что разрешено смотреть после окончания срока; всё остальное просит продлить */
-const VIEW_ACTS=new Set("lang tour bell nclose scrim close tab goto period stab dtab catf pmode ordview viewop party about_check aboutapp do_update logout logoutm goback showlogin exportm doexport backup copybk copytxt pwa_dismiss pwa_do rencode renok".split(" "));
+const VIEW_ACTS=new Set("lang tour bell nclose scrim close tab goto period stab dtab catf pmode ordview viewop party about_check aboutapp do_update logout logoutm goback showlogin exportm doexport backup copybk copytxt pwa_dismiss pwa_do rencode renok ltab locopen locback".split(" "));
 const expLocked=()=>SRV&&srvAccId>1&&srvExpired&&!srvBlocked;
 let expAsked=false;
 function renewAsk(){
