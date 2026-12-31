@@ -33,6 +33,7 @@ const MAX_PHOTO = 5 * 1024 * 1024;  // одно фото
 const RENEW_DAYS = 30; // на сколько дней продлевает один код приглашения
 const TRIAL_DAYS = 15; // длительность демо/пробного режима, дней
 const TOKEN_TTL = 120 * 24 * 3600 * 1000; // 120 дней
+const PROMO_TOTAL = 100; // акция: первые N магазинов
 
 for (const d of [DATA, BIZ, APP]) { try { fs.mkdirSync(d, { recursive: true }); } catch (e) {} }
 
@@ -382,13 +383,21 @@ const server = http.createServer(async (req, res) => {
       const used = auto ? { catalog: false } : useInvite(inv);
       if (auto) { delete signup[inv]; writeJSON(SIGNUP_FILE, signup); }
       const salt = makeSalt();
-      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: String(b.email || "").trim(), created: Date.now(), inviteUsed: inv, blocked: false, paidUntil: 0, catalog: used.catalog };
+      const tariff = ["lite","pro","ultra"].includes(b.tariff) ? b.tariff : "pro";
+      const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: String(b.email || "").trim(), created: Date.now(), inviteUsed: inv, blocked: false, paidUntil: 0, catalog: used.catalog, tariff };
       if (auto) { acc.paidUntil = Date.now() + TRIAL_DAYS * 86400000; acc.trial = true; }
       if (b.profile) acc.profile = cleanProfile(b.profile);
       accounts.byLogin[login] = acc; saveAccounts();
       fs.mkdirSync(bizDir(acc.id), { recursive: true });
       const tok = issueToken(acc.id, "owner", acc.login);
       return send(res, 200, { token: tok, id: acc.id, login: acc.login, role: "owner", paidUntil: acc.paidUntil });
+    }
+
+    /* --- Промо-счётчик --- */
+    if (m === "GET" && u === "/api/promo-slots") {
+      const total = Object.values(accounts.byLogin).filter(a => !a.trial || a.tariff).length;
+      const left = Math.max(0, PROMO_TOTAL - total);
+      return send(res, 200, { left, total: PROMO_TOTAL });
     }
 
     /* --- Пробный режим (15 дней) --- */

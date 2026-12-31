@@ -195,6 +195,26 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .notif-panel .n-item .n-name{font:500 15px/1.3 var(--body)}.notif-panel .n-item .n-sub{font:400 13px var(--body);color:var(--muted);margin-top:2px}
 .notif-scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:998}
 @keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+/* --- Tariff cards --- */
+.tar-wrap{display:flex;flex-direction:column;gap:14px;padding:4px 0}
+.tar-card{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:16px;position:relative;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.tar-card.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(214,51,108,.2)}
+.tar-badge{position:absolute;top:-10px;right:16px;background:var(--accent);color:#fff;font:600 11px var(--body);padding:3px 10px;border-radius:20px;letter-spacing:.02em}
+.tar-name{font:700 18px var(--body);margin-bottom:2px}
+.tar-price{display:flex;align-items:baseline;gap:6px;margin-bottom:10px}
+.tar-price .cur{font:700 24px var(--body);color:var(--accent)}
+.tar-price .per{font:400 13px var(--body);color:var(--muted)}
+.tar-price .old{font:400 14px var(--body);color:var(--muted);text-decoration:line-through}
+.tar-feat{list-style:none;padding:0;margin:0 0 12px}
+.tar-feat li{font:400 13px/1.6 var(--body);padding-left:22px;position:relative}
+.tar-feat li::before{position:absolute;left:0;font-weight:700}
+.tar-feat li.y::before{content:"✓";color:#2d9f4c}
+.tar-feat li.n::before{content:"✗";color:#bbb}
+.tar-feat li.n{color:var(--muted)}
+.tar-promo{background:linear-gradient(135deg,#fff0f5,#ffe6f0);border-radius:12px;padding:12px;text-align:center;margin-top:8px}
+.tar-promo b{color:var(--accent);font-size:15px}
+.tar-promo .left{display:block;font:600 13px var(--body);color:var(--accent);margin-top:4px}
+.tar-trial{text-align:center;font:500 13px var(--body);color:var(--muted);margin-top:6px}
 </style>
 </head>
 <body>
@@ -212,7 +232,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.102";
+const APP_VERSION="1.103";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -515,6 +535,31 @@ Object.assign(T.kk,{m_loc:"Нүктелер",m_loc_s:"Дүкендер мен қ
  loc_tab_locs:"Нүктелер",loc_tab_prods:"Тауарлар бойынша",
  loc_tr_title:"Тауар аудару",loc_tr_from:"Қайдан",loc_tr_to:"Қайда",loc_tr_qty:"Саны",loc_tr_max:"Қалдық: {0}",loc_tr_done:"Аударылды",loc_tr_hist:"Аудару тарихы",loc_tr_reverse:"Қайтару",loc_tr_reversed:"Қайтарылды",
  loc_empty:"Нүкте жоқ",loc_no_prods:"Тауар жоқ"});
+/* --- i18n: Тарифы (tariffs) --- */
+Object.assign(T.ru,{tar_title:"Выберите тариф",tar_lite:"Лайт",tar_pro:"Про",tar_ultra:"Ультра",tar_pop:"Популярный",
+ tar_month:"/мес",tar_year_note:"Год = 10 месяцев",tar_trial:"15 дней бесплатно",tar_select:"Выбрать",tar_selected:"Выбрано ✓",
+ tar_promo:"Скидка {0}% для первых {1} магазинов",tar_promo_left:"Осталось {0} мест",tar_promo_ended:"Акция завершена",
+ tar_extra_loc:"Доп. точка сверх 5",tar_per_month:"сом/мес",
+ tar_f_products:"Товары и остатки",tar_f_sales:"Продажи",tar_f_purchases:"Закупки",tar_f_clients:"Клиенты и долги",
+ tar_f_reports:"Простые отчёты",tar_f_catalog:"Каталог",tar_f_employees:"Сотрудники",tar_f_locations:"Точки",
+ tar_f_analytics:"Полная аналитика",tar_f_dashboard:"Дашборд",tar_f_1loc:"1 точка",tar_f_3loc:"До 3 точек",tar_f_5loc:"До 5 точек",
+ tar_back:"Назад",tar_next:"Далее"});
+Object.assign(T.ky,{tar_title:"Тарифти тандаңыз",tar_lite:"Лайт",tar_pro:"Про",tar_ultra:"Ультра",tar_pop:"Популярдуу",
+ tar_month:"/ай",tar_year_note:"Жыл = 10 ай",tar_trial:"15 күн акысыз",tar_select:"Тандоо",tar_selected:"Тандалды ✓",
+ tar_promo:"Биринчи {1} дүкөн үчүн {0}% арзандатуу",tar_promo_left:"{0} орун калды",tar_promo_ended:"Акция аяктады",
+ tar_extra_loc:"5тен ашык кошумча чекит",tar_per_month:"сом/ай",
+ tar_f_products:"Товарлар жана калдыктар",tar_f_sales:"Сатуулар",tar_f_purchases:"Сатып алуулар",tar_f_clients:"Кардарлар жана карыздар",
+ tar_f_reports:"Жөнөкөй отчёттор",tar_f_catalog:"Каталог",tar_f_employees:"Кызматкерлер",tar_f_locations:"Чекиттер",
+ tar_f_analytics:"Толук аналитика",tar_f_dashboard:"Дашборд",tar_f_1loc:"1 чекит",tar_f_3loc:"3кө чейин чекит",tar_f_5loc:"5ке чейин чекит",
+ tar_back:"Артка",tar_next:"Алдыга"});
+Object.assign(T.kk,{tar_title:"Тарифті таңдаңыз",tar_lite:"Лайт",tar_pro:"Про",tar_ultra:"Ультра",tar_pop:"Танымал",
+ tar_month:"/ай",tar_year_note:"Жыл = 10 ай",tar_trial:"15 күн тегін",tar_select:"Таңдау",tar_selected:"Таңдалды ✓",
+ tar_promo:"Алғашқы {1} дүкен үшін {0}% жеңілдік",tar_promo_left:"{0} орын қалды",tar_promo_ended:"Акция аяқталды",
+ tar_extra_loc:"5-тен артық қосымша нүкте",tar_per_month:"сом/ай",
+ tar_f_products:"Тауарлар мен қалдықтар",tar_f_sales:"Сатулар",tar_f_purchases:"Сатып алулар",tar_f_clients:"Клиенттер мен қарыздар",
+ tar_f_reports:"Қарапайым есептер",tar_f_catalog:"Каталог",tar_f_employees:"Қызметкерлер",tar_f_locations:"Нүктелер",
+ tar_f_analytics:"Толық аналитика",tar_f_dashboard:"Дашборд",tar_f_1loc:"1 нүкте",tar_f_3loc:"3-ке дейін нүкте",tar_f_5loc:"5-ке дейін нүкте",
+ tar_back:"Артқа",tar_next:"Алға"});
 let unlocked=false,lastGate="",fails=0,lockUntil=0,role="owner";
 try{unlocked=sessionStorage.getItem("wh_ok")==="1";role=(x=>x==="seller"||x==="keeper"?x:"owner")(sessionStorage.getItem("wh_role"))}catch(e){}
 const isOwner=()=>role!=="seller"&&role!=="keeper";
@@ -549,17 +594,46 @@ function welcomeScreen(){
 let regData=null;
 const inp=(id,label,val,extra)=>`<label>${esc(label)}<input id="${id}" autocomplete="off" value="${esc(val||"")}" ${extra||""}></label>`;
 const telAttr='type="tel" inputmode="tel" data-tel placeholder="+996 700 123 456"';
+let regTariff="pro";
+let promoSlots=100;
+function tariffCard(id,name,price,promoPrice,features,locLabel,badge){
+  const sel=regTariff===id?"sel":"";
+  return `<div class="tar-card ${sel}" data-act="tarsel" data-tar="${id}">${badge?`<div class="tar-badge">${esc(badge)}</div>`:""}<div class="tar-name">${esc(name)}</div><div class="tar-price">${promoSlots>0&&promoPrice?`<span class="old">${price}</span><span class="cur">${promoPrice}</span>`:`<span class="cur">${price}</span>`}<span class="per">${esc(t("tar_month"))}</span></div><ul class="tar-feat">${features.map(f=>`<li class="${f[0]?"y":"n"}">${esc(f[1])}</li>`).join("")}<li class="y">${esc(locLabel)}</li></ul></div>`;
+}
+function tariffStepHtml(){
+  const lite=tariffCard("lite",t("tar_lite"),"500","300",[
+    [true,t("tar_f_products")],[true,t("tar_f_sales")],[true,t("tar_f_purchases")],
+    [true,t("tar_f_clients")],[true,t("tar_f_reports")],
+    [false,t("tar_f_catalog")],[false,t("tar_f_employees")]
+  ],t("tar_f_1loc"));
+  const pro=tariffCard("pro",t("tar_pro"),"1 200","720",[
+    [true,t("tar_f_products")],[true,t("tar_f_sales")],[true,t("tar_f_purchases")],
+    [true,t("tar_f_clients")],[true,t("tar_f_reports")],
+    [true,t("tar_f_catalog")],[true,t("tar_f_employees")]
+  ],t("tar_f_3loc"),t("tar_pop"));
+  const ultra=tariffCard("ultra",t("tar_ultra"),"1 800","1 080",[
+    [true,t("tar_f_products")],[true,t("tar_f_sales")],[true,t("tar_f_purchases")],
+    [true,t("tar_f_clients")],[true,t("tar_f_reports")],
+    [true,t("tar_f_catalog")],[true,t("tar_f_employees")],
+    [true,t("tar_f_analytics")],[true,t("tar_f_dashboard")]
+  ],t("tar_f_5loc"));
+  const promoHtml=promoSlots>0?`<div class="tar-promo"><b>${t("tar_promo").replace("{0}","40").replace("{1}","100")}</b><span class="left">${t("tar_promo_left").replace("{0}",String(promoSlots))}</span></div>`:`<div class="tar-promo"><b>${esc(t("tar_promo_ended"))}</b></div>`;
+  return `<h3 style="text-align:center;margin:0 0 4px">${esc(t("tar_title"))}</h3><div class="tar-trial">${esc(t("tar_trial"))} · ${esc(t("tar_year_note"))}</div><div class="tar-wrap">${lite}${pro}${ultra}</div><div style="text-align:center;font:400 12px var(--body);color:var(--muted);margin-top:4px">${esc(t("tar_extra_loc"))}: 500 ${esc(t("tar_per_month"))}</div>${promoHtml}<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" data-act="regback2" style="flex:1">${esc(t("tar_back"))}</button><button class="btn" data-act="regnext2" style="flex:2">${esc(t("tar_next"))}</button></div>`;
+}
 function regModal(){
   const d=regData||{};
   const step1=`${inp("rg-first",t("rf_first"),d.firstName)}${inp("rg-last",t("rf_last"),d.lastName)}${inp("rg-shop",t("biz_name"),d.shopName)}${inp("rg-brand",t("rf_brand"),d.brand)}${inp("rg-phone",t("biz_phone"),d.phone,telAttr)}${inp("rg-wa","WhatsApp",d.wa,telAttr)}<label>${esc(t("a_email"))}<input id="rg-email" type="email" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="${esc(t("a_email_ph"))}"></label><div class="note">${esc(t("a_email_n"))}</div>${inp("rg-city",t("rg_city"),d.city,`placeholder="${esc(t("rg_city_ph"))}"`)}${inp("rg-cur",t("cur_lbl"),d.cur,`placeholder="${esc(t("cur_ph"))}"`)}${inp("rg-market",t("rg_market"),d.market)}<div class="two">${inp("rg-row",t("rg_row"),d.row)}<label>${esc(t("rg_spot"))}<input id="rg-spot" list="dl-spot" placeholder="${esc(t("rg_spot_ph"))}" autocomplete="off" value="${esc(d.spot||"")}">${spotList()}</label></div><div class="err" id="err1" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="regnext">${esc(t("rf_next"))}</button><button class="btn ghost" data-act="close">${esc(t("cancel"))}</button>`;
   const code=SRV?`<label>${esc(t("a_invite"))}<input id="rg-invite" placeholder="${esc(t("a_invite_ph"))}" autocomplete="off" autocapitalize="characters"></label><button class="btn ghost" data-act="getcode">${esc(t("rf_getcode"))}</button><div class="note">${esc(t("rf_codehint"))}</div>`:"";
-  const step2=`<div class="note">${esc(t("a_reg_n2"))}</div><label>${esc(t("a_login"))}<input id="rg-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>${esc(t("a_pw"))}<input id="rg-pw" type="password" autocomplete="new-password" placeholder="${esc(t("a_pw_lat"))}"></label><label>${esc(t("a_pw2"))}<input id="rg-pw2" type="password" autocomplete="new-password"></label><label>${esc(t("a_rec"))}<input id="rg-rec" autocomplete="off"></label><div class="note">${esc(t("a_rec_n"))}</div>${code}<div class="err" id="err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="doregister">${esc(t("a_create"))}</button><button class="btn ghost" data-act="regback">${esc(t("back"))}</button>`;
-  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t(SRV?"a_reg_n_srv":"a_reg_n"))}</div><div id="rg-s1" style="display:contents">${step1}</div><div id="rg-s2" style="display:none">${step2}</div></div>`);
+  const step3=`<div class="note">${esc(t("a_reg_n2"))}</div><label>${esc(t("a_login"))}<input id="rg-login" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>${esc(t("a_pw"))}<input id="rg-pw" type="password" autocomplete="new-password" placeholder="${esc(t("a_pw_lat"))}"></label><label>${esc(t("a_pw2"))}<input id="rg-pw2" type="password" autocomplete="new-password"></label><label>${esc(t("a_rec"))}<input id="rg-rec" autocomplete="off"></label><div class="note">${esc(t("a_rec_n"))}</div>${code}<div class="err" id="err" role="alert" style="color:var(--bad);min-height:1.2em"></div><button class="btn" data-act="doregister">${esc(t("a_create"))}</button><button class="btn ghost" data-act="regback3">${esc(t("back"))}</button>`;
+  openModal(t("a_reg"),`<div class="form"><div class="note">${esc(t(SRV?"a_reg_n_srv":"a_reg_n"))}</div><div id="rg-s1" style="display:contents">${step1}</div><div id="rg-s2" style="display:none">${tariffStepHtml()}</div><div id="rg-s3" style="display:none">${step3}</div></div>`);
+  if(SRV)api("GET","/api/promo-slots").then(r=>{if(r&&r.data&&typeof r.data.left==="number"){promoSlots=r.data.left;const el=$("#rg-s2");if(el)el.innerHTML=tariffStepHtml()}}).catch(()=>{});
 }
 function regStep(n){
   const v=id=>(($(id)||{}).value||"").trim();
   if(n===2&&!(v("#rg-first")&&v("#rg-last")&&v("#rg-shop")&&v("#rg-phone"))){$("#err1").textContent=t("rf_req");return}
-  $("#rg-s1").style.display=n===1?"contents":"none";$("#rg-s2").style.display=n===2?"contents":"none";
+  $("#rg-s1").style.display=n===1?"contents":"none";
+  $("#rg-s2").style.display=n===2?"contents":"none";
+  const s3=$("#rg-s3");if(s3)s3.style.display=n===3?"contents":"none";
 }
 async function getCode(){
   const err=m=>{const e=$("#err");if(e)e.textContent=m};
@@ -606,7 +680,7 @@ async function doRegister(){
   const invite=g("#rg-invite").trim();
   const profile={firstName:g("#rg-first").trim(),lastName:g("#rg-last").trim(),shopName,brand:g("#rg-brand").trim(),phone,wa,city,market,row,spot};
   if(SRV){
-    let r;try{r=await api("POST","/api/register",{login,password:pw,email,invite,profile})}catch(e){return err(t("srv_off"))}
+    let r;try{r=await api("POST","/api/register",{login,password:pw,email,invite,profile,tariff:regTariff})}catch(e){return err(t("srv_off"))}
     if(r.status===403)return err(t("a_invite_bad"));
     if(r.status===409)return err(t("srv_exists"));
     if(r.status!==200||!r.data||!r.data.token)return err(t("srv_off"));
@@ -2699,9 +2773,12 @@ document.addEventListener("click",e=>{
   if(a==="regm")return regModal();
   if(a==="regnext")return regStep(2);
   if(a==="regback")return regStep(1);
+  if(a==="regnext2")return regStep(3);
+  if(a==="regback2")return regStep(1);
+  if(a==="regback3")return regStep(2);
+  if(a==="tarsel"){regTariff=d.tar||"pro";const s2=$("#rg-s2");if(s2)s2.innerHTML=tariffStepHtml();return}
   if(a==="getcode"){getCode();return}
   if(a==="saveprofile"){saveProfile();return}
-  if(a==="regnext"||a==="regback")return;
   if(a==="doregister"){doRegister();return}
   if(a==="forgotm")return forgotModal();
   if(a==="doforgot"){doForgot();return}
