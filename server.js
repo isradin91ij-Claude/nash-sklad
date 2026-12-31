@@ -63,6 +63,8 @@ function saveConfig(c) { writeJSON(CONFIG_FILE, c); }
 const TG_FILE = path.join(DATA, "telegram.json");
 let tgConf = readJSON(TG_FILE, { botToken: "", chatId: "" });
 function saveTg() { writeJSON(TG_FILE, tgConf); }
+/* текст от пользователей нельзя вставлять в HTML-сообщение как есть: символы < > & ломают отправку */
+const tgEsc = v => String(v == null ? "" : v).slice(0, 120).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function tgSend(text) {
   if (!tgConf.botToken || !tgConf.chatId) return;
   const data = JSON.stringify({ chat_id: tgConf.chatId, text, parse_mode: "HTML" });
@@ -74,6 +76,27 @@ function tgSend(text) {
   }, () => {});
   req.on("error", () => {});
   req.end(data);
+}
+
+/* ---------- ограничения пробного режима ---------- */
+const TRIAL_IP_PER_HOUR = 10;                                   // с одного адреса (в Бишкеке многие сидят за одним мобильным адресом — поэтому не мало)
+const TRIAL_DAY_CAP = +process.env.TRIAL_DAY_CAP || 200;        // всего за сутки
+const TRIAL_PHONE_DAYS = 30;                                    // один пробный режим на номер телефона
+const trialHits = new Map();                                    // ip -> [время, ...]
+const phoneKey = v => { const d = String(v || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-9) : ""; }; // последние 9 цифр: +996 700 123 456 == 0700123456
+function trialCheck(ip, phone) {
+  const now = Date.now(), pk = phoneKey(phone), digits = String(phone).replace(/\D/g, "");
+  if (!pk || digits.length > 15 || !/^\+?[\d\s()\-]+$/.test(phone)) return { code: 400, error: "bad_phone" };
+  const hits = (trialHits.get(ip) || []).filter(t => now - t < 3600000);
+  if (hits.length >= TRIAL_IP_PER_HOUR) return { code: 429, error: "wait" };
+  let today = 0;
+  for (const a of Object.values(accounts.byLogin)) {
+    if (a.inviteUsed === "TRIAL" && now - (a.created || 0) < 86400000) today++;
+    if (now - (a.created || 0) < TRIAL_PHONE_DAYS * 86400000 && (phoneKey(a.phone) === pk || phoneKey(a.profile && a.profile.phone) === pk)) return { code: 409, error: "phone_used" };
+  }
+  if (today >= TRIAL_DAY_CAP) return { code: 429, error: "busy" };
+  trialHits.set(ip, hits.concat(now));
+  return null;
 }
 
 /* ---------- статистика посещений: по дням (Бишкек), 30 дней, без хранения IP ---------- */
@@ -410,9 +433,9 @@ const server = http.createServer(async (req, res) => {
       const tok = issueToken(acc.id, "owner", acc.login);
       /* Telegram-уведомление */
       const prof = acc.profile || {};
-      const tName = [prof.firstName, prof.lastName].filter(Boolean).join(" ") || login;
-      const tShop = prof.shopName || "—";
-      const tPhone = prof.phone || "—";
+      const tName = tgEsc([prof.firstName, prof.lastName].filter(Boolean).join(" ") || login);
+      const tShop = tgEsc(prof.shopName) || "—";
+      const tPhone = tgEsc(prof.phone) || "—";
       const tTariff = { lite: "Лайт", pro: "Про", ultra: "Ультра" }[acc.tariff] || acc.tariff;
       tgSend(`🆕 <b>Новая регистрация</b>\n👤 ${tName}\n🏪 ${tShop}\n📱 ${tPhone}\n💎 Тариф: ${tTariff}\n${acc.trial ? "⏳ Пробный период " + TRIAL_DAYS + " дней" : ""}`);
       return send(res, 200, { token: tok, id: acc.id, login: acc.login, role: "owner", paidUntil: acc.paidUntil });
@@ -429,15 +452,17 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/trial" && req.method === "POST") {
       const b = JSON.parse((await readBody(req, MAX_JSON)).toString("utf8") || "{}");
       const phone = String(b.phone || "").trim();
+      const lim = trialCheck(ip, phone);
+      if (lim) return send(res, lim.code, { error: lim.error });
       const now = Date.now();
-      const login = "trial_" + now.toString(36);
+      let login; do { login = "trial_" + now.toString(36) + crypto.randomBytes(2).toString("hex"); } while (accounts.byLogin[login]);
       const pw = crypto.randomBytes(6).toString("hex");
       const salt = makeSalt();
       const acc = { id: accounts.nextId++, login, salt, hash: hashPw(pw, salt), email: "", phone, created: now, inviteUsed: "TRIAL", blocked: false, paidUntil: now + TRIAL_DAYS * 86400000, trial: true };
       accounts.byLogin[login] = acc; saveAccounts();
       fs.mkdirSync(bizDir(acc.id), { recursive: true });
       const tok = issueToken(acc.id, "owner", acc.login);
-      tgSend(`👀 <b>Пробный режим</b>\n📱 ${phone || "—"}\n⏳ ${TRIAL_DAYS} дней`);
+      tgSend(`👀 <b>Пробный режим</b>\n📱 ${tgEsc(phone) || "—"}\n⏳ ${TRIAL_DAYS} дней`);
       return send(res, 200, { token: tok, id: acc.id, login, role: "owner", paidUntil: acc.paidUntil });
     }
 

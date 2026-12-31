@@ -232,7 +232,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.106";
+const APP_VERSION="1.107";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -454,6 +454,9 @@ Object.assign(T.kk,{app_update:"Жаңа нұсқа қолжетімді",app_up
 Object.assign(T.ky,{about_menu:"Программа жөнүндө",about_menu_s:"Версия жана маалымат",about_title:"Программа жөнүндө",about_desc:"Мобильдик склад жана соода башкаруу тиркемеси. Товарларды эсепке алуу, сатуу, отчёттор жана башкалар.",about_ver:"Версия",about_upd:"Жаңыртуу",about_latest:"Акыркы версия орнотулган",about_check:"Жаңыртууну текшерүү",about_checking:"Текшерүүдө…",about_check_fail:"Текшерүү мүмкүн болбоду"});
 Object.assign(T.ru,{about_menu:"О программе",about_menu_s:"Версия и информация",about_title:"О программе",about_desc:"Мобильное приложение для управления складом и торговлей. Учёт товаров, продажи, отчёты и многое другое.",about_ver:"Версия",about_upd:"Обновить",about_latest:"Установлена последняя версия",about_check:"Проверить обновление",about_checking:"Проверяем…",about_check_fail:"Не удалось проверить"});
 Object.assign(T.kk,{about_menu:"Бағдарлама туралы",about_menu_s:"Нұсқа және ақпарат",about_title:"Бағдарлама туралы",about_desc:"Қойма мен сауданы басқаруға арналған мобильді қосымша. Тауар есебі, сатылым, есептер және тағы басқа.",about_ver:"Нұсқа",about_upd:"Жаңарту",about_latest:"Соңғы нұсқа орнатылған",about_check:"Жаңартуды тексеру",about_checking:"Тексерілуде…",about_check_fail:"Тексеру мүмкін болмады"});
+Object.assign(T.ky,{trial_used:"Бул номер сыноо режимин колдонуп койгон. Туташтыруу үчүн бизге жазыңыз",trial_badphone:"Телефон номерин туура жазыңыз",trial_wait:"Көп аракет болду. Бир аздан кийин кайра аракет кылыңыз"});
+Object.assign(T.ru,{trial_used:"Этот номер уже использовал пробный режим. Напишите нам для подключения",trial_badphone:"Укажите номер телефона правильно",trial_wait:"Слишком много попыток. Попробуйте чуть позже"});
+Object.assign(T.kk,{trial_used:"Бұл нөмір сынақ режимін қолданып қойған. Қосылу үшін бізге жазыңыз",trial_badphone:"Телефон нөмірін дұрыс жазыңыз",trial_wait:"Әрекет тым көп. Сәл кейін қайталаңыз"});
 Object.assign(T.ky,{trial_btn:"Сыноо режими",trial_loading:"Сыноо режими түзүлүүдө…",trial_err:"Ката! Кайра аракет кылыңыз",trial_phone:"Телефон номериңиз",trial_start:"Баштоо"});
 Object.assign(T.ru,{trial_btn:"Пробный режим",trial_loading:"Создаём пробный аккаунт…",trial_err:"Ошибка! Попробуйте ещё раз",trial_phone:"Ваш номер телефона",trial_start:"Начать"});
 Object.assign(T.kk,{trial_btn:"Сынақ режимі",trial_loading:"Сынақ аккаунт жасалуда…",trial_err:"Қате! Қайта әрекеттеніңіз",trial_phone:"Телефон нөміріңіз",trial_start:"Бастау"});
@@ -950,7 +953,10 @@ async function startTrial(){
   if(!phone)return err(t("trial_phone"));
   err(t("trial_loading"));
   let r;try{r=await api("POST","/api/trial",{phone})}catch(e){return err(t("trial_err"))}
-  if(r.status!==200||!r.data||!r.data.token)return err(t("trial_err"));
+  if(r.status!==200||!r.data||!r.data.token){
+    const e=r.data&&r.data.error;
+    return err(t(e==="phone_used"?"trial_used":e==="bad_phone"?"trial_badphone":(e==="wait"||e==="busy")?"trial_wait":"trial_err"));
+  }
   setTok(r.data.token,"owner");role="owner";unlocked=true;
   srvAccId=r.data.id||0;try{localStorage.setItem("wh_sid",String(srvAccId))}catch(e){}
   srvBlocked=false;srvExpired=false;srvPaidUntil=r.data.paidUntil||0;
