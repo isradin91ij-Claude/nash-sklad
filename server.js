@@ -6,6 +6,7 @@
  * Пароли хранятся только в виде криптографического хэша (scrypt), не в открытом виде.
  */
 const http = require("http");
+const https = require("https");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
@@ -57,6 +58,23 @@ function saveInvites() { writeJSON(INVITES_FILE, invites); }
 function saveWholesalers() { writeJSON(WHOLESALERS_FILE, wholesalers); }
 function getConfig() { return readJSON(CONFIG_FILE, {}); }
 function saveConfig(c) { writeJSON(CONFIG_FILE, c); }
+
+/* ---------- Telegram-уведомления ---------- */
+const TG_FILE = path.join(DATA, "telegram.json");
+let tgConf = readJSON(TG_FILE, { botToken: "", chatId: "" });
+function saveTg() { writeJSON(TG_FILE, tgConf); }
+function tgSend(text) {
+  if (!tgConf.botToken || !tgConf.chatId) return;
+  const data = JSON.stringify({ chat_id: tgConf.chatId, text, parse_mode: "HTML" });
+  const req = https.request({
+    hostname: "api.telegram.org",
+    path: `/bot${tgConf.botToken}/sendMessage`,
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) }
+  }, () => {});
+  req.on("error", () => {});
+  req.end(data);
+}
 
 /* ---------- статистика посещений: по дням (Бишкек), 30 дней, без хранения IP ---------- */
 const STATS_FILE = path.join(DATA, "stats.json");
@@ -390,6 +408,13 @@ const server = http.createServer(async (req, res) => {
       accounts.byLogin[login] = acc; saveAccounts();
       fs.mkdirSync(bizDir(acc.id), { recursive: true });
       const tok = issueToken(acc.id, "owner", acc.login);
+      /* Telegram-уведомление */
+      const prof = acc.profile || {};
+      const tName = [prof.firstName, prof.lastName].filter(Boolean).join(" ") || login;
+      const tShop = prof.shopName || "—";
+      const tPhone = prof.phone || "—";
+      const tTariff = { lite: "Лайт", pro: "Про", ultra: "Ультра" }[acc.tariff] || acc.tariff;
+      tgSend(`🆕 <b>Новая регистрация</b>\n👤 ${tName}\n🏪 ${tShop}\n📱 ${tPhone}\n💎 Тариф: ${tTariff}\n${acc.trial ? "⏳ Пробный период " + TRIAL_DAYS + " дней" : ""}`);
       return send(res, 200, { token: tok, id: acc.id, login: acc.login, role: "owner", paidUntil: acc.paidUntil });
     }
 
@@ -412,6 +437,7 @@ const server = http.createServer(async (req, res) => {
       accounts.byLogin[login] = acc; saveAccounts();
       fs.mkdirSync(bizDir(acc.id), { recursive: true });
       const tok = issueToken(acc.id, "owner", acc.login);
+      tgSend(`👀 <b>Пробный режим</b>\n📱 ${phone || "—"}\n⏳ ${TRIAL_DAYS} дней`);
       return send(res, 200, { token: tok, id: acc.id, login, role: "owner", paidUntil: acc.paidUntil });
     }
 
@@ -945,6 +971,26 @@ const server = http.createServer(async (req, res) => {
       if (idx === -1) return send(res, 404, { error: "not_found" });
       wholesalers.list.splice(idx, 1);
       saveWholesalers();
+      return send(res, 200, { ok: true });
+    }
+
+    /* --- Telegram настройки (admin) --- */
+    if (p === "/api/admin/telegram" && m === "GET") {
+      if (!isAdmin) return send(res, 403, { error: "admin_only" });
+      return send(res, 200, { botToken: tgConf.botToken ? "***" + tgConf.botToken.slice(-6) : "", chatId: tgConf.chatId });
+    }
+    if (p === "/api/admin/telegram" && m === "POST") {
+      if (!isAdmin) return send(res, 403, { error: "admin_only" });
+      const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
+      if (b.botToken !== undefined) tgConf.botToken = String(b.botToken).trim();
+      if (b.chatId !== undefined) tgConf.chatId = String(b.chatId).trim();
+      saveTg();
+      tgSend("✅ Telegram-уведомления подключены к Наш Склад!");
+      return send(res, 200, { ok: true });
+    }
+    if (p === "/api/admin/telegram/test" && m === "POST") {
+      if (!isAdmin) return send(res, 403, { error: "admin_only" });
+      tgSend("🔔 Тестовое уведомление из Наш Склад");
       return send(res, 200, { ok: true });
     }
 
