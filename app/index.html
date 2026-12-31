@@ -232,7 +232,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.107";
+const APP_VERSION="1.108";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -724,11 +724,10 @@ async function myCatalogModal(){
   const d=r.data,close=`<button class="btn ghost" data-act="close">${esc(t("close"))}</button>`;
   if(!d.on)return openModal(t("cat_menu"),`<div class="form"><div class="note">${esc(t("cat_off"))}</div>${close}</div>`);
   const link=location.origin+"/catalog"+(d.id===1?"":"/"+d.id);
-  const list=(d.wholesalers||[]).map(w=>`<div class="card"><div class="t">${esc(w.name)}</div><div class="note">${esc([w.city,w.phone].filter(Boolean).join(" · "))}</div><div class="row">${w.access==="ok"?`<span class="pill good">${esc(t("cat_open"))}</span>`:`<button class="btn sm" data-act="shopws" data-id="${w.id}" data-ok="1">${esc(t("cat_allow"))}</button>`}<button class="btn ghost sm" data-act="shopws" data-id="${w.id}" data-ok="0">${esc(t("del"))}</button></div></div>`).join("");
   openModal(t("cat_menu"),`<div class="form"><div class="card" style="overflow-wrap:anywhere;user-select:all">${esc(link)}</div>
   <div class="row"><button class="btn" data-act="invcopy" data-code="${esc(link)}">${esc(t("copy"))}</button><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">${esc(t("cat_see"))}</a></div>
   <label class="chk"><input type="checkbox" data-act="togdir" ${S.biz&&S.biz.inDir?"checked":""}> ${esc(t("cat_dir"))}</label><div class="note">${esc(t("cat_dir_n"))}</div>
-  <h3>${esc(t("cat_ws"))}</h3>${list||`<div class="note">${esc(t("ws_none"))}</div>`}${close}</div>`);
+  ${close}</div>`);
 }
 async function shopWs(id,ok){
   let r;try{r=await api("POST","/api/shop/wholesaler",{id:Number(id),ok})}catch(e){return toast(t("srv_off"))}
