@@ -65,17 +65,36 @@ let tgConf = readJSON(TG_FILE, { botToken: "", chatId: "" });
 function saveTg() { writeJSON(TG_FILE, tgConf); }
 /* текст от пользователей нельзя вставлять в HTML-сообщение как есть: символы < > & ломают отправку */
 const tgEsc = v => String(v == null ? "" : v).slice(0, 120).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/* Возвращает Promise {ok, error}: он никогда не отклоняется, поэтому обычные уведомления можно слать «и забыть»,
+   а кнопка «Тест» в приложении показывает настоящий ответ Telegram */
+const TG_TIMEOUT = +process.env.TG_TIMEOUT || 10000;
 function tgSend(text) {
-  if (!tgConf.botToken || !tgConf.chatId) return;
-  const data = JSON.stringify({ chat_id: tgConf.chatId, text, parse_mode: "HTML" });
-  const req = https.request({
-    hostname: "api.telegram.org",
-    path: `/bot${tgConf.botToken}/sendMessage`,
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) }
-  }, () => {});
-  req.on("error", () => {});
-  req.end(data);
+  return new Promise(resolve => {
+    if (!tgConf.botToken || !tgConf.chatId) return resolve({ ok: false, error: "not_configured" });
+    const data = JSON.stringify({ chat_id: tgConf.chatId, text, parse_mode: "HTML" });
+    let done = false;
+    const fin = r => { if (!done) { done = true; resolve(r); } };
+    const req = https.request({
+      hostname: "api.telegram.org",
+      path: `/bot${tgConf.botToken}/sendMessage`,
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) },
+      timeout: TG_TIMEOUT
+    }, res => {
+      const chunks = [];
+      res.on("data", c => chunks.push(c));
+      res.on("end", () => {
+        let j = {}; try { j = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch (e) {}
+        if (res.statusCode === 200 && j.ok) return fin({ ok: true });
+        const desc = String(j.description || ("http " + res.statusCode)).slice(0, 160);
+        console.error("telegram:", res.statusCode, desc);   // токен в журнал не пишем
+        fin({ ok: false, error: desc });
+      });
+    });
+    req.on("timeout", () => req.destroy(new Error("timeout")));
+    req.on("error", e => { console.error("telegram:", e.message); fin({ ok: false, error: e.message === "timeout" ? "timeout" : "network" }); });
+    req.end(data);
+  });
 }
 
 /* ---------- ограничения пробного режима ---------- */
@@ -1010,13 +1029,13 @@ const server = http.createServer(async (req, res) => {
       if (b.botToken !== undefined) tgConf.botToken = String(b.botToken).trim();
       if (b.chatId !== undefined) tgConf.chatId = String(b.chatId).trim();
       saveTg();
-      tgSend("✅ Telegram-уведомления подключены к Наш Склад!");
-      return send(res, 200, { ok: true });
+      const r = await tgSend("✅ Telegram-уведомления подключены к Наш Склад!");
+      return send(res, 200, { ok: true, sent: r.ok, error: r.ok ? "" : r.error });
     }
     if (p === "/api/admin/telegram/test" && req.method === "POST") {
       if (!isAdmin) return send(res, 403, { error: "admin_only" });
-      tgSend("🔔 Тестовое уведомление из Наш Склад");
-      return send(res, 200, { ok: true });
+      const r = await tgSend("🔔 Тестовое уведомление из Наш Склад");
+      return send(res, 200, { ok: r.ok, error: r.ok ? "" : r.error });
     }
 
     /* открытая статистика для виджета: только числа */
