@@ -419,7 +419,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     /* --- Промо-счётчик --- */
-    if (m === "GET" && u === "/api/promo-slots") {
+    if (req.method === "GET" && p === "/api/promo-slots") {
       const total = Object.values(accounts.byLogin).filter(a => !a.trial || a.tariff).length;
       const left = Math.max(0, PROMO_TOTAL - total);
       return send(res, 200, { left, total: PROMO_TOTAL });
@@ -975,11 +975,11 @@ const server = http.createServer(async (req, res) => {
     }
 
     /* --- Telegram настройки (admin) --- */
-    if (p === "/api/admin/telegram" && m === "GET") {
+    if (p === "/api/admin/telegram" && req.method === "GET") {
       if (!isAdmin) return send(res, 403, { error: "admin_only" });
       return send(res, 200, { botToken: tgConf.botToken ? "***" + tgConf.botToken.slice(-6) : "", chatId: tgConf.chatId });
     }
-    if (p === "/api/admin/telegram" && m === "POST") {
+    if (p === "/api/admin/telegram" && req.method === "POST") {
       if (!isAdmin) return send(res, 403, { error: "admin_only" });
       const b = JSON.parse((await readBody(req, 4096)).toString("utf8") || "{}");
       if (b.botToken !== undefined) tgConf.botToken = String(b.botToken).trim();
@@ -988,7 +988,7 @@ const server = http.createServer(async (req, res) => {
       tgSend("✅ Telegram-уведомления подключены к Наш Склад!");
       return send(res, 200, { ok: true });
     }
-    if (p === "/api/admin/telegram/test" && m === "POST") {
+    if (p === "/api/admin/telegram/test" && req.method === "POST") {
       if (!isAdmin) return send(res, 403, { error: "admin_only" });
       tgSend("🔔 Тестовое уведомление из Наш Склад");
       return send(res, 200, { ok: true });
@@ -1016,6 +1016,7 @@ const server = http.createServer(async (req, res) => {
     send(res, 404, { error: "no_route" });
   } catch (e) {
     if (e && e.message === "too_big") return send(res, 413, { error: "big" });
+    console.error("REQUEST ERROR:", req.method, req.url, e);
     try { send(res, 500, { error: "server" }); } catch (_) {}
   }
 });
