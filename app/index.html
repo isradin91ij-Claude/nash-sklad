@@ -232,7 +232,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.105";
+const APP_VERSION="1.106";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -813,22 +813,27 @@ async function admSetDate(uid){
 async function tgAdminModal(){
   let r;try{r=await api("GET","/api/admin/telegram")}catch(e){return toast(t("srv_off"))}
   if(r.status!==200)return toast(t("srv_off"));
-  const d=r.body;
+  const d=r.data||{};
   openModal(t("tg_title"),`<div style="font-size:13px;color:#888;margin-bottom:14px">${t("tg_help")}</div>
 <label style="font-size:13px;font-weight:600">${t("tg_token")}</label>
-<input id="tg-tok" class="inp" placeholder="123456:ABC-DEF..." value="${d.botToken||""}" style="margin-bottom:10px">
+<input id="tg-tok" class="inp" placeholder="123456:ABC-DEF..." value="${esc(d.botToken||"")}" style="margin-bottom:10px">
 <label style="font-size:13px;font-weight:600">${t("tg_chatid")}</label>
-<input id="tg-cid" class="inp" placeholder="123456789" value="${d.chatId||""}" style="margin-bottom:14px">
+<input id="tg-cid" class="inp" placeholder="123456789" value="${esc(d.chatId||"")}" style="margin-bottom:14px">
 <button class="btn" data-act="tgsave" style="width:100%;margin-bottom:8px">${t("tg_save")}</button>
 <button class="btn" data-act="tgtest" style="width:100%;background:#229ED9">${t("tg_test")}</button>`);
 }
 async function tgSave(){
   const tok=($("#tg-tok")||{}).value||"",cid=($("#tg-cid")||{}).value||"";
-  try{await api("POST","/api/admin/telegram",{botToken:tok.trim(),chatId:cid.trim()})}catch(e){return toast(t("adm_err"))}
+  const body={chatId:cid.trim()};
+  /* сервер показывает токен как ***abcdef — такое значение не отправляем, иначе затрём настоящий токен */
+  if(tok.trim()&&!tok.trim().startsWith("***"))body.botToken=tok.trim();
+  let r;try{r=await api("POST","/api/admin/telegram",body)}catch(e){return toast(t("adm_err"))}
+  if(r.status!==200)return toast(t("adm_err"));
   toast(t("tg_saved"));
 }
 async function tgTest(){
-  try{await api("POST","/api/admin/telegram/test")}catch(e){return toast(t("adm_err"))}
+  let r;try{r=await api("POST","/api/admin/telegram/test")}catch(e){return toast(t("adm_err"))}
+  if(r.status!==200)return toast(t("adm_err"));
   toast(t("tg_sent"));
 }
 async function wholesalersAdminModal(){
