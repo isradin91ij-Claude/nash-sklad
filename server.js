@@ -298,6 +298,17 @@ function sanitize(st) {
   if (Array.isArray(c.sellers)) c.sellers = c.sellers.map(x => ({ login: x.login, r: x.r }));
   return c;
 }
+/* сжатая копия фото: <имя>-s.jpg рядом с оригиналом. Принимаем только маленький JPEG; уже готовую не перезаписываем */
+const MAX_THUMB = 250 * 1024;
+function saveThumb(id, base, data) {
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(data || ""));
+  if (!m || !/^[a-f0-9]+$/i.test(base)) return "";
+  const buf = Buffer.from(m[1], "base64");
+  if (!buf.length || buf.length > MAX_THUMB) return "";
+  const file = path.join(photoDir(id), base + "-s.jpg");
+  try { if (!fs.existsSync(file)) fs.writeFileSync(file, buf); } catch (e) { return ""; }
+  return "/photos/" + id + "/" + base + "-s.jpg";
+}
 function photoDir(id) { const d = path.join(bizDir(id), "photos"); try { fs.mkdirSync(d, { recursive: true }); } catch (e) {} return d; }
 
 /* ---------- http helpers ---------- */
@@ -687,7 +698,31 @@ const server = http.createServer(async (req, res) => {
       const ext = m[1] === "image/png" ? "png" : m[1] === "image/webp" ? "webp" : "jpg";
       const name = crypto.randomBytes(16).toString("hex") + "." + ext;
       fs.writeFileSync(path.join(photoDir(a.id), name), buf);
-      return send(res, 200, { url: "/photos/" + a.id + "/" + name });
+      const out = { url: "/photos/" + a.id + "/" + name };
+      /* сжатая копия для приложения (оригинал остаётся для каталога) */
+      const small = saveThumb(a.id, name.replace(/\.\w+$/, ""), b.thumb);
+      if (small) out.thumb = small;
+      return send(res, 200, out);
+    }
+
+    /* какие оригиналы уже имеют сжатую копию */
+    if (p === "/api/photo/thumbs" && req.method === "GET") {
+      if (!a) return send(res, 401, { error: "auth" });
+      let have = [];
+      try { have = fs.readdirSync(photoDir(a.id)).filter(f => /^[a-f0-9]+-s\.jpg$/i.test(f)).map(f => f.slice(0, -6)); } catch (e) {}
+      return send(res, 200, { have });
+    }
+
+    /* сжатая копия для уже загруженного фото (её делает приложение владельца) */
+    if (p === "/api/photo/thumb" && req.method === "POST") {
+      if (!a) return send(res, 401, { error: "auth" });
+      if (a.role !== "owner") return send(res, 403, { error: "forbidden" });
+      let b; try { b = JSON.parse((await readBody(req, 400 * 1024)).toString("utf8") || "{}"); } catch (e) { return send(res, 400, { error: "bad" }); }
+      const m = /^\/photos\/(\d+)\/([a-f0-9]+)\.(png|jpg|jpeg|webp)$/i.exec(String(b.url || ""));
+      if (!m || m[1] !== String(a.id)) return send(res, 400, { error: "url" });
+      if (!fs.existsSync(path.join(photoDir(a.id), m[2] + "." + m[3].toLowerCase()))) return send(res, 404, { error: "no_photo" });
+      const small = saveThumb(a.id, m[2], b.data);
+      return small ? send(res, 200, { ok: true, thumb: small }) : send(res, 400, { error: "format" });
     }
 
 
@@ -810,7 +845,7 @@ const server = http.createServer(async (req, res) => {
     /* --- фото (отдаём по неугадываемому имени) --- */
     if (p.startsWith("/photos/") && req.method === "GET") {
       const parts = p.split("/").filter(Boolean); // photos, <id>, <file>
-      if (parts.length === 3 && /^\d+$/.test(parts[1]) && /^[a-f0-9]+\.(png|jpg|jpeg|webp)$/i.test(parts[2])) {
+      if (parts.length === 3 && /^\d+$/.test(parts[1]) && /^[a-f0-9]+(-s)?\.(png|jpg|jpeg|webp)$/i.test(parts[2])) {
         const file = path.join(bizDir(parts[1]), "photos", parts[2]);
         return serveFile(res, file, false, req);
       }
