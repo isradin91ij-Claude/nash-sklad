@@ -232,7 +232,7 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
-const APP_VERSION="1.109";
+const APP_VERSION="1.110";
 /* ---------- translations (ky = Кыргызча, ru = Русский) ---------- */
 const T={
 ky:{
@@ -1328,7 +1328,7 @@ function vProducts(){
     const totalItems=g.colors.reduce((a,c)=>a+c.items.length,0);
     const lowCount=g.colors.reduce((a,c)=>a+c.items.filter(p=>p.stock<=p.min).length,0);
     const coverPh=S.coverPhotos&&S.coverPhotos[g.k];
-    const coverThumb=coverPh?`<img class="ph" src="${coverPh}" alt="">`:thumb(first);
+    const coverThumb=coverPh?imgS(coverPh,"ph"):thumb(first);
     const head=`<button class="item" data-act="togp" data-k="${esc(g.k)}"><span class="pr">${coverThumb}<span><div class="t">${esc(g.name)}${g.sku?" · "+esc(g.sku):""}</div><div class="s">${esc(t("mod_colors",g.colors.length))} · ${esc(t("mod_sizes",totalItems))}</div></span></span><span class="r"><b>${fmt(g.stock)}</b>${lowCount?`<div><span class="pill warn">${esc(t("low_pill"))}</span></div>`:""}<span class="chev" style="margin-left:6px;display:inline-block">${open?"▾":"▸"}</span></span></button>`;
     if(!open)return head;
     const body=g.colors.map(c=>c.items.map(p=>{const m=p.buy>0?Math.round((p.sell-p.buy)/p.buy*100):0;return `<button class="item sz" data-act="editprod" data-id="${p.id}"><span class="pr">${thumb(c.items[0],"sm")}<span><div class="t">${esc(c.color||t("no_color"))}${p.size?" · "+esc(p.size):""}</div><div class="s">${esc(art(p)||t("no_sku"))} · ${isOwner()?esc(t("price_line",fmt(p.buy),fmt(p.sell),m,fmt(pPrice(p,"ret")))):esc(fmt(p.sell)+" / "+fmt(pPrice(p,"ret")))}</div></span></span><span class="r"><b>${fmt(p.stock)}</b> ${esc(uName(p.unit))}${p.stock<=p.min?` <span class="pill warn">${esc(t("low_pill"))}</span>`:""}</span></button>`}).join("")).join("");
@@ -2125,7 +2125,7 @@ function lscanFound(raw){
   for(const [color,items] of Object.entries(byColor)){
     const ck0=colorKey(items[0]);
     const photoUrl=S.photos[ck0]||"";
-    html+=`<div class="lscan-color"><div class="cname">${photoUrl?`<img src="${esc(photoUrl)}" alt="">`:""}<span>${esc(color)}</span></div><div class="lscan-sizes">`;
+    html+=`<div class="lscan-color"><div class="cname">${photoUrl?imgS(photoUrl,""):""}<span>${esc(color)}</span></div><div class="lscan-sizes">`;
     items.forEach(v=>{
       const st=Math.max(0,v.stock);
       html+=`<div class="lscan-sz"><span class="szlbl">${esc(v.size||"—")}</span><span class="szstock">(${st})</span>`;
@@ -2282,7 +2282,7 @@ function prodModal(id){
     <label>${esc(t("p_name"))}<input id="f-name" ${p?"":`list="dl-names"`} value="${esc(pp?pp.name:"")}" placeholder="${esc(t("p_name_ph"))}"></label>
     <div class="two"><label>${esc(t("p_sku"))}<input id="f-sku" ${p?"":`list="dl-skus"`} value="${esc(pp?pp.sku:"")}">${p?"":`<datalist id="dl-skus">${[...new Set(S.products.map(x=>x.sku).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="dl-names">${[...new Set(S.products.map(x=>x.name).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`}</label>
     <label>${esc(t("p_cat"))}<select id="f-cat">${CATS.map(c=>`<option value="${c}" ${pp&&pp.cat===c?"selected":""}>${esc(catName(c))}</option>`).join("")}</select></label></div>
-    <div class="photoRow"><div id="phprev" style="cursor:pointer" onclick="const im=this.querySelector('img');if(im)viewPhoto(im.src)">${phCur?`<img class="ph big" src="${phCur}" alt="">`:`<span class="ava">📷</span>`}</div><label class="btn ghost sm" style="flex-direction:row;cursor:pointer;color:var(--accent)">${esc(t("p_photo_add"))}<input id="f-photo" type="file" accept="image/*" style="display:none"></label><button class="btn danger sm" data-act="rmphoto">${esc(t("p_photo_del"))}</button></div><div class="note">${esc(t("p_photo_note"))}</div>
+    <div class="photoRow"><div id="phprev" style="cursor:pointer" onclick="const im=this.querySelector('img');if(im)viewPhoto(im.dataset.full||im.src)">${phCur?imgS(phCur,"ph big"):`<span class="ava">📷</span>`}</div><label class="btn ghost sm" style="flex-direction:row;cursor:pointer;color:var(--accent)">${esc(t("p_photo_add"))}<input id="f-photo" type="file" accept="image/*" style="display:none"></label><button class="btn danger sm" data-act="rmphoto">${esc(t("p_photo_del"))}</button></div><div class="note">${esc(t("p_photo_note"))}</div>
     ${p?"":`<div class="seg" id="szmode" data-v="std"><button data-act="szmode" data-v="std" aria-pressed="true">${esc(t("sz_std"))}</button><button data-act="szmode" data-v="own" aria-pressed="false">${esc(t("sz_own"))}</button></div>`}
     <div class="two"><label>${esc(t("p_size"))}<input id="f-size" list="sizes" ${p?"":`readonly placeholder="${esc(t("sz_ph"))}"`} value="${p?esc(p.size):esc(t("sz_std"))}"><datalist id="sizes">${SIZES.map(s=>`<option value="${s}">`).join("")}</datalist></label>
     <label>${esc(t("p_color"))}<input id="f-color" list="colors" value="${esc(p?p.color:"")}"><datalist id="colors">${COLOR_LIST[lang].map(c=>`<option value="${c}">`).join("")}</datalist></label></div>
@@ -2523,7 +2523,14 @@ function delacctModal(){
 const modelKey=p=>(p.name||"").trim().toLowerCase()+"|"+(p.sku||"").trim().toLowerCase();
 const colorKey=p=>modelKey(p)+"|"+(p.color||"").trim().toLowerCase();
 const photoOf=p=>(S&&S.photos&&S.photos[colorKey(p)])||"";
-const thumb=(p,cls)=>{const ph=photoOf(p);return ph?`<img class="ph ${cls||""}" src="${ph}" alt="">`:`<span class="ava">${esc((p.name||"?").charAt(0).toUpperCase())}</span>`};
+/* Фото на сервере хранится в оригинале (его берёт каталог) и в сжатой копии <имя>-s.jpg (её показывает приложение).
+   Адрес в данных не меняется: сжатая копия определяется по имени. Если копии ещё нет, показываем оригинал. */
+const PH_RE=/^(\/photos\/\d+\/[a-f0-9]+)\.(?:jpe?g|png|webp)$/i;
+const noThumb=new Set();
+const smallOf=u=>{const m=PH_RE.exec(u||"");return(m&&!noThumb.has(u))?m[1]+"-s.jpg":(u||"")};
+const imgS=(u,cls)=>{const sm=smallOf(u);return sm!==u?`<img class="${cls||""}" src="${esc(sm)}" data-full="${esc(u)}" onerror="thumbMiss(this)" decoding="async" alt="">`:`<img class="${cls||""}" src="${esc(u)}" alt="">`};
+function thumbMiss(el){const u=el.dataset.full;el.onerror=null;if(u){noThumb.add(u);el.src=u}}
+const thumb=(p,cls)=>{const ph=photoOf(p);return ph?imgS(ph,"ph "+(cls||"")):`<span class="ava">${esc((p.name||"?").charAt(0).toUpperCase())}</span>`};
 let labQueue=[], pendingPhoto, pendingPhotoHQ, prodPre=null, openM={}, openP={}, ordMode="list", ordF="";
 function compressImg(file,max,qual){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",qual))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
 const hqPhotos={};
@@ -3261,7 +3268,35 @@ async function srvPull(first){
       if(first||!S||(rs.updated||0)>(S.updated||0)){S=rs;migrate();cacheLocal();render()}
     }else if(first){S=emptyState();cacheLocal();render()}
     setSync("cloud");
+    setTimeout(ensureThumbs,6000);
   }catch(e){setSync("err")}
+}
+/* Для фото, загруженных раньше: владелец при открытии приложения создаёт недостающие сжатые копии (по одной, без спешки) */
+let thumbJob=false,thumbAt=0;
+function thumbFromUrl(u){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return rej(new Error("size"));const k=Math.min(1,320/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.7))};im.onerror=()=>rej(new Error("img"));im.src=u})}
+async function ensureThumbs(){
+  if(thumbJob||!SRV||!TOK||role!=="owner"||!S||Date.now()-thumbAt<600000)return;
+  thumbJob=true;thumbAt=Date.now();
+  try{
+    const urls=new Set();
+    for(const v of Object.values(S.photos||{}))if(typeof v==="string"&&PH_RE.test(v))urls.add(v);
+    for(const v of Object.values(S.coverPhotos||{}))if(typeof v==="string"&&PH_RE.test(v))urls.add(v);
+    if(!urls.size)return;
+    const r=await api("GET","/api/photo/thumbs");
+    if(r.status!==200||!r.data||!Array.isArray(r.data.have))return;
+    const have=new Set(r.data.have);
+    for(const u of urls){if(have.has(PH_RE.exec(u)[1].split("/").pop()))noThumb.delete(u)}
+    for(const u of urls){
+      if(have.has(PH_RE.exec(u)[1].split("/").pop()))continue;
+      if(document.hidden){thumbAt=0;break}   /* приложение свёрнуто — продолжим в следующий раз */
+      try{
+        const data=await thumbFromUrl(u);
+        const rr=await api("POST","/api/photo/thumb",{url:u,data},30000);
+        if(rr.status===200){noThumb.delete(u);document.querySelectorAll("img[data-full]").forEach(i=>{if(i.dataset.full===u)i.src=smallOf(u)})}
+      }catch(e){}
+      await new Promise(ok=>setTimeout(ok,300));
+    }
+  }catch(e){thumbAt=0}finally{thumbJob=false}
 }
 async function uploadPhotos(){
   if(!S||!S.photos)return;
@@ -3270,7 +3305,7 @@ async function uploadPhotos(){
     if(typeof v==="string"&&v.startsWith("data:image")){
       const hq=hqPhotos[k];
       const uploadData=hq||v;
-      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.photos[k]===v){S.photos[k]=r.data.url;delete hqPhotos[k]}}catch(e){console.warn("photo upload fail:",k,e)}
+      try{const r=await api("POST","/api/photo",{data:uploadData,thumb:v},40000);if(r.status===200&&r.data&&r.data.url&&S.photos[k]===v){S.photos[k]=r.data.url;delete hqPhotos[k]}}catch(e){console.warn("photo upload fail:",k,e)}
     }
   }
   if(!S.coverPhotos)return;
@@ -3279,7 +3314,7 @@ async function uploadPhotos(){
     if(typeof v==="string"&&v.startsWith("data:image")){
       const hq=hqPhotos["cover:"+k];
       const uploadData=hq||v;
-      try{const r=await api("POST","/api/photo",{data:uploadData},40000);if(r.status===200&&r.data&&r.data.url&&S.coverPhotos[k]===v){S.coverPhotos[k]=r.data.url;delete hqPhotos["cover:"+k]}}catch(e){console.warn("cover upload fail:",k,e)}
+      try{const r=await api("POST","/api/photo",{data:uploadData,thumb:v},40000);if(r.status===200&&r.data&&r.data.url&&S.coverPhotos[k]===v){S.coverPhotos[k]=r.data.url;delete hqPhotos["cover:"+k]}}catch(e){console.warn("cover upload fail:",k,e)}
     }
   }
 }
